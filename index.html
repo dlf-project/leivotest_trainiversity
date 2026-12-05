@@ -42,7 +42,15 @@ section{padding:26px 0}
 .sechead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .sechead h2{font-size:21px;margin:0}.sechead p{margin:0;color:var(--fg2);font-size:13px}
 /* search */
-.searchbar{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;flex-wrap:wrap}
+#searchSec{position:sticky;top:var(--hh,56px);z-index:40;background:var(--bg);transition:padding .18s ease}
+#searchSec.shrunk{padding-top:6px;padding-bottom:6px}
+.searchbar{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;flex-wrap:wrap;transition:padding .18s ease,box-shadow .18s ease}
+#searchSec.shrunk .searchbar{padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#searchSec.shrunk .searchbar input[type=search]{padding:8px 11px;font-size:13.5px}
+.collapsebtn{margin-left:auto;background:transparent;color:var(--gold2);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.collapsebtn:hover{border-color:var(--gold)}
+.filterhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--fg2)}
+#inds.collapsed,#filterBody.collapsed{display:none}
 .searchbar input[type=search]{flex:1 1 260px;background:var(--input);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:12px 13px;font-size:15px;font-family:inherit}
 .searchbar input:focus,select:focus,input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 /* industries */
@@ -163,6 +171,16 @@ legend{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--
 .note{font-size:11px;color:var(--fg2);margin-top:11px;line-height:1.5}
 .note.warn{color:var(--gold2)}
 .paynote{text-align:center;font-size:11px;color:var(--fg2);margin-top:8px}
+.basket{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.bitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.02);cursor:pointer}
+.bitem.active{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.bitem .bt{flex:1;min-width:0}
+.bitem .bt b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bitem .bt small{color:var(--fg2);font-size:11.5px}
+.bitem .bfee{font-weight:600;font-size:13px;white-space:nowrap}
+.bitem .brm{background:transparent;border:0;color:var(--fg2);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
+.bitem .brm:hover{color:var(--rust)}
+.bitem .bpill{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--gold2);border:1px solid var(--line);border-radius:999px;padding:2px 7px;white-space:nowrap}
 .modelist{display:flex;flex-wrap:wrap;gap:8px}
 .modechip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;background:rgba(255,255,255,.03)}
 .modechip b{font-weight:600}
@@ -204,7 +222,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
  </div>
 </div></div>
 
-<section><div class="wrap">
+<section id="searchSec"><div class="wrap">
  <div class="searchbar">
   <input id="q" type="search" placeholder="Search the whole catalogue: try “wound care”, “German B1”, “solar”, “P40”…">
   <button class="btn ghost" id="clearBtn" type="button">Clear</button>
@@ -213,12 +231,16 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
 
 <section style="padding-top:0"><div class="wrap">
  <div class="sechead"><div><div class="eyebrow">Step 1</div><h2>Select from industry</h2></div>
-  <p id="indHint">Pick an industry to see its programmes, or search above to look across all of them.</p></div>
+  <p id="indHint">Pick an industry to see its programmes, or search above to look across all of them.</p>
+  <button class="collapsebtn" id="indToggle" type="button" aria-expanded="true">Hide</button></div>
  <div class="inds" id="inds"></div>
 </div></section>
 
 <section id="browse" style="display:none;padding-top:0"><div class="wrap">
  <div class="filters">
+  <div class="filterhead"><span>Filters &amp; sorting</span>
+   <button class="collapsebtn" id="filtToggle" type="button" aria-expanded="true">Hide</button></div>
+  <div id="filterBody">
   <div class="frow">
    <div><label class="fl" for="fProvider">Awarding body</label><select id="fProvider"><option value="">All bodies</option></select></div>
    <div><label class="fl" for="fSeries">Series</label><select id="fSeries"><option value="">All series</option></select></div>
@@ -237,6 +259,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
      <option value="az">Title A to Z</option></select></div>
   </div>
   <div class="subs" id="subs"></div>
+  </div>
   <div class="viewrow">
    <div class="count" id="count"></div>
    <div class="vt" role="group"><button id="vGrid" aria-pressed="true" type="button">Grid</button>
@@ -254,13 +277,15 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
    <p>Fields marked <span class="req">*</span> are required. Your fees update live.</p></div>
   <div class="ebody">
    <form class="eform" id="form" novalidate>
-    <fieldset><legend>Your programme</legend>
-     <div id="noSel" class="hint">No programme selected yet. Choose one above.</div>
+    <fieldset><legend>Your programmes</legend>
+     <div id="noSel" class="hint">No programme selected yet. Choose one above. You can add more than one and pay for them together.</div>
+     <div id="basketList" class="basket"></div>
      <div id="selWrap" style="display:none">
-      <div class="fg"><label class="fl" for="fProg">Selected programme</label><input id="fProg" readonly></div>
+      <div class="fg"><label class="fl" for="fProg">Now setting up</label><input id="fProg" readonly></div>
       <div class="fg"><label class="fl">Delivery mode</label>
        <div id="modeList" class="modelist"></div>
        <div class="hint">These are the delivery formats available for this programme. Your facilitator confirms the exact schedule and start date once a cohort is ready, and you will be told in good time.</div></div>
+      <div class="hint">Want to add another programme? Scroll up, pick it, and it joins this list. The route below applies to the programme shown here.</div>
      </div>
     </fieldset>
 
@@ -393,7 +418,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
 <footer><div class="wrap fgrid">
  <div><img class="footlogo" alt="Leivotest" src="data:image/png;base64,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"><b>Trainiversity</b>Trade, technical and language programmes. Certificates verifiable at a permanent URL.</div>
  <div><b>FHSCPI</b>Foundation for Health and Social Care Professionals Initiative. Health and social care programmes delivered through Caregiver Nigeria Society.</div>
- <div><b>Contact</b>training@leivotest.com<br>trainiversity.leivotest.com</div>
+ <div><b>Contact</b>Call or WhatsApp: +234 802 226 8113<br>+44 7397 715743<br>training@leivotest.com<br>trainiversity.leivotest.com</div>
  <div><b>Important</b>A certificate records assessed competence. It is not a statutory licence and does not guarantee employment or any immigration outcome.</div>
 </div></footer>
 
@@ -452,7 +477,8 @@ function detectCountry(tz){
  if(tz.indexOf("/")>-1) return tz.split("/").pop().replace(/_/g," ");
  return "your location";
 }
-const state={region:detectRegion().r,view:"grid",shown:24,sel:null,mode:null,pay:"full",ind:"",sub:""};
+const state={region:detectRegion().r,view:"grid",shown:24,sel:null,mode:null,pay:"full",ind:"",sub:"",
+ basket:[],active:-1};   // basket: [{id, route, upgradeId}]
 state.country=detectCountry(detectRegion().tz);
 function cur(){return state.region==="NG"?"NGN":"USD";}
 function syncLoc(){ $("locChip").innerHTML="<b>"+esc(state.country)+"</b>"; }
@@ -471,8 +497,30 @@ $("inds").onclick=e=>{const b=e.target.closest("[data-ind]");if(!b)return;
  const k=b.getAttribute("data-ind");
  state.ind=(state.ind===k?"":k);state.sub="";state.shown=24;
  drawInds();drawSubs();render();
- if(state.ind)$("browse").scrollIntoView({behavior:"smooth",block:"start"});
+ if(state.ind){ setIndCollapsed(true); $("browse").scrollIntoView({behavior:"smooth",block:"start"}); }
 };
+
+/* ---- collapsible sections + shrinking sticky search ---- */
+function setIndCollapsed(c){
+ $("inds").classList.toggle("collapsed",c);
+ const t=$("indToggle"); t.textContent=c?"Show":"Hide"; t.setAttribute("aria-expanded",String(!c));
+}
+$("indToggle").onclick=()=>setIndCollapsed(!$("inds").classList.contains("collapsed"));
+$("filtToggle").onclick=()=>{
+ const c=!$("filterBody").classList.contains("collapsed");
+ $("filterBody").classList.toggle("collapsed",c);
+ $("filtToggle").textContent=c?"Show":"Hide"; $("filtToggle").setAttribute("aria-expanded",String(!c));
+};
+(function stickySearch(){
+ const hdr=document.querySelector("header"), sec=$("searchSec");
+ function setHH(){document.documentElement.style.setProperty("--hh",(hdr?hdr.offsetHeight:56)+"px");}
+ setHH(); window.addEventListener("resize",setHH);
+ let ticking=false;
+ window.addEventListener("scroll",()=>{
+  if(ticking)return; ticking=true;
+  requestAnimationFrame(()=>{ sec.classList.toggle("shrunk", window.scrollY>220); ticking=false; });
+ },{passive:true});
+})();
 function drawSubs(){
  const box=$("subs");
  if(!state.ind){box.innerHTML="";return;}
@@ -562,10 +610,10 @@ function instBadge(e){
 }
 
 function card(e){
- const c=cur(),p=price(e,null),sel=state.sel&&state.sel.i===e.i;
+ const c=cur(),p=price(e,null),sel=state.basket.some(b=>b.id===e.i);
  const pvc=e.pv==="FHSCPI"?"pv f":"pv";
  const tags=e.ma.map(m=>`<span class="tag m-${m}">${esc(META.modes[m].n)}</span>`).join("");
- const act=`<div class="cact"><button class="btn primary" data-pick="${esc(e.i)}" type="button">Select</button>
+ const act=`<div class="cact"><button class="btn primary" data-pick="${esc(e.i)}" type="button">${sel?"Added ✓":"Add to enrolment"}</button>
    <button class="btn ghost" data-more="${esc(e.i)}" type="button">Learn more</button></div>`;
  if(state.view==="list"){
   return `<article class="card${sel?" sel":""}"><div class="cm">
@@ -651,7 +699,7 @@ function openModal(id){
  <div class="docbox"><h4><span>Programme specification</span>${e.dv?`<a href="${esc(e.dv)}" target="_blank" rel="noopener" style="font-size:11px">Open in new tab</a>`:""}</h4>
   ${doc?`<iframe src="${esc(doc)}" loading="lazy" title="Programme specification"></iframe>`
        :`<div class="docmiss">No specification document is linked to this programme yet.</div>`}</div>
- <div style="margin-top:15px"><button class="btn primary wide" data-pick="${esc(e.i)}" type="button">Select this programme</button></div>`;
+ <div style="margin-top:15px"><button class="btn primary wide" data-pick="${esc(e.i)}" type="button">Add to enrolment</button></div>`;
  $("modal").classList.add("open");
 }
 $("mClose").onclick=()=>$("modal").classList.remove("open");
@@ -661,16 +709,60 @@ $("mBody").onclick=e=>{const p=e.target.closest("[data-pick]");
 document.onkeydown=e=>{if(e.key==="Escape")$("modal").classList.remove("open");};
 
 /* ---- selection ---- */
+/* Add a programme to the basket (or re-activate it if already there), and make it
+   the item the route/upgrade controls below apply to. Several can be added and
+   paid for together. A basket of one behaves exactly like a single enrolment. */
 function select(id){
  const e=DATA.find(x=>x.i===id);if(!e)return;
- state.sel=e;state.mode=e.m;                 // fee uses the programme's primary mode
- $("noSel").style.display="none";$("selWrap").style.display="";
- $("fProg").value=e.i+": "+e.t;
- buildModeList();buildReqDocs();
- buildPay();buildUpgrades();routeUI();render();calc();checkQual();
+ let idx=state.basket.findIndex(b=>b.id===id);
+ if(idx<0){ state.basket.push({id:id,route:"standard",upgradeId:""}); idx=state.basket.length-1;
+            toast("Added: "+e.t); }
+ else toast("Already in your list: "+e.t);
+ activate(idx);
  $("enrolSec").scrollIntoView({behavior:"smooth",block:"start"});
- toast("Selected: "+e.t);
 }
+function activeItem(){ return state.basket[state.active]||null; }
+function activate(idx){
+ state.active=idx;
+ const it=activeItem();
+ if(!it){ state.sel=null; $("selWrap").style.display="none"; $("noSel").style.display=""; renderBasket(); calc(); return; }
+ const e=DATA.find(x=>x.i===it.id);
+ state.sel=e; state.mode=e.m;
+ $("noSel").style.display="none"; $("selWrap").style.display="";
+ $("fProg").value=e.i+": "+e.t;
+ // reflect this item's route in the radios
+ document.querySelectorAll('input[name="route"]').forEach(x=>{
+  x.checked=(x.value===it.route); x.closest(".radio").classList.toggle("on",x.checked); });
+ buildModeList(); buildReqDocs();
+ buildUpgrades(); if(it.upgradeId) $("fUpgrade").value=it.upgradeId;
+ routeUI(); buildPay(); renderBasket(); render(); calc(); checkQual();
+}
+function removeItem(id){
+ const i=state.basket.findIndex(b=>b.id===id); if(i<0)return;
+ state.basket.splice(i,1);
+ if(state.basket.length===0){ activate(-1); render(); return; }
+ activate(Math.min(state.active, state.basket.length-1));
+ render();
+}
+function renderBasket(){
+ const box=$("basketList"); if(!box)return;
+ if(!state.basket.length){ box.innerHTML=""; return; }
+ const c=cur();
+ box.innerHTML=state.basket.map((b,i)=>{
+  const e=DATA.find(x=>x.i===b.id); if(!e) return "";
+  const f=itemFee(b), rl={standard:"Standard",compl:"Complementary",recert:"Recertification"}[b.route];
+  return `<div class="bitem${i===state.active?" active":""}" data-act="${i}">
+    <div class="bt"><b>${esc(e.t)}</b><small>${esc(e.i)} &middot; ${e.w} wks</small></div>
+    <span class="bpill">${rl}</span>
+    <span class="bfee">${money(f.line,c)}</span>
+    <button class="brm" data-rm="${esc(e.i)}" type="button" title="Remove" aria-label="Remove">&times;</button>
+   </div>`;
+ }).join("");
+}
+$("basketList").onclick=e=>{
+ const rm=e.target.closest("[data-rm]"); if(rm){ e.stopPropagation(); removeItem(rm.getAttribute("data-rm")); return; }
+ const it=e.target.closest("[data-act]"); if(it) activate(+it.getAttribute("data-act"));
+};
 /* Delivery mode is shown, not chosen. Every format the programme runs in is
    listed; those with a practicum say so. */
 function buildModeList(){
@@ -740,7 +832,8 @@ const ROUTE_INFO={
 };
 document.querySelectorAll('input[name="route"]').forEach(r=>r.onchange=()=>{
  document.querySelectorAll('input[name="route"]').forEach(x=>x.closest(".radio").classList.toggle("on",x.checked));
- routeUI();calc();});
+ const it=activeItem(); if(it) it.route=route();
+ routeUI();buildPay();renderBasket();calc();});
 const route=()=>(document.querySelector('input[name="route"]:checked')||{}).value||"standard";
 function routeUI(){
  const r=route(),info=ROUTE_INFO[r];
@@ -760,19 +853,21 @@ function buildUpgrades(){
  const list=pool.length?pool:fallback;
  sel.innerHTML='<option value="">Select a short course…</option>'+
   list.map(x=>`<option value="${esc(x.i)}">${esc(x.t)}: ${x.w} wks: ${money(state.region==="NG"?x.n:x.a,cur())}</option>`).join("");
- sel.onchange=calc;
+ sel.onchange=()=>{const it=activeItem();if(it)it.upgradeId=sel.value;renderBasket();calc();};
 }
 
 /* ---- payment options ---- */
 function buildPay(){
- const e=state.sel,box=$("payOpts");if(!e)return;
+ const box=$("payOpts");if(!box)return;
+ const r=compute();if(!r)return;
  let h=`<label class="radio on"><input type="radio" name="pay" value="full" checked>
   <span><b>Pay in full</b><small>One payment today. This is the lowest total.</small></span></label>`;
- if(e.ni>1){
-  h+=`<label class="radio"><input type="radio" name="pay" value="inst"><span><b>Pay in ${e.ni} installments</b>
+ if(r.instEligible && r.ceiling>1){
+  h+=`<label class="radio"><input type="radio" name="pay" value="inst"><span><b>Pay in ${r.ceiling} installments</b>
    <small>Tap to see each amount and its deadline. The installment total is a little higher than paying in full, so compare before you choose.</small></span></label>
    <div id="instDetail" class="instdetail" style="display:none"></div>`;
  }
+ state.pay="full";
  box.innerHTML=h;
  box.querySelectorAll('input[name="pay"]').forEach(r=>r.onchange=ev=>{
   state.pay=ev.target.value;
@@ -794,64 +889,89 @@ function buildInstDetail(){
 }
 
 /* ---- fees: NO VAT ---- */
-function compute(){
- const e=state.sel;if(!e)return null;
- const c=cur(),r=route();
- const full=price(e,state.mode);
+/* Per-item cost for one basket entry, by its route. "line" is the programme cost
+   (tuition + any compulsory upgrade), before the shared application/platform fees. */
+function itemFee(b){
+ const e=DATA.find(x=>x.i===b.id)||state.sel;
+ const full=price(e,e.m);
  let tuition=full,upgrade=0,upgradeName="";
- if(r==="compl") tuition=full*0.10;
- if(r==="recert"){
+ if(b.route==="compl") tuition=full*0.10;
+ if(b.route==="recert"){
   tuition=full*0.10;
-  const u=DATA.find(x=>x.i===$("fUpgrade").value);
+  const u=DATA.find(x=>x.i===b.upgradeId);
   if(u){upgrade=state.region==="NG"?u.n:(state.region==="AF"?u.a:u.x);upgradeName=u.t;}
  }
  const app=state.region==="NG"?e.af:e.au;
- const plat=state.region==="NG"?META.pNGN:META.pUSD;
- const useInst=(state.pay==="inst"&&e.ni>1&&r==="standard");
- const sur=useInst?tuition*META.sur:0;
- const oneOff=app+plat;
- const total=tuition+sur+upgrade+oneOff;
+ const ni=(b.route==="standard")?e.ni:1;
+ return {e,route:b.route,full,tuition,upgrade,upgradeName,app,ni,pl:e.pl,line:tuition+upgrade};
+}
+/* Whole-basket computation. Smallest installment ceiling across the basket wins;
+   one application fee (the highest in the basket) and one platform fee per basket. */
+function compute(){
+ if(!state.basket.length)return null;
+ const c=cur();
+ const items=state.basket.map(itemFee);
+ const tuitionSum=items.reduce((s,x)=>s+x.tuition,0);
+ const upgradeSum=items.reduce((s,x)=>s+x.upgrade,0);
+ const appFee=items.reduce((m,x)=>Math.max(m,x.app),0);          // charged once
+ const platFee=state.region==="NG"?META.pNGN:META.pUSD;          // charged once
+ const allStandard=items.every(x=>x.route==="standard");
+ const instEligible=allStandard && items.every(x=>x.ni>1);
+ const ceiling=instEligible?Math.min.apply(null,items.map(x=>x.ni)):1;
+ const useInst=(state.pay==="inst" && instEligible && ceiling>1);
+ const sur=useInst?tuitionSum*META.sur:0;
+ const oneOff=appFee+platFee;
+ const total=tuitionSum+upgradeSum+sur+oneOff;
+ // schedule from the binding item (the one with the smallest ceiling)
  let sched=[];
  if(useInst){
-  // No fixed start date, so deadlines run from the enrolment date (today).
-  const st=new Date();
-  e.pl.forEach((p,i)=>{const d=new Date(st);d.setMonth(d.getMonth()+p[1]);
+  const bind=items.find(x=>x.ni===ceiling)||items[0];
+  const base=tuitionSum+sur, st=new Date();
+  bind.pl.forEach((p,i)=>{const d=new Date(st);d.setMonth(d.getMonth()+p[1]);
    sched.push({n:i+1,label:p[1]===0?"Due today":"Due by "+d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),
-    amount:(tuition+sur)*p[0]+(p[1]===0?oneOff:0),now:p[1]===0});});
+    amount:base*p[0]+(p[1]===0?oneOff:0),now:p[1]===0});});
  }
- return {c,tuition,full,app,plat,sur,total,sched,useInst,oneOff,r,upgrade,upgradeName};
+ return {c,items,tuitionSum,upgradeSum,appFee,platFee,sur,oneOff,total,sched,useInst,ceiling,instEligible,allStandard,
+  // single-item convenience aliases (back-compat with older callers)
+  tuition:tuitionSum,app:appFee,plat:platFee,r:items[0].route,upgrade:upgradeSum};
 }
 function calc(){
  const r=compute(),box=$("feeBody");
  if(!r){box.innerHTML='<p class="hint">Select a programme to see your costs.</p>';return;}
- const e=state.sel;
  const row=(l,v)=>`<div class="fr"><span>${l}</span><b>${money(v,r.c)}</b></div>`;
- let h=`<div class="selp"><b>${esc(e.t)}</b><small>${esc(e.i)} · ${esc(META.modes[state.mode].n)} · ${e.w} weeks · ${e.h} hrs</small></div>`;
- if(r.r==="compl") h+=`<div class="fr"><span>Evaluation fee (10% of ${money(r.full,r.c)})</span><b>${money(r.tuition,r.c)}</b></div>`;
- else if(r.r==="recert"){
-  h+=`<div class="fr"><span>Recertification assessment (10%)</span><b>${money(r.tuition,r.c)}</b></div>`;
-  h+=r.upgrade?row("Compulsory upgrade course",r.upgrade)
-   :`<div class="fr"><span>Compulsory upgrade course</span><b style="color:var(--gold2)">select one</b></div>`;
- } else h+=row(r.useInst?"Tuition (instalment plan)":"Tuition",r.tuition+r.sur);
- h+=row("Application fee",r.app)+row("Platform fee",r.plat);
+ const RL={standard:"Standard",compl:"Complementary evaluation",recert:"Recertification"};
+ let h="";
+ // one line per programme in the basket
+ r.items.forEach(x=>{
+  const sub=x.route==="standard"?"Tuition":x.route==="compl"?"Evaluation (10%)":"Assessment (10%)";
+  h+=`<div class="selp"><b>${esc(x.e.t)}</b><small>${esc(x.e.i)} · ${RL[x.route]} · ${x.e.w} wks</small></div>`;
+  h+=row(sub,x.tuition);
+  if(x.route==="recert") h+= x.upgrade?row("Compulsory upgrade course",x.upgrade)
+     :`<div class="fr"><span>Compulsory upgrade course</span><b style="color:var(--gold2)">select one</b></div>`;
+ });
+ if(r.useInst && r.sur>0) h+=row("Instalment plan adjustment",r.sur);
+ h+=row(r.items.length>1?"Application fee (one per application)":"Application fee",r.appFee);
+ h+=row("Platform fee",r.platFee);
  h+=`<div class="fr tot"><span>${r.useInst?"Total payable":"Total due today"}</span><b>${money(r.total,r.c)}</b></div>`;
+ if(r.items.length>1) h+=`<p class="note" style="margin-top:9px">${r.items.length} programmes in one payment. The application and platform fees are charged once for the whole application.</p>`;
  if(r.useInst){
-  const full=r.tuition+r.app+r.plat+r.upgrade;
-  h+=`<p class="note" style="margin-top:9px">Paying in full today would be ${money(full,r.c)}, ${money(r.total-full,r.c)} less. You can switch above at any time.</p>`;
+  const full=r.total-r.sur;
+  h+=`<p class="note">Paying in full today would be ${money(full,r.c)}, ${money(r.total-full,r.c)} less. You can switch above at any time.</p>`;
   h+=`<div class="sched"><h4>Payment schedule</h4>`+r.sched.map(s=>
    `<div class="si${s.now?" now":""}"><div>Installment ${s.n}<small>${s.label}</small></div><b>${money(s.amount,r.c)}</b></div>`).join("")+`</div>`;
   h+=`<p class="note">Installment 1 includes the one-off fees (${money(r.oneOff,r.c)}). Reminders go out 14, 7 and 2 days before each due date.</p>`;
+ } else if(r.allStandard && r.items.some(x=>x.ni>1)){
+  // installments exist but not chosen
+ } else if(!r.allStandard){
+  h+=`<p class="note">Complementary and recertification routes are paid in full to start, so installments are not offered when they are in your basket.</p>`;
  }
- if(r.r==="compl") h+=`<p class="note">Credited against your tuition if you go on to enrol. Covers the virtual and workshop assessments. Travel to the workshop is your own cost.</p>`;
- if(r.r==="recert") h+=`<p class="note">Covers credential review and competence assessment. The upgrade course is compulsory and is what your new portfolio entry is built on.</p>`;
- if(r.r==="standard") h+=`<p class="note">Certificate fee of ${money(state.region==="NG"?e.cf:Math.round(e.cf/META.fx*100)/100,r.c)} is charged separately on award. ${e.tr?"Transcript eligible.":"Certificate only; no transcript."}</p>`;
  h+=`<button class="btn primary wide" id="payBtn" type="button" style="margin-top:13px">Pay ${money(r.useInst?r.sched[0].amount:r.total,r.c)} and enrol</button><div class="paynote">Secured by Paystack</div>`;
  box.innerHTML=h;$("payBtn").onclick=submit;
 }
 
 /* ---- validate + submit ---- */
 function validate(){
- if(!state.sel)return "Please choose a programme first.";
+ if(!state.basket.length)return "Please choose at least one programme first.";
  const need=[["fName","your full name"],["fEmail","your email"],["fPhone","your phone number"],
   ["fDob","your date of birth"],["fCountry","your country"],["fAddress","your address"],
   ["fQual","your highest qualification"]];
@@ -866,34 +986,34 @@ function validate(){
  if(photo && photo.size>5*1024*1024) return "Your passport photo is larger than 5 MB. Please upload a smaller image.";
  if($("fId").files[0] && $("fId").files[0].size>5*1024*1024) return "Your identity document is larger than 5 MB. Please upload a smaller file.";
  for(const f of $("fCred").files) if(f.size>5*1024*1024) return "One of your credential files is larger than 5 MB. Please upload smaller files.";
- if(route()==="recert"){
-  if(!$("fOldCert").value.trim()) return "Please tell us which certificate you already hold.";
-  if(!$("fUpgrade").value) return "Please select your compulsory upgrade short course.";
+ // each recertification programme needs its upgrade course chosen
+ for(const b of state.basket){
+  if(b.route==="recert" && !b.upgradeId){
+   const e=DATA.find(x=>x.i===b.id);
+   return "Please choose the compulsory upgrade course for "+(e?e.t:"your recertification programme")+".";
+  }
  }
+ if(state.basket.some(b=>b.route==="recert") && !$("fOldCert").value.trim())
+  return "Please tell us which certificate you already hold.";
  if(!$("cData").checked) return "We need your consent to process your data before you can enrol.";
  if(!$("cTerms").checked) return "Please accept the programme terms.";
  const d=new Date($("fDob").value);
  if(!isNaN(d)&&((Date.now()-d.getTime())/(365.25*864e5))<16) return "You must be at least 16 to enrol.";
  return null;
 }
+/* One row per programme in the basket, all sharing a Basket ID. The first row is
+   the "lead": it carries the whole transaction (totals, one-off fees, schedule,
+   files). The other rows carry their programme details and link by Basket ID, so
+   money is never double-counted across the sheet. A basket of one is just a lead
+   row, identical to a single enrolment. */
 function payload(r){
- const e=state.sel;
  const g=i=>r.sched[i]?r.sched[i].label.replace("Due by ",""):"";
  const ROUTE={standard:"Standard Enrolment",compl:"Complementary Certification",recert:"Recertification & Upgrade"};
- return {
-  "Timestamp":new Date().toISOString(),"Full name":$("fName").value.trim(),
-  "Training category":META.ind[e["in"]],
-  "Training Package/Duration/Complete Fees":`${e.t} / ${e.w} weeks / ${money(r.total,r.c)}`,
-  "Program Certificate Name":e.cl||e.c,"Facilitation Site":"To be assigned",
-  "Program Start date":"To be advised","Program Duration":e.w+" weeks",
-  "Work Placement start Date":"","Project work release date":"",
-  "Program End date":"",
-  "Nature of payment":r.useInst?`Installment (${e.ni})`:"Full payment",
-  "TOTAL REQUIRED AMOUNT":r.total,"FIRST PAID AMOUNT":r.useInst?r.sched[0].amount:r.total,
-  "Date of payment":new Date().toISOString().slice(0,10),
-  "PAYMENT RECEIPT LINK":"","(Optional) Upload the Payment receipt":"",
-  "BALANCE AMOUNT":r.useInst?r.total-r.sched[0].amount:0,
-  "DUE DATE TO BALANCE INSTALLMENT 2":g(1),"DUE DATE TO BALANCE INSTALLMENT 3":g(2),
+ const basketId="LVT-TV-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
+ const multi=r.items.length>1;
+ const now=new Date().toISOString();
+ const shared={
+  "Timestamp":now,"Full name":$("fName").value.trim(),
   "Additional Information":$("fExtra").value.trim(),
   "Sponsor Title":$("fSpTitle").value,"Sponsor Name":$("fSpName").value.trim(),
   "Sponsor Relationship":$("fSpRel").value.trim(),"Sponsor Address":$("fSpAddr").value.trim(),
@@ -905,34 +1025,56 @@ function payload(r){
   "Emergency Country":$("fEmCountry").value,"Emergency Tel":$("fEmTel").value.trim(),
   "Emergency WhatsApp":$("fEmWa").value.trim(),"Emergency Telegram":$("fEmTg").value.trim(),
   "Emergency Email":$("fEmEmail").value.trim(),
-  "Registration ID":"LVT-TV-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,8).toUpperCase(),
   "Email":$("fEmail").value.trim(),"Phone":$("fPhone").value.trim(),
   "Telegram Number":$("fTg").value.trim(),"Country":$("fCountry").value.trim(),
   "State / Region":stateValue(),"Your Address":$("fAddress").value.trim(),
   "Date of Birth":$("fDob").value,
   "Gender":$("fGender").value,"Highest Qualification":$("fQual").value,
   "ID Document Type":$("fIdType").value,
-  "Passport Photo Link":"","ID Document Link":"","Credential Files Link":"","Candidate Folder":"",
   "Years of Trade Experience":$("fYears").value,
-  "Enrolment Route":ROUTE[r.r],"Programme ID":e.i,
-  "Awarding Body":e.pv,"Series":e.se,"Industry":META.ind[e["in"]],
-  "Sub-category":e.sc,
   "Existing Certificate Held":$("fOldCert").value.trim(),
-  "Upgrade Course ID":$("fUpgrade").value,"Upgrade Course":r.upgradeName,
-  "Delivery Mode":META.modes[state.mode].n,
-  "Online Hours":Math.round(e.h*META.modes[state.mode].on),
-  "Practicum Hours":Math.round(e.h*META.modes[state.mode].pr),
-  "Qualification Level":e.q,"Tuition":r.tuition,
-  "Upgrade Course Fee":r.upgrade,
-  "Application Fee":r.app,"Platform Fee":r.plat,"VAT":0,
-  "Installment Surcharge":r.sur,"Currency":r.c,
-  "Installment Count":r.useInst?e.ni:1,"DUE DATE TO BALANCE INSTALLMENT 4":g(3),
-  "Paystack Reference":"","Payment Status":"Pending",
   "Consent — Data Processing":$("cData").checked?"Yes":"No",
   "Consent — Marketing":$("cMktg").checked?"Yes":"No",
-  "Consent Timestamp":new Date().toISOString(),
-  "Profile Created":"No","Certificate Serial":"","Transcript Eligible":e.tr?"Yes":"No"
+  "Consent Timestamp":now,
+  "Basket ID":basketId,"Basket Size":r.items.length,
+  "Profile Created":"No","Certificate Serial":"",
+  "Date of payment":new Date().toISOString().slice(0,10),
+  "PAYMENT RECEIPT LINK":"","(Optional) Upload the Payment receipt":"",
+  "Facilitation Site":"To be assigned","Program Start date":"To be advised",
+  "Work Placement start Date":"","Project work release date":"","Program End date":"","VAT":0
  };
+ return r.items.map((x,i)=>{
+  const e=x.e, lead=(i===0);
+  const regId = multi ? basketId+"-"+(i+1) : basketId;
+  const row=Object.assign({},shared,{
+   "Registration ID":regId,
+   "Training category":META.ind[e["in"]],
+   "Training Package/Duration/Complete Fees":`${e.t} / ${e.w} weeks / ${money(x.line,r.c)}`,
+   "Program Certificate Name":e.cl||e.c,
+   "Program Duration":e.w+" weeks",
+   "Enrolment Route":ROUTE[x.route],"Programme ID":e.i,
+   "Awarding Body":e.pv,"Series":e.se,"Industry":META.ind[e["in"]],"Sub-category":e.sc,
+   "Upgrade Course ID":x.route==="recert"?(state.basket[i].upgradeId||""):"",
+   "Upgrade Course":x.upgradeName||"",
+   "Delivery Mode":META.modes[e.m].n,
+   "Online Hours":Math.round(e.h*META.modes[e.m].on),
+   "Practicum Hours":Math.round(e.h*META.modes[e.m].pr),
+   "Qualification Level":e.q,"Tuition":x.tuition,"Upgrade Course Fee":x.upgrade,
+   "Currency":r.c,"Transcript Eligible":e.tr?"Yes":"No",
+   "Passport Photo Link":"","ID Document Link":"","Credential Files Link":"","Candidate Folder":"",
+   // transaction fields: on the lead row only, so the sheet never double-counts
+   "Application Fee":lead?r.appFee:0,"Platform Fee":lead?r.platFee:0,"Installment Surcharge":lead?r.sur:0,
+   "Nature of payment":lead?(r.useInst?`Installment (${r.ceiling})`:"Full payment"):("Within basket "+basketId),
+   "TOTAL REQUIRED AMOUNT":lead?r.total:x.line,
+   "FIRST PAID AMOUNT":lead?(r.useInst?r.sched[0].amount:r.total):0,
+   "BALANCE AMOUNT":lead?(r.useInst?r.total-r.sched[0].amount:0):0,
+   "Installment Count":lead&&r.useInst?r.ceiling:1,
+   "DUE DATE TO BALANCE INSTALLMENT 2":lead?g(1):"","DUE DATE TO BALANCE INSTALLMENT 3":lead?g(2):"",
+   "DUE DATE TO BALANCE INSTALLMENT 4":lead?g(3):"",
+   "Paystack Reference":"","Payment Status":"Pending"
+  });
+  return row;
+ });
 }
 /* Submission must survive a bad connection. A payment that goes through while
    the record is lost is the worst possible outcome, so every payload is
@@ -993,45 +1135,51 @@ async function flushQueue(){
  if(left.length){ try{localStorage.setItem(QKEY,JSON.stringify(left))}catch(e){} }
  else { clearStash(); if(q.length) console.log("Re-sent",q.length,"pending enrolment(s)."); }
 }
+async function postAll(rows,tries){
+ let ok=true;
+ for(let i=0;i<rows.length;i++){ const sent=await post(rows[i],tries); if(!sent) ok=false; }
+ return ok;
+}
 async function submit(){
  const err=validate();if(err){toast(err);return;}
- const r=compute(),data=payload(r);
+ const r=compute(),rows=payload(r),lead=rows[0];
  const amt=r.useInst?r.sched[0].amount:r.total;
  const b=$("payBtn");b.disabled=true;b.textContent="Please wait…";
- try{ data._files=await collectFiles(); }catch(e){ console.warn("file read failed",e); }
- post(data).then(()=>{
-  // Files are saved with the first record; don't re-upload on the payment update.
-  delete data._files;
-  if(typeof PaystackPop==="undefined"){b.disabled=false;calc();
-   toast("Your application is saved, but the payment library did not load. Check your connection and try again.");return;}
-  const h=PaystackPop.setup({
-   key:CONFIG.PAYSTACK_PUBLIC_KEY,email:data["Email"],
-   amount:Math.round(amt*100),currency:r.c,ref:data["Registration ID"],
-   metadata:{custom_fields:[
-    {display_name:"Programme",variable_name:"programme",value:state.sel.i},
-    {display_name:"Awarding Body",variable_name:"body",value:state.sel.pv},
-    {display_name:"Route",variable_name:"route",value:data["Enrolment Route"]}]},
-   onClose:function(){b.disabled=false;calc();
-    toast("Payment window closed. Your application is saved. You can pay from your email link.");},
-   callback:function(res){
-    data["Paystack Reference"]=res.reference;
-    data["Payment Status"]=r.useInst?"Part-paid":"Paid in full";
-    post(data,4).then(sent=>{
-      done(data,r,sent);
-      if(!sent) toast("Payment succeeded. Your record will finish saving when your connection returns. Keep your reference.");
-    });}
-  });h.openIframe();
- });
+ try{ lead._files=await collectFiles(); }catch(e){ console.warn("file read failed",e); }
+ // Save every programme row (lead carries the files) before any money moves.
+ await postAll(rows);
+ delete lead._files;
+ if(typeof PaystackPop==="undefined"){b.disabled=false;calc();
+  toast("Your application is saved, but the payment library did not load. Check your connection and try again.");return;}
+ const progList=rows.map(x=>x["Programme ID"]).join(", ");
+ const h=PaystackPop.setup({
+  key:CONFIG.PAYSTACK_PUBLIC_KEY,email:lead["Email"],
+  amount:Math.round(amt*100),currency:r.c,ref:lead["Registration ID"],
+  metadata:{custom_fields:[
+   {display_name:"Programmes",variable_name:"programmes",value:progList},
+   {display_name:"Basket",variable_name:"basket",value:lead["Basket ID"]},
+   {display_name:"Programme count",variable_name:"count",value:String(rows.length)}]},
+  onClose:function(){b.disabled=false;calc();
+   toast("Payment window closed. Your application is saved. You can pay from your email link.");},
+  callback:function(res){
+   rows.forEach(row=>{row["Paystack Reference"]=res.reference;
+    row["Payment Status"]=r.useInst?"Part-paid":"Paid in full";});
+   postAll(rows,4).then(sent=>{
+     done(lead,r,sent,rows.length);
+     if(!sent) toast("Payment succeeded. Your record will finish saving when your connection returns. Keep your reference.");
+   });}
+ });h.openIframe();
 }
-function done(d,r,sent){
+function done(d,r,sent,count){
+ const many=(count||1)>1;
  document.querySelector(".enrol").innerHTML=`
- <div class="ehead"><h2>You are enrolled</h2><p>Reference ${esc(d["Registration ID"])}</p></div>
+ <div class="ehead"><h2>You are enrolled</h2><p>Reference ${esc(d["Registration ID"])}${many?" · "+count+" programmes":""}</p></div>
  <div style="padding:22px"><h3>What happens next</h3><ol style="line-height:1.9;padding-left:20px">
   ${sent===false?`<li style="color:var(--gold2)"><b>Your payment went through, but your record has not finished saving.</b> It will send automatically when your connection returns. Keep your reference and email it to us if you hear nothing in 24 hours.</li>`:""}
-  <li>An acknowledgement email is on its way to <b>${esc(d["Email"])}</b> with your receipt and schedule.</li>
+  <li>An acknowledgement email is on its way to <b>${esc(d["Email"])}</b> with your receipt${many?" and all "+count+" programmes":" and schedule"}.</li>
   <li>Your student profile is being created. You will receive a login link, your username and a one-time password to change on first sign-in.</li>
   <li>${d["Telegram Number"]?"You will be added to your cohort Telegram group shortly.":"Add your Telegram number in your profile to join your cohort group."}</li>
-  <li>Your programme starts on <b>${esc(d["Program Start date"])}</b> and ends around <b>${esc(d["Program End date"])}</b>.</li>
+  <li>Your facilitator confirms your start date and schedule once your cohort is ready, and we will tell you in good time.</li>
   ${r.useInst?`<li>Your next installment is due by <b>${esc(d["DUE DATE TO BALANCE INSTALLMENT 2"])}</b>. We will remind you.</li>`:""}
  </ol><p class="hint">Keep your reference number for any enquiry.</p></div>`;
  window.scrollTo({top:document.querySelector(".enrol").offsetTop-80,behavior:"smooth"});
