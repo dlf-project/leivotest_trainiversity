@@ -618,11 +618,11 @@ function buildUpgrades(){
 function buildPay(){
  const e=state.sel,box=$("payOpts");if(!e)return;
  let h=`<label class="radio on"><input type="radio" name="pay" value="full" checked>
-  <span><b>Pay in full</b><small>One payment today. No surcharge.</small></span></label>`;
+  <span><b>Pay in full</b><small>One payment today. This is the lowest total.</small></span></label>`;
  if(e.ni>1){
   const s=e.pl.map(p=>`${Math.round(p[0]*100)}% ${p[1]===0?"today":"month "+p[1]}`).join(", ");
   h+=`<label class="radio"><input type="radio" name="pay" value="inst"><span><b>Pay in ${e.ni} installments</b>
-   <small>${s}. A ${Math.round(META.sur*100)}% surcharge is added to tuition and shared across them. One-off fees are paid in full today.</small></span></label>`;
+   <small>${s}. Spread over ${e.ni} payments. The instalment price is higher than paying in full — compare the totals below before you choose.</small></span></label>`;
  }
  box.innerHTML=h;
  box.querySelectorAll('input[name="pay"]').forEach(r=>r.onchange=ev=>{
@@ -669,11 +669,12 @@ function calc(){
   h+=`<div class="fr"><span>Recertification assessment (10%)</span><b>${money(r.tuition,r.c)}</b></div>`;
   h+=r.upgrade?row("Compulsory upgrade course",r.upgrade)
    :`<div class="fr"><span>Compulsory upgrade course</span><b style="color:var(--gold2)">select one</b></div>`;
- } else h+=row("Tuition",r.tuition);
+ } else h+=row(r.useInst?"Tuition (instalment plan)":"Tuition",r.tuition+r.sur);
  h+=row("Application fee",r.app)+row("Platform fee",r.plat);
- if(r.sur>0)h+=row(`Installment surcharge (${Math.round(META.sur*100)}%)`,r.sur);
  h+=`<div class="fr tot"><span>${r.useInst?"Total payable":"Total due today"}</span><b>${money(r.total,r.c)}</b></div>`;
  if(r.useInst){
+  const full=r.tuition+r.app+r.plat+r.upgrade;
+  h+=`<p class="note" style="margin-top:9px">Paying in full today would be ${money(full,r.c)}, ${money(r.total-full,r.c)} less. You can switch above at any time.</p>`;
   h+=`<div class="sched"><h4>Payment schedule</h4>`+r.sched.map(s=>
    `<div class="si${s.now?" now":""}"><div>Installment ${s.n}<small>${s.label}</small></div><b>${money(s.amount,r.c)}</b></div>`).join("")+`</div>`;
   h+=`<p class="note">Installment 1 includes the one-off fees (${money(r.oneOff,r.c)}). Reminders go out 14, 7 and 2 days before each due date.</p>`;
