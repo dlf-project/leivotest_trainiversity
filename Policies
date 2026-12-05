@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policies, Terms &amp; Conditions - Leivotest Trainiversity</title>
+<style>
+:root{--bg:#071C16;--panel:#0E3B2E;--line:#1E5A46;--fg:#EAF3EE;--fg2:#A9C4B8;--gold2:#E8BE5C;--gold:#C9962B}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 "Segoe UI",Roboto,-apple-system,Helvetica,Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);padding:22px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{font-family:Georgia,serif;font-weight:700;font-size:20px;color:var(--gold2)}
+.back{color:var(--fg2);text-decoration:none;font-size:14px}
+.back:hover{color:var(--gold2)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;margin:28px 0 .2em}
+h2{font-family:Georgia,serif;font-size:21px;margin:34px 0 .4em;color:var(--gold2);scroll-margin-top:90px;border-top:1px solid var(--line);padding-top:24px}
+h3{font-family:Georgia,serif;font-size:17px;margin:20px 0 .3em}
+a{color:var(--gold2)}
+ul{padding-left:22px}li{margin:5px 0}
+.subtitle{color:var(--fg2);font-style:italic}
+.note{color:var(--fg2);font-size:14px;background:rgba(232,190,92,.08);border-left:3px solid var(--gold);padding:12px 14px;border-radius:0 8px 8px 0}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:22px 0}
+.toc a{display:inline-block;margin:3px 14px 3px 0;font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0;color:var(--fg2);font-size:13px}
+</style></head>
+<body>
+<header><div class="wrap"><span class="brand">Leivotest Trainiversity</span>
+<a class="back" href="index.html">&larr; Back to the catalogue</a></div></header>
+<main class="wrap">
+<h1>Policies, Terms and Conditions</h1>
+<div class="toc"><strong>Jump to:</strong>
+ <a href="#terms">Enrolment terms</a>
+ <a href="#fees">Fees</a>
+ <a href="#refund">Refund policy</a>
+ <a href="#privacy">Your data &amp; privacy</a></div>
+<p class="subtitle">Policies, Terms and Conditions</p>
+<p class="note"><em>Draft for review. These are plain-language templates built around how Leivotest Trainiversity actually runs. They are not legal advice. Before you publish them, have a Nigerian lawyer read them once, especially the refund and data sections, so they fit your registered entity and current law.</em></p>
+<p>Last updated: 5 December 2026</p>
+<p>Operated by: Foundation for Health and Social Care Professionals Initiative (FHSCPI), delivering through Caregiver Nigeria Society (CNS).</p>
+<p>Contact: training@leivotest.com</p>
+<h2 id="terms">1. About these terms</h2>
+<p>These terms govern your enrolment on any Leivotest Trainiversity programme or short course, your use of the enrolment portal, and the certificates and transcripts we issue. By enrolling and paying, you accept them. If you are enrolling on behalf of someone else, or paying as a sponsor, these terms apply to you and to the candidate.</p>
+<p>We may update these terms. The version in force is the one published on the day you enrol. Material changes are announced to enrolled candidates by email.</p>
+<h2 id="2-enrolment">2. Enrolment</h2>
+<ul>
+<li>Enrolment is complete only when your application is received and your first payment (full fee, or first installment) has cleared.</li>
+<li>Places are limited and are confirmed in the order payments clear.</li>
+<li>You must give accurate information. Giving false information, or submitting documents that are not yours, can void your enrolment and any certificate issued, with no refund.</li>
+<li>Some programmes have entry requirements. You are responsible for meeting them. If you cannot show the required documents or experience, we may move you to a more suitable programme or decline your enrolment.</li>
+<li>Start dates are confirmed once a cohort is ready. We tell you in good time. We do not guarantee a specific start date at the point of enrolment.</li>
+</ul>
+<h2 id="fees">3. Fees</h2>
+<ul>
+<li>All fees are shown on the enrolment page before you pay, in Naira for candidates in Nigeria and in US Dollars for candidates elsewhere.</li>
+<li>Your fee may include tuition, an application fee, and a platform fee. The total you see at checkout is what you pay.</li>
+<li>Payments are handled by Paystack. We never see or store your card details.</li>
+<li><strong>Application fee and platform fee are non-refundable.</strong> They pay for processing your application and running the portal, which happens whether or not you go on to study.</li>
+<li><strong>Installments.</strong> Where a programme offers installments, the installment total is slightly higher than paying in full. You see both totals before you choose. Installment due dates run from your enrolment date.</li>
+<li><strong>Missed installments.</strong> Training pauses if an installment is not paid by its due date. Any unpaid balance may be recalculated at our fees current at the time of payment, which can be higher than the fee when you enrolled. Paying on time protects your original price.</li>
+<li><strong>Certificate and transcript fees</strong> are charged separately when you request them and are non-refundable once the document has been produced.</li>
+<li>Prices can change. A change never affects a fee you have already paid in full, or an installment plan you are keeping to on time.</li>
+</ul>
+<h2 id="refund">4. Refund policy</h2>
+<p>Yes, training providers do offer refunds, but they are limited and conditional. This is normal and fair: once we hold your place, assign a facilitator, and begin delivery, we have committed resources that we cannot recover. The policy below protects both sides.</p>
+<p><strong>When you are entitled to a full refund of tuition</strong></p>
+<ul>
+<li>We cancel the programme before it starts.</li>
+<li>We fail to deliver the programme you paid for and cannot offer you a suitable alternative.</li>
+<li>You were charged twice for the same enrolment, or charged in error.</li>
+</ul>
+<p><strong>When you are entitled to a partial refund of tuition</strong></p>
+<ul>
+<li>You withdraw in writing <strong>before your cohort starts</strong>: you receive your tuition back less an administrative deduction of 10%, to a minimum deduction of the lesser applicable amount set at enrolment.</li>
+<li>You withdraw in writing <strong>within the first week of your cohort starting</strong>: you receive 50% of tuition back.</li>
+</ul>
+<p><strong>When no refund is due</strong></p>
+<ul>
+<li>You withdraw after the first week of your cohort starting.</li>
+<li>You stop attending, or cannot be reached, without withdrawing in writing.</li>
+<li>You are removed for breaking the code of conduct, for giving false information, or for non-payment.</li>
+<li>The programme is already complete.</li>
+<li>The application fee and platform fee (these are never refundable).</li>
+<li>Certificate, transcript or letter fees once the document has been produced.</li>
+</ul>
+<p><strong>How refunds work</strong></p>
+<ul>
+<li>Request a refund in writing to training@leivotest.com, quoting your registration reference.</li>
+<li>Approved refunds are paid to the original payment method within 14 working days.</li>
+<li>Refunds are calculated on tuition only, never on the application or platform fees.</li>
+<li>Installment plans: amounts already paid are refunded on the same scale above; being on an installment plan does not change your refund rights.</li>
+</ul>
+<p><strong>Complementary Certification and Recertification routes</strong></p>
+<ul>
+<li>The evaluation or assessment fee is refundable only if we cancel the assessment. It is not refundable once an assessor has been assigned or an assessment has taken place.</li>
+<li>Where an evaluation fee is credited against tuition, that credit applies only if you enrol; it is not paid back as cash.</li>
+</ul>
+<h2 id="5-delivery-attendance-and-conduct">5. Delivery, attendance and conduct</h2>
+<ul>
+<li>Programmes run in the delivery formats shown for each programme: some online, some hybrid with a compulsory practicum, some workshop-based. The practical stages are compulsory where listed.</li>
+<li>You are expected to attend, take part, and complete assessments. Certificates record assessed competence, so they are earned, not bought.</li>
+<li>We may record live sessions for the benefit of the cohort. Tell us in advance if you object.</li>
+<li>You must treat facilitators, staff and other candidates with respect. Harassment, cheating, plagiarism, or disruptive behaviour can lead to removal without refund.</li>
+<li>Course materials are for your own learning. You may not copy, resell or redistribute them.</li>
+</ul>
+<h2 id="6-certificates-transcripts-and-references">6. Certificates, transcripts and references</h2>
+<ul>
+<li>A certificate records that you were assessed as competent. <strong>It is not a licence to practise, and it does not guarantee employment or any immigration outcome.</strong></li>
+<li>Our qualifications are aligned to the levels of the Nigerian Skills Qualifications Framework (NSQF). Where a programme is awarded as a full National Skills Qualification (NSQ) under an approved Awarding Body, the certificate says so and names the Awarding Body. Where it is not, the certificate states that it is aligned to the NSQF level, not an NSQ award.</li>
+<li>Certificates and transcripts are issued after your assessment is complete and the relevant fee is paid.</li>
+<li>Each certificate carries a unique serial and can be verified online. A reissued or upgraded certificate carries a new serial and notes that it supersedes the earlier one.</li>
+<li>We correct genuine errors on a certificate at no charge. A reprint requested for other reasons carries a fee.</li>
+</ul>
+<h2 id="privacy">7. Your data and privacy</h2>
+<p>This section follows the Nigeria Data Protection Act 2023 and the GAID 2025 guidance.</p>
+<ul>
+<li><strong>What we collect:</strong> your name and contact details, date of birth, country and address, the documents you upload (passport photo and credentials), sponsor and emergency contact details, your programme choices, and your payment records.</li>
+<li><strong>Why we collect it:</strong> to assess your application, deliver your programme, issue and verify your certificate, contact you about your studies, and meet our record-keeping obligations.</li>
+<li><strong>Consent:</strong> you give explicit consent when you enrol. Marketing messages are sent only if you separately opt in, and you can withdraw that at any time.</li>
+<li><strong>Sharing:</strong> we share data only as needed to deliver your training: for example with your assigned facilitator or partner training centre, with an Awarding Body where your qualification requires it, and with Paystack to process payment. We do not sell your data.</li>
+<li><strong>Storage:</strong> your records and uploaded files are held in our secure systems. Uploaded documents are stored in access-controlled folders.</li>
+<li><strong>Your rights:</strong> you can ask to see the data we hold on you, correct it, or ask us to delete it where we are not required to keep it. Write to training@leivotest.com.</li>
+<li><strong>Retention:</strong> we keep enrolment and certificate records for as long as needed to verify your qualification and meet legal requirements, then we remove them.</li>
+</ul>
+<h2 id="8-emergency-contact-and-sponsors">8. Emergency contact and sponsors</h2>
+<ul>
+<li>You must give an emergency contact. We use it only in a genuine emergency concerning you.</li>
+<li>If a sponsor pays your fees, we may share with that sponsor confirmation of payment, enrolment and progress, because they are funding your place. Tell us in writing if you object, and we will discuss what we can share.</li>
+</ul>
+<h2 id="9-liability">9. Liability</h2>
+<ul>
+<li>We deliver training with reasonable care and skill.</li>
+<li>We are not liable for indirect losses, for an employment or immigration outcome, or for events outside our reasonable control.</li>
+<li>Nothing in these terms removes rights you have under Nigerian law that cannot be removed by agreement.</li>
+</ul>
+<h2 id="10-contact-and-complaints">10. Contact and complaints</h2>
+<p>Write to training@leivotest.com with your registration reference. We aim to respond within 5 working days. If you are not satisfied, ask for your complaint to be escalated to the programme management team.</p>
+<p class="note"><em>End of draft. Three things to settle before publishing: (1) the exact administrative deduction figures in the refund scale, (2) confirmation of the registered legal entity named at the top, and (3) a lawyer&#x27;s read of sections 4, 7 and 9.</em></p>
+</main>
+<footer><div class="wrap">Leivotest Trainiversity, delivered through Caregiver Nigeria Society under FHSCPI. Questions: training@leivotest.com</div></footer>
+</body></html>
