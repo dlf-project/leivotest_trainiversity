@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leivotest Trainiversity — Programme Catalogue &amp; Enrolment</title>
+<meta name="description" content="Browse 1,700 programmes across 21 industries. Apply, choose how you learn, and enrol.">
+<style>
+:root{
+ --deep:#0E3B2E;--deep2:#0A2C22;--mid:#1B6B4C;--soft:#D8E7DF;--light:#EFF4F1;
+ --gold:#C9962B;--gold2:#E8BE5C;--rust:#B4552F;--ink:#18211D;--muted:#5C6B64;
+ --bg:#071C16;--panel:#0E3B2E;--panel2:#114838;--line:#1E5A46;
+ --fg:#EAF3EE;--fg2:#A9C4B8;--card:#0F4134;--input:#0A2C22;--r:14px;--maxw:1340px;
+}
+:root[data-theme="light"]{--bg:#F3F7F4;--panel:#fff;--panel2:#fff;--line:#D6E3DB;
+ --fg:#18211D;--fg2:#5C6B64;--card:#fff;--input:#fff}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "Segoe UI",Roboto,-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0 0 .4em;line-height:1.2}
+a{color:var(--gold2)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
+header{background:var(--deep);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.hbar{display:flex;align-items:center;gap:14px;padding:11px 0;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;color:var(--deep);font-size:16px;flex:none}
+.brand b{font-family:Georgia,serif;font-size:16px;color:#fff;display:block}
+.brand span{font-size:10.5px;color:var(--gold2);letter-spacing:1.3px;text-transform:uppercase}
+.hsp{flex:1}
+.chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer}
+.chip:hover{border-color:var(--gold)}
+.chip b{color:var(--gold2)}
+.hero{background:linear-gradient(160deg,var(--deep),var(--deep2));padding:30px 0 26px;border-bottom:1px solid var(--line)}
+.hero h1{color:#fff;font-size:clamp(25px,4vw,36px);max-width:780px}
+.hero p{color:var(--soft);max-width:760px;margin:0 0 16px}
+.steps{display:flex;flex-wrap:wrap;gap:9px}
+.step{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 13px;font-size:12px;color:var(--soft)}
+.step b{width:19px;height:19px;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-items:center;font-size:10.5px;flex:none}
+section{padding:26px 0}
+.eyebrow{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold2);font-weight:700;margin-bottom:4px}
+.sechead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sechead h2{font-size:21px;margin:0}.sechead p{margin:0;color:var(--fg2);font-size:13px}
+/* search */
+.searchbar{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;flex-wrap:wrap}
+.searchbar input[type=search]{flex:1 1 260px;background:var(--input);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:12px 13px;font-size:15px;font-family:inherit}
+.searchbar input:focus,select:focus,input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+/* industries */
+.inds{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:11px}
+.ind{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;text-align:left;color:var(--fg);font-family:inherit;transition:border-color .15s}
+.ind:hover{border-color:var(--gold)}
+.ind.on{border-color:var(--gold);background:rgba(201,150,43,.12)}
+.ind svg{width:26px;height:26px;flex:none;stroke:var(--gold2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ind b{display:block;font-size:13.5px;line-height:1.3;margin-bottom:3px}
+.ind small{color:var(--fg2);font-size:11.5px}
+/* filters */
+.filters{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:14px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+label.fl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--fg2);margin-bottom:5px;font-weight:600}
+select,input,textarea{width:100%;background:var(--input);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font-size:14px;font-family:inherit}
+.subs{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.sub{background:transparent;border:1px solid var(--line);color:var(--fg2);border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer;font-family:inherit}
+.sub:hover{border-color:var(--gold);color:var(--fg)}
+.sub.on{background:var(--gold);color:var(--deep);border-color:var(--gold);font-weight:700}
+.viewrow{display:flex;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}
+.count{color:var(--fg2);font-size:13px;margin-right:auto}
+.vt{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.vt button{background:transparent;border:0;color:var(--fg2);padding:8px 15px;cursor:pointer;font-size:13px;font-family:inherit}
+.vt button[aria-pressed=true]{background:var(--gold);color:var(--deep);font-weight:700}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px;margin-top:16px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;display:flex;flex-direction:column;gap:8px}
+.card:hover{border-color:var(--gold)}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,150,43,.3)}
+.list .card{flex-direction:row;align-items:flex-start;flex-wrap:wrap;gap:14px}
+.list .cm{flex:1 1 320px;min-width:250px}
+.list .cs{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.cid{font-size:10.5px;letter-spacing:.8px;color:var(--gold2);font-weight:700;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.pv{background:rgba(255,255,255,.08);border-radius:4px;padding:1px 6px;font-size:9.5px;letter-spacing:.5px;color:var(--fg2)}
+.pv.f{background:rgba(180,85,47,.3);color:#E8B49C}
+.ct{font-family:Georgia,serif;font-size:16px;font-weight:700;margin:0;line-height:1.3}
+.cx{font-size:11.5px;color:var(--fg2)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:10.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--fg2)}
+.tag.m-HYB{background:rgba(27,107,76,.3);color:#BFE3D1;border-color:#1B6B4C}
+.tag.m-ONL{background:rgba(42,90,140,.3);color:#BDD6EE;border-color:#2A5A8C}
+.tag.m-WKS{background:rgba(201,150,43,.22);color:#EBCF8E;border-color:#C9962B}
+.tag.m-CLN{background:rgba(180,85,47,.25);color:#EEB9A2;border-color:#B4552F}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.meta div{background:rgba(255,255,255,.04);border-radius:7px;padding:6px 8px}
+:root[data-theme=light] .meta div{background:var(--light)}
+.meta span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--fg2)}
+.meta b{font-size:13.5px}
+.price{font-family:Georgia,serif;font-size:20px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.price small{display:block;font-family:inherit;font-size:10.5px;color:var(--fg2);font-weight:400}
+.inst{font-size:11px;color:var(--soft);background:rgba(27,107,76,.3);border:1px solid var(--mid);border-radius:7px;padding:5px 9px;display:inline-block}
+.cact{display:flex;gap:7px;flex-wrap:wrap}
+.btn{border:0;border-radius:9px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--gold);color:var(--deep)}.btn.primary:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.wide{width:100%;justify-content:center;padding:13px}
+.empty{text-align:center;padding:46px 20px;color:var(--fg2)}
+.more{text-align:center;margin-top:16px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(4,16,12,.8);display:none;z-index:95;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);max-width:820px;width:100%;max-height:90vh;overflow:auto}
+.mhead{position:sticky;top:0;background:var(--deep);padding:15px 20px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start;z-index:2}
+.mhead h3{color:#fff;margin:0;font-size:18px;flex:1}
+.mclose{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;width:31px;height:31px;cursor:pointer;flex:none;font-size:16px}
+.mbody{padding:19px}
+.dl{display:grid;grid-template-columns:168px 1fr;gap:8px 16px;font-size:13.5px}
+.dl dt{color:var(--fg2);font-size:12px}.dl dd{margin:0}
+.docbox{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.docbox h4{margin:0;padding:9px 13px;background:rgba(255,255,255,.05);font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--gold2);font-family:inherit;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.docbox iframe{width:100%;height:440px;border:0;background:#fff;display:block}
+.docmiss{padding:16px;text-align:center;color:var(--fg2);font-size:13px}
+/* enrol */
+.enrol{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.ehead{background:var(--deep);padding:15px 20px;border-bottom:1px solid var(--line)}
+.ehead h2{color:#fff;margin:0;font-size:18px}.ehead p{margin:4px 0 0;color:var(--soft);font-size:12.5px}
+.ebody{display:grid;grid-template-columns:1fr 352px}
+@media(max-width:960px){.ebody{grid-template-columns:1fr}}
+.eform{padding:19px;border-right:1px solid var(--line)}
+@media(max-width:960px){.eform{border-right:0;border-bottom:1px solid var(--line)}}
+.fg{margin-bottom:13px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:560px){.f2{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:13px;margin:0 0 15px}
+legend{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--gold2);font-weight:700;padding:0 6px}
+.radios{display:flex;flex-direction:column;gap:8px}
+.radio{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:11px;cursor:pointer}
+.radio:hover{border-color:var(--gold)}
+.radio input{width:auto;margin-top:3px;flex:none}
+.radio b{display:block;font-size:13.5px}.radio small{color:var(--fg2);font-size:12px}
+.radio.on{border-color:var(--gold);background:rgba(201,150,43,.1)}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;margin-bottom:9px}
+.chk input{width:auto;flex:none;margin-top:3px}
+.hint{font-size:11.5px;color:var(--fg2);margin-top:5px}
+.req{color:var(--rust)}
+/* fees */
+.fees{padding:19px;background:var(--panel2);position:sticky;top:72px;align-self:start}
+@media(max-width:960px){.fees{position:static}}
+.fees h3{font-size:15.5px;margin-bottom:11px}
+.selp{background:rgba(201,150,43,.12);border:1px solid var(--gold);border-radius:10px;padding:11px;margin-bottom:13px}
+.selp b{display:block;font-size:13.5px;line-height:1.3}.selp small{color:var(--fg2);font-size:11px}
+.fr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px;border-bottom:1px dotted var(--line)}
+.fr span{color:var(--fg2)}.fr b{white-space:nowrap}
+.fr.tot{border-bottom:0;border-top:2px solid var(--gold);margin-top:6px;padding-top:11px;font-size:16px}
+.fr.tot b{color:var(--gold2);font-family:Georgia,serif;font-size:20px}
+.sched{margin-top:13px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sched h4{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:8px 12px;background:rgba(255,255,255,.05);color:var(--gold2);font-family:inherit}
+.si{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:12.5px;border-top:1px solid var(--line)}
+.si small{display:block;color:var(--fg2);font-size:11px}
+.si.now{background:rgba(201,150,43,.12)}
+.note{font-size:11px;color:var(--fg2);margin-top:11px;line-height:1.5}
+.paynote{text-align:center;font-size:11px;color:var(--fg2);margin-top:8px}
+.routebox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:19px;margin-top:16px}
+.rsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px;margin-top:13px}
+.rs{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px}
+.rs b{display:block;color:var(--gold2);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.rs h4{margin:0 0 5px;font-size:14px}.rs p{margin:0;font-size:12px;color:var(--fg2)}
+footer{background:var(--deep2);border-top:1px solid var(--line);padding:24px 0;margin-top:32px;color:var(--fg2);font-size:12px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:18px}
+footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--deep);border:1px solid var(--gold);color:#fff;padding:12px 19px;border-radius:10px;z-index:120;display:none;max-width:90vw;font-size:13.5px;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+
+<header><div class="wrap hbar">
+ <div class="logo">LT</div>
+ <div class="brand"><b>Leivotest Trainiversity</b><span>Catalogue &amp; Enrolment</span></div>
+ <div class="hsp"></div>
+ <button class="chip" id="locChip" type="button">Detecting location…</button>
+ <button class="chip" id="themeBtn" type="button">Light mode</button>
+</div></header>
+
+<div class="hero"><div class="wrap">
+ <h1>Find your programme. Enrol. Get your schedule.</h1>
+ <p><span id="heroCount">Loading</span> programmes across <span id="heroInd">21</span> industries, from Leivotest Trainiversity and the Foundation for Health and Social Care Professionals Initiative. See exactly what it costs before you commit.</p>
+ <div class="steps">
+  <div class="step"><b>1</b> Choose an industry</div>
+  <div class="step"><b>2</b> Pick your programme and mode</div>
+  <div class="step"><b>3</b> Complete your details</div>
+  <div class="step"><b>4</b> Pay and receive your schedule</div>
+ </div>
+</div></div>
+
+<section><div class="wrap">
+ <div class="searchbar">
+  <input id="q" type="search" placeholder="Search the whole catalogue — try “wound care”, “German B1”, “solar”, “P40”…">
+  <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+ </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+ <div class="sechead"><div><div class="eyebrow">Step 1</div><h2>Select from industry</h2></div>
+  <p id="indHint">Pick an industry to see its programmes, or search above to look across all of them.</p></div>
+ <div class="inds" id="inds"></div>
+</div></section>
+
+<section id="browse" style="display:none;padding-top:0"><div class="wrap">
+ <div class="filters">
+  <div class="frow">
+   <div><label class="fl" for="fProvider">Awarding body</label><select id="fProvider"><option value="">All bodies</option></select></div>
+   <div><label class="fl" for="fSeries">Series</label><select id="fSeries"><option value="">All series</option></select></div>
+   <div><label class="fl" for="fLevel">Level</label><select id="fLevel"><option value="">All levels</option></select></div>
+   <div><label class="fl" for="fMode">Delivery mode</label><select id="fMode"><option value="">All modes</option>
+     <option value="HYB">Hybrid (70:30)</option><option value="CLN">Clinical hybrid (40:60)</option>
+     <option value="ONL">Online only</option><option value="WKS">Workshop only</option></select></div>
+   <div><label class="fl" for="fPay">Payment</label><select id="fPay"><option value="">Any</option>
+     <option value="inst">Installments available</option><option value="full">Full payment only</option></select></div>
+  </div>
+  <div class="subs" id="subs"></div>
+  <div class="viewrow">
+   <div class="count" id="count"></div>
+   <div class="vt" role="group"><button id="vGrid" aria-pressed="true" type="button">Grid</button>
+    <button id="vList" aria-pressed="false" type="button">List</button></div>
+  </div>
+ </div>
+ <div id="results" class="grid"></div>
+ <div class="more"><button id="moreBtn" class="btn ghost" type="button">Show more</button></div>
+</div></section>
+
+<section id="enrolSec"><div class="wrap">
+ <div class="enrol">
+  <div class="ehead"><h2>Application &amp; Enrolment</h2>
+   <p>Fields marked <span class="req">*</span> are required. Your fees update live.</p></div>
+  <div class="ebody">
+   <form class="eform" id="form" novalidate>
+    <fieldset><legend>Your programme</legend>
+     <div id="noSel" class="hint">No programme selected yet. Choose one above.</div>
+     <div id="selWrap" style="display:none">
+      <div class="fg"><label class="fl" for="fProg">Selected programme</label><input id="fProg" readonly></div>
+      <div class="fg"><label class="fl" for="fModeSel">Delivery mode <span class="req">*</span></label>
+       <select id="fModeSel"></select><div class="hint" id="modeHint"></div></div>
+      <div class="fg"><label class="fl" for="fStart">Preferred start date <span class="req">*</span></label>
+       <input id="fStart" type="date"><div class="hint" id="endHint"></div></div>
+      <div class="fg"><label class="fl" for="fSite">Facilitation site <span class="req">*</span></label>
+       <select id="fSite"><option value="">Select…</option>
+        <option>Online — live virtual classroom</option><option>Benin City, Edo State</option>
+        <option>Lagos</option><option>Abuja</option><option>Port Harcourt</option>
+        <option>Partner centre — to be assigned</option></select></div>
+     </div>
+    </fieldset>
+
+    <fieldset><legend>Enrolment route</legend>
+     <div class="radios" id="routes">
+      <label class="radio on"><input type="radio" name="route" value="standard" checked>
+       <span><b>Standard enrolment</b><small>You are starting this programme from the beginning.</small></span></label>
+      <label class="radio"><input type="radio" name="route" value="compl">
+       <span><b>Complementary Certification</b><small>You trained elsewhere and have the skill, but hold <b>no certificate</b>. You pay an evaluation fee and we assess what you already know.</small></span></label>
+      <label class="radio"><input type="radio" name="route" value="recert">
+       <span><b>Recertification &amp; Upgrade</b><small>You <b>hold an older certificate</b>. We assess it, issue a new one, and you take one compulsory short course so your portfolio shows a genuine upgrade.</small></span></label>
+     </div>
+     <div id="upgradeWrap" style="display:none;margin-top:12px">
+      <label class="fl" for="fUpgrade">Compulsory upgrade short course <span class="req">*</span></label>
+      <select id="fUpgrade"><option value="">Select a short course…</option></select>
+      <div class="hint">Every recertified candidate takes one current short course. That is what makes the new certificate an upgrade rather than a reprint.</div>
+     </div>
+    </fieldset>
+
+    <fieldset><legend>Your details</legend>
+     <div class="f2"><div class="fg"><label class="fl" for="fName">Full name <span class="req">*</span></label><input id="fName" autocomplete="name"></div>
+      <div class="fg"><label class="fl" for="fDob">Date of birth <span class="req">*</span></label><input id="fDob" type="date"></div></div>
+     <div class="f2"><div class="fg"><label class="fl" for="fEmail">Email <span class="req">*</span></label><input id="fEmail" type="email" autocomplete="email"><div class="hint">This becomes your login username.</div></div>
+      <div class="fg"><label class="fl" for="fPhone">Phone <span class="req">*</span></label><input id="fPhone" type="tel" placeholder="+234…"></div></div>
+     <div class="f2"><div class="fg"><label class="fl" for="fTg">Telegram number</label><input id="fTg" type="tel" placeholder="+234…"><div class="hint">Used to add you to your cohort group after payment.</div></div>
+      <div class="fg"><label class="fl" for="fCountry">Country <span class="req">*</span></label><input id="fCountry" autocomplete="country-name"></div></div>
+     <div class="f2"><div class="fg"><label class="fl" for="fState">State / region</label><input id="fState"></div>
+      <div class="fg"><label class="fl" for="fGender">Gender</label><select id="fGender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></div></div>
+    </fieldset>
+
+    <fieldset><legend>Your background</legend>
+     <div class="f2"><div class="fg"><label class="fl" for="fQual">Highest qualification <span class="req">*</span></label>
+      <select id="fQual"><option value="">Select…</option><option>No formal qualification</option><option>Primary</option>
+       <option>SSCE / WAEC / NECO / NABTEB</option><option>Trade test / City &amp; Guilds</option>
+       <option>NCE / OND</option><option>HND / Bachelor's degree</option><option>Master's degree or higher</option></select>
+      <div class="hint" id="qualHint"></div></div>
+      <div class="fg"><label class="fl" for="fYears">Years of experience</label><input id="fYears" type="number" min="0" max="60" value="0"></div></div>
+     <div class="fg" id="oldCertWrap" style="display:none"><label class="fl" for="fOldCert">Your existing certificate — issuer, title and year <span class="req">*</span></label>
+      <input id="fOldCert" placeholder="e.g. Red Cross Nigeria, Basic First Aid, 2019"></div>
+     <div class="fg"><label class="fl" for="fEvid">Link to your evidence</label><input id="fEvid" type="url" placeholder="https://…">
+      <div class="hint">A shared Drive link to your certificate, trade test or portfolio.</div></div>
+     <div class="fg"><label class="fl" for="fExtra">Additional information</label>
+      <textarea id="fExtra" rows="3" placeholder="Accessibility needs, employer sponsorship, preferred schedule…"></textarea></div>
+    </fieldset>
+
+    <fieldset><legend>Payment</legend><div class="radios" id="payOpts"></div></fieldset>
+
+    <fieldset><legend>Consent</legend>
+     <label class="chk"><input type="checkbox" id="cData"><span>I agree that my personal data may be processed to assess my application, deliver my programme and issue my certificate. <span class="req">*</span></span></label>
+     <label class="chk"><input type="checkbox" id="cTerms"><span>I have read and accept the programme terms, including the fee and refund policy. <span class="req">*</span></span></label>
+     <label class="chk"><input type="checkbox" id="cMktg"><span>Optional: send me news about other programmes and opportunities.</span></label>
+     <div class="hint">Your consent is recorded with a timestamp. You may withdraw it at any time.</div>
+    </fieldset>
+   </form>
+   <aside class="fees"><h3>Your fees</h3><div id="feeBody"><p class="hint">Select a programme to see your costs.</p></div></aside>
+  </div>
+ </div>
+
+ <div class="routebox" id="routeBox" style="display:none">
+  <div class="eyebrow" id="routeKicker"></div>
+  <h3 id="routeTitle"></h3>
+  <p class="hint" style="font-size:13px;max-width:840px" id="routeLead"></p>
+  <div class="rsteps" id="routeSteps"></div>
+ </div>
+</div></section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+ <div class="mbox"><div class="mhead"><h3 id="mTitle"></h3>
+  <button class="mclose" id="mClose" type="button" aria-label="Close">&times;</button></div>
+  <div class="mbody" id="mBody"></div></div>
+</div>
+
+<footer><div class="wrap fgrid">
+ <div><b>Leivotest Trainiversity</b>Trade, technical and language programmes. Certificates verifiable at a permanent URL.</div>
+ <div><b>FHSCPI</b>Foundation for Health and Social Care Professionals Initiative. Health and social care programmes delivered through Caregiver Nigeria Society.</div>
+ <div><b>Contact</b>training@leivotest.com<br>trainiversity.leivotest.com</div>
+ <div><b>Important</b>A certificate records assessed competence. It is not a statutory licence and does not guarantee employment or any immigration outcome.</div>
+</div></footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CONFIG = {
+  PAYSTACK_PUBLIC_KEY: "pk_live_157aad7152a515664df444b0f67f21587ae2629d",
+  SHEET_ENDPOINT: "https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec",
+  CATALOGUE_URL: "catalogue.json",
+  PDF_BASE: ""
+};
+const META = {"ind":{"TRN":"Transport, Mobility & Logistics","FSH":"Fashion, Footwear, Leather & Textiles","BTY":"Beauty, Wellness & Personal Care","CON":"Construction & Built Environment","ENR":"Electrical, Energy & Power","FDB":"Food, Catering & Hospitality","AGR":"Agriculture & Agribusiness","AUT":"Automotive & Mechanical Services","CRE":"Creative, Media & Design","HOM":"Home & Facility Services","RET":"Retail, Trade & Commerce","BUS":"Professional & Business Services","ICT":"Information Technology & AI","CYB":"Cybersecurity & Digital Defence","FIN":"Financial Technology","MFG":"Manufacturing, Robotics & Precision Engineering","ADV":"Advanced Computing & Semiconductors","LAB":"Life Sciences & Laboratory","HSC":"Health & Social Care","LIC":"International Licensing & Mobility","LNG":"Languages & International Mobility"},"counts":{"TRN":113,"FSH":98,"BTY":68,"HSC":178,"CON":125,"ENR":107,"FDB":100,"AGR":106,"AUT":53,"ICT":76,"CRE":56,"HOM":42,"RET":80,"BUS":138,"CYB":62,"MFG":78,"ADV":30,"LAB":30,"FIN":35,"LNG":65,"LIC":62},"subs":{"TRN":["Advanced","Beginner","Logistics & Delivery Enterprise","Motorcycle Transport Enterprise","Short Course","Taxi & Private Transport Enterprise","Tricycle (Keke) Transport Enterprise"],"FSH":["Advanced","Beginner","Fashion & Garment Enterprise","Leather Goods Enterprise","Shoemaking Enterprise","Short Course","Single-Stage"],"BTY":["Barbering Enterprise","Hair & Salon Enterprise","Makeup & Aesthetics Enterprise","Nail Technology Enterprise"],"HSC":["Advocacy, Media & Public Health Communication","Care Business, Administration & Operations","Care Specialisms (Awareness)","Child & Neurodevelopment","Clinical & Nursing Support Pathway","Clinical Awareness & CPD","Clinical Laboratory & Diagnostic Support","Clinical Skills (Online Theory)","Clinical Support & Patient Safety Pathway","Clinical Support & Specialist Wound Care","Clinical, Rehabilitation & Allied Care","Core Caregiving","Crisis Response, Behavioral Safety & Protective Care","Dementia & Responsive-Behaviour Care Pathway","Digital Health, Data & Field Operations","Digital Health, Logistics & Field Operations","Elderly & Home Care","Elderly Care, Rehabilitation & Functional Support","Emergency, Safety & Crisis Response","Health Systems, Data & Management","Healthcare Assistant Home Caregiver Pathway","Household & Lifestyle Care","Humanitarian, Emergency & Disaster Response","International Standards & Compliance","Leadership, Advocacy & Systems","Leadership, Governance & Community Health Systems","Maternal, Newborn & Family Support","Mental Health & Recovery","Neuro-Affirming & Disability Support","Nursing Licensing & Specialty Exam Prep (Africa)","Palliative, Hospice & End-of-Life Support","Professional, Digital & Leadership","Programme, Research & NGO Skills","Public Health, Safety & Infection Prevention","Rehabilitation, Mobility & Functional Support","Social Care & Community Support","Spa & Wellness Enterprise","Specialist Clinical (Advanced Online)","Specialist Clinical Niches","Speech, Feeding & Swallowing Support","Telehealth, Remote Monitoring & Digital Care"],"CON":["Advanced","Beginner","Carpentry & Furniture Enterprise","Construction Finishing Enterprise","Plumbing Enterprise","Short Course","Welding & Fabrication Enterprise"],"ENR":["Advanced","Beginner","Electrical Enterprise","Masterclass","Short Course"],"FDB":["Advanced","Bakery Enterprise","Beginner","Catering Enterprise","Food Vendor Enterprise","Restaurant Enterprise","Short Course","Single-Stage"],"AGR":["Advanced","Agricultural Processing Enterprise","Beginner","Crop Farming Enterprise","Fish Farming Enterprise","Livestock & Animal Husbandry Enterprise","Poultry Enterprise","Short Course"],"AUT":["Advanced","Automotive Workshop Enterprise","Beginner","Short Course"],"ICT":["Advanced","Beginner","Electronics & Appliance Repair Enterprise","Masterclass","Mobile Device Repair Enterprise","Short Course"],"CRE":["Graphic Design Enterprise","Music & Performance Enterprise","Photography Enterprise","Videography & Film Enterprise"],"HOM":["Cleaning Enterprise","Facility Maintenance Enterprise","Laundry Enterprise"],"RET":["Advanced","Beginner","E-Commerce Enterprise","Import & Export Trading Enterprise","Market Trading Enterprise","Short Course","Single-Stage"],"BUS":["Advanced","Beginner","Consulting & Training Enterprise","Digital & Freelance Services Enterprise","Digital Marketing Enterprise","Event Management Enterprise","Real Estate Services Enterprise","Recruitment Services Enterprise","Security Services Enterprise","Short Course","Single-Stage","Travel & Tour Enterprise"],"CYB":["Advanced","Beginner","Masterclass","Short Course"],"MFG":["Advanced","Beginner","Masterclass","Short Course"],"ADV":["Advanced","Beginner","Short Course"],"LAB":["Advanced","Beginner","Short Course"],"FIN":["Advanced","Beginner","Short Course","Single-Stage"],"LNG":["Arabic","Dutch","English (Test Preparation)","French","German","Italian","Japanese","Korean","Mandarin Chinese","Portuguese","Russian","Spanish","Turkish"],"LIC":["Allied-Health Technician Licensing & Registration Exam Prep (Africa)","Global Licensing & Registration Exam Prep","Global Licensing Exam Prep","Global Readiness & Compliance","Licensing & Registration Exam Prep (Africa)"]},"modes":{"HYB":{"n":"Hybrid","on":0.7,"pr":0.3,"f":1.0},"ONL":{"n":"Online only","on":1.0,"pr":0.0,"f":0.9},"WKS":{"n":"Workshop only","on":0.0,"pr":1.0,"f":1.15},"CLN":{"n":"Clinical hybrid","on":0.4,"pr":0.6,"f":1.0}},"sur":0.2,"pNGN":1000,"pUSD":1,"fx":1500,"providers":["FHSCPI","Leivotest Trainiversity"],"series":["Care","Enterprise","Language","Short Course","Technical"],"levels":["Accredited Facilitator","Certified Operator","Enterprise Owner / Manager","Enterprise Practitioner","Level 1","Level 1 Foundation Certificate","Level 2","Level 2 Workforce Skills Certificate","Level 3","Level 3 Professional Technical Certificate","Level 4","Level 4 Advanced Professional Diploma","Level 5","Level 6","Level 6 Masterclass Professional Certification","Level 7","Master Enterprise"]}, ICONS = {"TRN":"M4 16V9a1 1 0 011-1h9v8M4 16h12m-12 0v2m12-2v2m0-8h3l2 3v3h-5","FSH":"M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3-4 2-4-2z","BTY":"M12 3a4 4 0 014 4c0 3-4 6-4 6s-4-3-4-6a4 4 0 014-4zm-3 13h6l1 5H8l1-5z","CON":"M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6","ENR":"M13 2L4 14h6l-1 8 9-12h-6l1-8z","FDB":"M5 3v8a3 3 0 003 3v7M5 3h0m3 0v5M11 3v5M17 3c-1 0-2 3-2 6s1 3 1 3v9","AGR":"M12 20V9m0 0C9 9 7 7 7 4c3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zM4 20h16","AUT":"M5 17h14M5 17a2 2 0 11-4 0 2 2 0 014 0zm14 0a2 2 0 104 0 2 2 0 00-4 0zM3 13l2-6h14l2 6v4H3v-4z","CRE":"M4 5h16v11H4zM9 20h6M12 16v4M8 10l2 2 3-4 3 4","HOM":"M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z","RET":"M3 6h18l-2 12H5L3 6zm3 0a3 3 0 016 0m0 0a3 3 0 016 0","BUS":"M4 7h16v12H4zM9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M4 12h16","ICT":"M4 5h16v10H4zM8 19h8M12 15v4M9 9l2 2-2 2m4 0h3","CYB":"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zm0 6v4m0 3h.01","FIN":"M12 3v18M8 7h6a3 3 0 010 6H9a3 3 0 000 6h7","MFG":"M4 20V10l5 3V10l5 3V8l6 4v8H4zM7 16h.01M12 16h.01M17 16h.01","ADV":"M9 9h6v6H9zM4 9h5M4 15h5M15 9h5M15 15h5M9 4v5M15 4v5M9 15v5M15 15v5","LAB":"M9 3v6l-5 9a2 2 0 002 3h12a2 2 0 002-3l-5-9V3M8 3h8M7 15h10","HSC":"M12 21s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 11c0 5.5-7 10-7 10zM12 9v5m-2.5-2.5h5","LIC":"M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18","LNG":"M4 5h10M9 3v2m0 0c0 4-2 7-5 9m3-4c1 2 3 4 5 5M13 20l4-9 4 9m-7-3h6"};
+let DATA = [];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(v,c)=>c==="NGN"?"₦"+Math.round(v).toLocaleString("en-NG"):"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),4200);}
+
+/* theme */
+(function(){let s=null;try{s=localStorage.getItem("lt-theme")}catch(e){}
+ if(s)document.documentElement.setAttribute("data-theme",s);
+ const b=$("themeBtn"),sy=()=>b.textContent=document.documentElement.getAttribute("data-theme")==="light"?"Dark mode":"Light mode";sy();
+ b.onclick=()=>{const n=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";
+  document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("lt-theme",n)}catch(e){};sy();};})();
+
+/* ---- location: detected from the browser's own time zone, no third party ---- */
+const AFRICA_NG=["Africa/Lagos"];
+function detectRegion(){
+ let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+ let saved=null;try{saved=localStorage.getItem("lt-region")}catch(e){}
+ if(saved) return {r:saved,tz:tz,manual:true};
+ if(AFRICA_NG.indexOf(tz)>-1) return {r:"NG",tz:tz,manual:false};
+ if(tz.indexOf("Africa/")===0) return {r:"AF",tz:tz,manual:false};
+ return {r:"INTL",tz:tz,manual:false};
+}
+const REGION_NAME={NG:"Nigeria",AF:"Africa",INTL:"Outside Africa"};
+const state={region:detectRegion().r,view:"grid",shown:24,sel:null,mode:null,pay:"full",ind:"",sub:""};
+function cur(){return state.region==="NG"?"NGN":"USD";}
+function syncLoc(){
+ $("locChip").innerHTML="Prices for <b>"+REGION_NAME[state.region]+"</b> &middot; change";
+}
+$("locChip").onclick=()=>{
+ const order=["NG","AF","INTL"];
+ state.region=order[(order.indexOf(state.region)+1)%3];
+ try{localStorage.setItem("lt-region",state.region)}catch(e){}
+ syncLoc();render();calc();
+ toast("Showing prices for "+REGION_NAME[state.region]);
+};
+syncLoc();
+
+/* ---- industries ---- */
+function drawInds(){
+ $("inds").innerHTML=Object.keys(META.ind).map(k=>{
+  const n=META.counts[k]||0;
+  return `<button class="ind${state.ind===k?" on":""}" data-ind="${k}" type="button">
+   <svg viewBox="0 0 24 24"><path d="${ICONS[k]||""}"/></svg>
+   <span><b>${esc(META.ind[k])}</b><small>${n} programme${n===1?"":"s"}</small></span></button>`;
+ }).join("");
+}
+$("inds").onclick=e=>{const b=e.target.closest("[data-ind]");if(!b)return;
+ const k=b.getAttribute("data-ind");
+ state.ind=(state.ind===k?"":k);state.sub="";state.shown=24;
+ drawInds();drawSubs();render();
+ if(state.ind)$("browse").scrollIntoView({behavior:"smooth",block:"start"});
+};
+function drawSubs(){
+ const box=$("subs");
+ if(!state.ind){box.innerHTML="";return;}
+ const list=(META.subs[state.ind]||[]);
+ box.innerHTML=`<button class="sub${state.sub===""?" on":""}" data-sub="" type="button">All of ${esc(META.ind[state.ind])}</button>`
+  +list.map(s=>`<button class="sub${state.sub===s?" on":""}" data-sub="${esc(s)}" type="button">${esc(s)}</button>`).join("");
+}
+$("subs").onclick=e=>{const b=e.target.closest("[data-sub]");if(!b)return;
+ state.sub=b.getAttribute("data-sub");state.shown=24;drawSubs();render();};
+
+/* ---- filters ---- */
+(function(){const add=(sel,arr)=>arr.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);});
+ add($("fProvider"),META.providers);add($("fSeries"),META.series);add($("fLevel"),META.levels);})();
+["fProvider","fSeries","fLevel","fMode","fPay"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
+$("q").oninput=()=>{state.shown=24;render();};
+$("clearBtn").onclick=()=>{$("q").value="";state.ind="";state.sub="";state.shown=24;
+ ["fProvider","fSeries","fLevel","fMode","fPay"].forEach(i=>$(i).value="");drawInds();drawSubs();render();};
+$("moreBtn").onclick=()=>{state.shown+=24;render();};
+$("vGrid").onclick=()=>setView("grid");$("vList").onclick=()=>setView("list");
+function setView(v){state.view=v;$("vGrid").setAttribute("aria-pressed",v==="grid");
+ $("vList").setAttribute("aria-pressed",v==="list");render();}
+
+function price(e,mode){const f=META.modes[mode||e.m].f;
+ return (state.region==="NG"?e.n:(state.region==="AF"?e.a:e.x))*f;}
+
+/* universal search: matches anything, anywhere */
+function matches(e,q){
+ if(!q)return true;
+ const hay=(e.t+" "+e.i+" "+e.ct+" "+e.sc+" "+e.q+" "+e.c+" "+e.pv+" "+e.se+" "+META.ind[e["in"]]+" "+e.nt).toLowerCase();
+ return q.split(/\s+/).every(w=>hay.indexOf(w)>-1);
+}
+function filtered(){
+ const q=$("q").value.trim().toLowerCase();
+ const pv=$("fProvider").value,se=$("fSeries").value,lv=$("fLevel").value,
+       md=$("fMode").value,py=$("fPay").value;
+ return DATA.filter(e=>{
+  if(state.ind && e["in"]!==state.ind) return false;
+  if(state.sub && e.sc!==state.sub) return false;
+  if(pv && e.pv!==pv) return false;
+  if(se && e.se!==se) return false;
+  if(lv && e.q!==lv) return false;
+  if(md && e.ma.indexOf(md)<0) return false;
+  if(py==="inst" && e.ni<2) return false;
+  if(py==="full" && e.ni>1) return false;
+  return matches(e,q);
+ });
+}
+
+function instBadge(e){
+ if(e.ni<2) return `<span class="tag">Full payment only</span>`;
+ const c=cur(),tot=price(e,null)*(1+META.sur);
+ const first=tot*e.pl[0][0];
+ return `<span class="inst">${e.ni} installments &middot; from ${money(first,c)} today</span>`;
+}
+
+function card(e){
+ const c=cur(),p=price(e,null),sel=state.sel&&state.sel.i===e.i;
+ const pvc=e.pv==="FHSCPI"?"pv f":"pv";
+ const tags=e.ma.map(m=>`<span class="tag m-${m}">${esc(META.modes[m].n)}</span>`).join("");
+ const act=`<div class="cact"><button class="btn primary" data-pick="${esc(e.i)}" type="button">Select</button>
+   <button class="btn ghost" data-more="${esc(e.i)}" type="button">Learn more</button></div>`;
+ if(state.view==="list"){
+  return `<article class="card${sel?" sel":""}"><div class="cm">
+   <div class="cid">${esc(e.i)} <span class="${pvc}">${esc(e.pv==="FHSCPI"?"FHSCPI":"TRAINIVERSITY")}</span> <span class="pv">${esc(e.se)}</span></div>
+   <h3 class="ct">${esc(e.t)}</h3><div class="cx">${esc(e.sc)} &middot; ${esc(e.q)}</div>
+   <div class="tags" style="margin-top:6px">${tags}<span class="tag">${e.w} weeks &middot; ${e.h} hrs</span>
+    <span class="tag">${e.tr?"Transcript eligible":"Certificate only"}</span></div>
+   <div style="margin-top:7px">${instBadge(e)}</div></div>
+   <div class="cs"><div class="price">${money(p,c)}<small>tuition</small></div>${act}</div></article>`;
+ }
+ return `<article class="card${sel?" sel":""}">
+  <div class="cid">${esc(e.i)} <span class="${pvc}">${esc(e.pv==="FHSCPI"?"FHSCPI":"TRAINIVERSITY")}</span></div>
+  <h3 class="ct">${esc(e.t)}</h3><div class="cx">${esc(e.sc)} &middot; ${esc(e.q)}</div>
+  <div class="tags">${tags}</div>
+  <div class="meta"><div><span>Duration</span><b>${e.w} wks</b></div>
+   <div><span>Total hrs</span><b>${e.h}</b></div><div><span>Practicum</span><b>${e.p} hrs</b></div></div>
+  <div class="price">${money(p,c)}<small>tuition before fees</small></div>
+  ${instBadge(e)}${act}</article>`;
+}
+
+function render(){
+ const L=filtered(),S=L.slice(0,state.shown),box=$("results");
+ $("browse").style.display=(state.ind||$("q").value.trim()||$("fProvider").value||$("fSeries").value||$("fLevel").value||$("fMode").value||$("fPay").value)?"":"none";
+ box.className=state.view==="grid"?"grid":"list";
+ if(S.length){ box.innerHTML=S.map(card).join(""); }
+ else {
+  // Search obeys the filters you set. If it finds nothing here but would find
+  // something everywhere, say so rather than dead-ending.
+  const q=$("q").value.trim().toLowerCase();
+  const global=q?DATA.filter(x=>matches(x,q)).length:0;
+  const narrowed=state.ind||state.sub||$("fProvider").value||$("fSeries").value||$("fLevel").value||$("fMode").value||$("fPay").value;
+  box.innerHTML=`<div class="empty"><h3>Nothing matches that here</h3>`+
+   (global&&narrowed
+     ? `<p>But there ${global===1?"is":"are"} <b>${global}</b> match${global===1?"":"es"} across the whole catalogue.</p>
+        <button class="btn primary" id="searchAll" type="button">Search everywhere instead</button>`
+     : `<p>Try a different word, or clear a filter.</p>`)+`</div>`;
+  const sa=$("searchAll");
+  if(sa) sa.onclick=()=>{state.ind="";state.sub="";
+   ["fProvider","fSeries","fLevel","fMode","fPay"].forEach(i=>$(i).value="");
+   state.shown=24;drawInds();drawSubs();render();};
+ }
+ $("count").textContent=`${L.length.toLocaleString()} result${L.length===1?"":"s"}`+(L.length>S.length?` · showing ${S.length}`:"");
+ $("moreBtn").style.display=L.length>S.length?"":"none";
+ $("indHint").textContent=state.ind?`Showing ${esc(META.ind[state.ind])}. Click it again to see all industries.`:"Pick an industry to see its programmes, or search above to look across all of them.";
+}
+
+$("results").onclick=e=>{
+ const p=e.target.closest("[data-pick]"),m=e.target.closest("[data-more]");
+ if(p)select(p.getAttribute("data-pick"));
+ if(m)openModal(m.getAttribute("data-more"));
+};
+
+/* ---- modal with the programme document ---- */
+function openModal(id){
+ const e=DATA.find(x=>x.i===id);if(!e)return;const c=cur();
+ $("mTitle").textContent=e.t;
+ const doc=e.d||(CONFIG.PDF_BASE?CONFIG.PDF_BASE+encodeURIComponent(e.i)+".pdf":"");
+ $("mBody").innerHTML=`<dl class="dl">
+  <dt>Programme ID</dt><dd><b>${esc(e.i)}</b></dd>
+  <dt>Awarding body</dt><dd>${esc(e.pv==="FHSCPI"?"Foundation for Health and Social Care Professionals Initiative":"Leivotest Trainiversity")}</dd>
+  <dt>Series</dt><dd>${esc(e.se)}</dd>
+  <dt>Industry</dt><dd>${esc(META.ind[e["in"]])}</dd>
+  <dt>Category</dt><dd>${esc(e.ct)}</dd>
+  <dt>Sub-category</dt><dd>${esc(e.sc)}</dd>
+  <dt>Level</dt><dd>${esc(e.q)}</dd>
+  <dt>Certificate awarded</dt><dd>${esc(e.c)}</dd>
+  <dt>Engagement</dt><dd>${e.ma.map(m=>esc(META.modes[m].n)).join(" or ")}</dd>
+  <dt>Duration</dt><dd>${e.w} weeks</dd>
+  <dt>Lecture &amp; mentorship</dt><dd>${e.o} hours</dd>
+  <dt>Practicum</dt><dd>${e.p} hours</dd>
+  <dt>Total contact hours</dt><dd><b>${e.h} hours</b></dd>
+  <dt>Entry requirement</dt><dd>${esc(e.e)}</dd>
+  ${e.nt?`<dt>Outcome</dt><dd>${esc(e.nt)}</dd>`:""}
+  <dt>Tuition</dt><dd><b>${money(price(e,null),c)}</b>${e.dp?' <span class="tag">price derived — confirm</span>':""}</dd>
+  <dt>Certificate fee</dt><dd>${money(state.region==="NG"?e.cf:Math.round(e.cf/META.fx*100)/100,c)}</dd>
+  <dt>Transcript</dt><dd>${e.tr?"Eligible on completion":"Not eligible — certificate only"}</dd>
+  <dt>Installments</dt><dd>${e.ni===1?"Full payment only":e.ni+" installments available"}</dd>
+  <dt>Recertification</dt><dd>${e.rc?"Available for holders of an older certificate":"Not available"}</dd>
+ </dl>
+ <div class="docbox"><h4><span>Programme specification</span>${e.dv?`<a href="${esc(e.dv)}" target="_blank" rel="noopener" style="font-size:11px">Open in new tab</a>`:""}</h4>
+  ${doc?`<iframe src="${esc(doc)}" loading="lazy" title="Programme specification"></iframe>`
+       :`<div class="docmiss">No specification document is linked to this programme yet.</div>`}</div>
+ <div style="margin-top:15px"><button class="btn primary wide" data-pick="${esc(e.i)}" type="button">Select this programme</button></div>`;
+ $("modal").classList.add("open");
+}
+$("mClose").onclick=()=>$("modal").classList.remove("open");
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("open");};
+$("mBody").onclick=e=>{const p=e.target.closest("[data-pick]");
+ if(p){select(p.getAttribute("data-pick"));$("modal").classList.remove("open");}};
+document.onkeydown=e=>{if(e.key==="Escape")$("modal").classList.remove("open");};
+
+/* ---- selection ---- */
+function select(id){
+ const e=DATA.find(x=>x.i===id);if(!e)return;
+ state.sel=e;state.mode=e.m;
+ $("noSel").style.display="none";$("selWrap").style.display="";
+ $("fProg").value=e.i+" — "+e.t;
+ const ms=$("fModeSel");ms.innerHTML="";
+ e.ma.forEach(m=>{const o=document.createElement("option");o.value=m;
+  const f=META.modes[m].f;
+  o.textContent=META.modes[m].n+(f!==1?` (${f<1?"−":"+"}${Math.abs(Math.round((f-1)*100))}%)`:"");
+  ms.appendChild(o);});
+ ms.value=e.m;modeHint();
+ if(!$("fStart").value){const d=new Date();d.setDate(d.getDate()+21);$("fStart").value=d.toISOString().slice(0,10);}
+ buildPay();buildUpgrades();routeUI();render();calc();endHint();checkQual();
+ $("enrolSec").scrollIntoView({behavior:"smooth",block:"start"});
+ toast("Selected: "+e.t);
+}
+$("fModeSel").onchange=e=>{state.mode=e.target.value;modeHint();calc();};
+function modeHint(){if(!state.sel)return;const m=META.modes[state.mode],h=state.sel.h;
+ $("modeHint").textContent=m.n+" — "+Math.round(h*m.on)+" hours online, "+Math.round(h*m.pr)+" hours practicum.";}
+function endHint(){if(!state.sel||!$("fStart").value){$("endHint").textContent="";return;}
+ const d=new Date($("fStart").value);if(isNaN(d)){$("endHint").textContent="";return;}
+ const x=new Date(d);x.setDate(x.getDate()+state.sel.w*7);
+ $("endHint").textContent="Programme ends about "+x.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+".";}
+$("fStart").onchange=()=>{endHint();calc();};
+
+/* ---- entry check ---- */
+const RANK={"No formal qualification":0,"Primary":0,"SSCE / WAEC / NECO / NABTEB":2,
+ "Trade test / City & Guilds":2,"NCE / OND":3,"HND / Bachelor's degree":4,"Master's degree or higher":5};
+function need(q){const m=String(q).match(/(\d)/);const n=m?+m[1]:1;return n<=1?0:(n<=3?2:(n<=5?3:4));}
+function checkQual(){const h=$("qualHint");if(!state.sel||!$("fQual").value){h.textContent="";return;}
+ const have=RANK[$("fQual").value]||0,n=need(state.sel.q),y=parseInt($("fYears").value||"0",10);
+ if(have>=n){h.textContent="You meet the entry requirement.";h.style.color="var(--fg2)";}
+ else if(y>=2){h.textContent="You are below the stated qualification, but your experience may qualify you. Consider the Complementary Certification route.";h.style.color="var(--gold2)";}
+ else{h.textContent="This programme normally expects: "+state.sel.e;h.style.color="var(--gold2)";}}
+$("fQual").onchange=checkQual;$("fYears").oninput=checkQual;
+
+/* ---- routes ---- */
+const ROUTE_INFO={
+ compl:{k:"Complementary Certification",t:"How your assessment will work",
+  lead:"You pay an evaluation fee of 10% of the programme tuition. It is credited against your tuition if you go on to enrol. Nobody is certified on a virtual assessment alone — the workshop stage is compulsory, and it is what makes your certificate worth holding.",
+  steps:[["Stage 0","Application & evaluation","You apply against a target programme and pay the evaluation fee."],
+   ["Stage 1","Virtual assessment","A structured knowledge screen with an assigned assessor. Within 10 working days."],
+   ["Stage 2","Workshop assessment","Practical assessment in person at an accredited centre. Compulsory."],
+   ["Stage 3","Gap report","Direct certification, a named list of top-up courses, or a development plan."]]},
+ recert:{k:"Recertification & Upgrade",t:"How recertification works",
+  lead:"For candidates who already hold a certificate that is old, expired, or from a provider whose standard we cannot verify. We assess what you hold, and on success we issue a current certificate. You also complete one compulsory short course, so the new certificate reflects a genuine upgrade rather than a reprint of something you did years ago.",
+  steps:[["Stage 0","Submit your certificate","You name the issuer, title and year, and pay the recertification assessment fee."],
+   ["Stage 1","Credential review","We verify the issuer and map your old syllabus against the current standard."],
+   ["Stage 2","Competence assessment","Virtual screen plus a practical check that your skills are still current."],
+   ["Stage 3","Upgrade course","You complete the compulsory short course you selected. This is what your new portfolio entry is built on."],
+   ["Stage 4","New certificate","A current certificate is issued under a new serial, carrying a supersession note to the original."]]}
+};
+document.querySelectorAll('input[name="route"]').forEach(r=>r.onchange=()=>{
+ document.querySelectorAll('input[name="route"]').forEach(x=>x.closest(".radio").classList.toggle("on",x.checked));
+ routeUI();calc();});
+const route=()=>(document.querySelector('input[name="route"]:checked')||{}).value||"standard";
+function routeUI(){
+ const r=route(),info=ROUTE_INFO[r];
+ $("upgradeWrap").style.display=r==="recert"?"":"none";
+ $("oldCertWrap").style.display=r==="recert"?"":"none";
+ if(!info){$("routeBox").style.display="none";return;}
+ $("routeBox").style.display="";$("routeKicker").textContent=info.k;
+ $("routeTitle").textContent=info.t;$("routeLead").textContent=info.lead;
+ $("routeSteps").innerHTML=info.steps.map(s=>`<div class="rs"><b>${esc(s[0])}</b><h4>${esc(s[1])}</h4><p>${esc(s[2])}</p></div>`).join("");
+}
+function buildUpgrades(){
+ const sel=$("fUpgrade");if(!state.sel)return;
+ const pool=DATA.filter(x=>x["in"]===state.sel["in"]&&x.w<=8&&x.i!==state.sel.i)
+   .sort((a,b)=>a.n-b.n).slice(0,40);
+ const fallback=DATA.filter(x=>x.w<=4&&x.se==="Short Course").sort((a,b)=>a.n-b.n).slice(0,25);
+ const list=pool.length?pool:fallback;
+ sel.innerHTML='<option value="">Select a short course…</option>'+
+  list.map(x=>`<option value="${esc(x.i)}">${esc(x.t)} — ${x.w} wks — ${money(state.region==="NG"?x.n:x.a,cur())}</option>`).join("");
+ sel.onchange=calc;
+}
+
+/* ---- payment options ---- */
+function buildPay(){
+ const e=state.sel,box=$("payOpts");if(!e)return;
+ let h=`<label class="radio on"><input type="radio" name="pay" value="full" checked>
+  <span><b>Pay in full</b><small>One payment today. No surcharge.</small></span></label>`;
+ if(e.ni>1){
+  const s=e.pl.map(p=>`${Math.round(p[0]*100)}% ${p[1]===0?"today":"month "+p[1]}`).join(", ");
+  h+=`<label class="radio"><input type="radio" name="pay" value="inst"><span><b>Pay in ${e.ni} installments</b>
+   <small>${s}. A ${Math.round(META.sur*100)}% surcharge is added to tuition and shared across them. One-off fees are paid in full today.</small></span></label>`;
+ }
+ box.innerHTML=h;
+ box.querySelectorAll('input[name="pay"]').forEach(r=>r.onchange=ev=>{
+  state.pay=ev.target.value;
+  box.querySelectorAll(".radio").forEach(l=>l.classList.toggle("on",l.contains(ev.target)));calc();});
+ state.pay="full";
+}
+
+/* ---- fees — NO VAT ---- */
+function compute(){
+ const e=state.sel;if(!e)return null;
+ const c=cur(),r=route();
+ const full=price(e,state.mode);
+ let tuition=full,upgrade=0,upgradeName="";
+ if(r==="compl") tuition=full*0.10;
+ if(r==="recert"){
+  tuition=full*0.10;
+  const u=DATA.find(x=>x.i===$("fUpgrade").value);
+  if(u){upgrade=state.region==="NG"?u.n:(state.region==="AF"?u.a:u.x);upgradeName=u.t;}
+ }
+ const app=state.region==="NG"?e.af:e.au;
+ const plat=state.region==="NG"?META.pNGN:META.pUSD;
+ const useInst=(state.pay==="inst"&&e.ni>1&&r==="standard");
+ const sur=useInst?tuition*META.sur:0;
+ const oneOff=app+plat;
+ const total=tuition+sur+upgrade+oneOff;
+ let sched=[];
+ if(useInst){
+  const st=$("fStart").value?new Date($("fStart").value):new Date();
+  e.pl.forEach((p,i)=>{const d=new Date(st);d.setMonth(d.getMonth()+p[1]);
+   sched.push({n:i+1,label:p[1]===0?"Due today":"Due by "+d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),
+    amount:(tuition+sur)*p[0]+(p[1]===0?oneOff:0),now:p[1]===0});});
+ }
+ return {c,tuition,full,app,plat,sur,total,sched,useInst,oneOff,r,upgrade,upgradeName};
+}
+function calc(){
+ const r=compute(),box=$("feeBody");
+ if(!r){box.innerHTML='<p class="hint">Select a programme to see your costs.</p>';return;}
+ const e=state.sel;
+ const row=(l,v)=>`<div class="fr"><span>${l}</span><b>${money(v,r.c)}</b></div>`;
+ let h=`<div class="selp"><b>${esc(e.t)}</b><small>${esc(e.i)} · ${esc(META.modes[state.mode].n)} · ${e.w} weeks · ${e.h} hrs</small></div>`;
+ if(r.r==="compl") h+=`<div class="fr"><span>Evaluation fee (10% of ${money(r.full,r.c)})</span><b>${money(r.tuition,r.c)}</b></div>`;
+ else if(r.r==="recert"){
+  h+=`<div class="fr"><span>Recertification assessment (10%)</span><b>${money(r.tuition,r.c)}</b></div>`;
+  h+=r.upgrade?row("Compulsory upgrade course",r.upgrade)
+   :`<div class="fr"><span>Compulsory upgrade course</span><b style="color:var(--gold2)">select one</b></div>`;
+ } else h+=row("Tuition",r.tuition);
+ h+=row("Application fee",r.app)+row("Platform fee",r.plat);
+ if(r.sur>0)h+=row(`Installment surcharge (${Math.round(META.sur*100)}%)`,r.sur);
+ h+=`<div class="fr tot"><span>${r.useInst?"Total payable":"Total due today"}</span><b>${money(r.total,r.c)}</b></div>`;
+ if(r.useInst){
+  h+=`<div class="sched"><h4>Payment schedule</h4>`+r.sched.map(s=>
+   `<div class="si${s.now?" now":""}"><div>Installment ${s.n}<small>${s.label}</small></div><b>${money(s.amount,r.c)}</b></div>`).join("")+`</div>`;
+  h+=`<p class="note">Installment 1 includes the one-off fees (${money(r.oneOff,r.c)}). Reminders go out 14, 7 and 2 days before each due date.</p>`;
+ }
+ if(r.r==="compl") h+=`<p class="note">Credited against your tuition if you go on to enrol. Covers the virtual and workshop assessments. Travel to the workshop is your own cost.</p>`;
+ if(r.r==="recert") h+=`<p class="note">Covers credential review and competence assessment. The upgrade course is compulsory and is what your new portfolio entry is built on.</p>`;
+ if(r.r==="standard") h+=`<p class="note">Certificate fee of ${money(state.region==="NG"?e.cf:Math.round(e.cf/META.fx*100)/100,r.c)} is charged separately on award. ${e.tr?"Transcript eligible.":"Certificate only; no transcript."}</p>`;
+ h+=`<button class="btn primary wide" id="payBtn" type="button" style="margin-top:13px">Pay ${money(r.useInst?r.sched[0].amount:r.total,r.c)} and enrol</button><div class="paynote">Secured by Paystack</div>`;
+ box.innerHTML=h;$("payBtn").onclick=submit;
+}
+
+/* ---- validate + submit ---- */
+function validate(){
+ if(!state.sel)return "Please choose a programme first.";
+ const need=[["fName","your full name"],["fEmail","your email"],["fPhone","your phone number"],
+  ["fDob","your date of birth"],["fCountry","your country"],["fQual","your highest qualification"],
+  ["fStart","a preferred start date"],["fSite","a facilitation site"]];
+ for(const [id,l] of need) if(!$(id).value.trim()) return "Please enter "+l+".";
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("fEmail").value.trim())) return "That email address does not look right.";
+ if(route()==="recert"){
+  if(!$("fOldCert").value.trim()) return "Please tell us which certificate you already hold.";
+  if(!$("fUpgrade").value) return "Please select your compulsory upgrade short course.";
+ }
+ if(!$("cData").checked) return "We need your consent to process your data before you can enrol.";
+ if(!$("cTerms").checked) return "Please accept the programme terms.";
+ const d=new Date($("fDob").value);
+ if(!isNaN(d)&&((Date.now()-d.getTime())/(365.25*864e5))<16) return "You must be at least 16 to enrol.";
+ return null;
+}
+function payload(r){
+ const e=state.sel,st=$("fStart").value?new Date($("fStart").value):null;
+ const end=st?new Date(st.getTime()+e.w*7*864e5):null;
+ const g=i=>r.sched[i]?r.sched[i].label.replace("Due by ",""):"";
+ const ROUTE={standard:"Standard Enrolment",compl:"Complementary Certification",recert:"Recertification & Upgrade"};
+ return {
+  "Timestamp":new Date().toISOString(),"Full name":$("fName").value.trim(),
+  "Training category":META.ind[e["in"]],
+  "Training Package/Duration/Complete Fees":`${e.t} / ${e.w} weeks / ${money(r.total,r.c)}`,
+  "Program Certificate Name":e.c,"Facilitation Site":$("fSite").value,
+  "Program Start date":$("fStart").value,"Program Duration":e.w+" weeks",
+  "Work Placement start Date":"","Project work release date":"",
+  "Program End date":end?end.toISOString().slice(0,10):"",
+  "Nature of payment":r.useInst?`Installment (${e.ni})`:"Full payment",
+  "TOTAL REQUIRED AMOUNT":r.total,"FIRST PAID AMOUNT":r.useInst?r.sched[0].amount:r.total,
+  "Date of payment":new Date().toISOString().slice(0,10),
+  "PAYMENT RECEIPT LINK":"","(Optional) Upload the Payment receipt":"",
+  "BALANCE AMOUNT":r.useInst?r.total-r.sched[0].amount:0,
+  "DUE DATE TO BALANCE INSTALLMENT 2":g(1),"DUE DATE TO BALANCE INSTALLMENT 3":g(2),
+  "Additional Information":$("fExtra").value.trim(),
+  "Registration ID":"LVT-TV-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,8).toUpperCase(),
+  "Email":$("fEmail").value.trim(),"Phone":$("fPhone").value.trim(),
+  "Telegram Number":$("fTg").value.trim(),"Country":$("fCountry").value.trim(),
+  "State / Region":$("fState").value.trim(),"Date of Birth":$("fDob").value,
+  "Gender":$("fGender").value,"Highest Qualification":$("fQual").value,
+  "Qualification Evidence Link":$("fEvid").value.trim(),
+  "Years of Trade Experience":$("fYears").value,
+  "Enrolment Route":ROUTE[r.r],"Programme ID":e.i,
+  "Awarding Body":e.pv,"Series":e.se,"Industry":META.ind[e["in"]],
+  "Sub-category":e.sc,
+  "Existing Certificate Held":$("fOldCert").value.trim(),
+  "Upgrade Course ID":$("fUpgrade").value,"Upgrade Course":r.upgradeName,
+  "Delivery Mode":META.modes[state.mode].n,
+  "Online Hours":Math.round(e.h*META.modes[state.mode].on),
+  "Practicum Hours":Math.round(e.h*META.modes[state.mode].pr),
+  "Qualification Level":e.q,"Tuition":r.tuition,
+  "Upgrade Course Fee":r.upgrade,
+  "Application Fee":r.app,"Platform Fee":r.plat,"VAT":0,
+  "Installment Surcharge":r.sur,"Currency":r.c,
+  "Installment Count":r.useInst?e.ni:1,"DUE DATE TO BALANCE INSTALLMENT 4":g(3),
+  "Paystack Reference":"","Payment Status":"Pending",
+  "Consent — Data Processing":$("cData").checked?"Yes":"No",
+  "Consent — Marketing":$("cMktg").checked?"Yes":"No",
+  "Consent Timestamp":new Date().toISOString(),
+  "Profile Created":"No","Certificate Serial":"","Transcript Eligible":e.tr?"Yes":"No"
+ };
+}
+/* Submission must survive a bad connection. A payment that goes through while
+   the record is lost is the worst possible outcome, so every payload is
+   stashed locally until it has been sent, and the queue is flushed on load. */
+const QKEY="lt-pending";
+function stash(o){try{const q=JSON.parse(localStorage.getItem(QKEY)||"[]");
+ q.push(o);localStorage.setItem(QKEY,JSON.stringify(q.slice(-50)));}catch(e){}}
+function unstash(){try{return JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){return[]}}
+function clearStash(){try{localStorage.removeItem(QKEY)}catch(e){}}
+
+async function sendOnce(o){
+ await fetch(CONFIG.SHEET_ENDPOINT,{method:"POST",mode:"no-cors",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});
+}
+async function post(o,tries){
+ if(!CONFIG.SHEET_ENDPOINT){console.warn("No endpoint set. Payload:",o);return false;}
+ tries=tries||3;
+ for(let i=0;i<tries;i++){
+  try{ await sendOnce(o); return true; }
+  catch(e){ if(i===tries-1){ stash(o); return false; }
+   await new Promise(r=>setTimeout(r,600*(i+1))); }
+ }
+ return false;
+}
+async function flushQueue(){
+ const q=unstash(); if(!q.length) return;
+ const left=[];
+ for(const o of q){ try{ await sendOnce(o); }catch(e){ left.push(o); } }
+ if(left.length){ try{localStorage.setItem(QKEY,JSON.stringify(left))}catch(e){} }
+ else { clearStash(); if(q.length) console.log("Re-sent",q.length,"pending enrolment(s)."); }
+}
+function submit(){
+ const err=validate();if(err){toast(err);return;}
+ const r=compute(),data=payload(r);
+ const amt=r.useInst?r.sched[0].amount:r.total;
+ const b=$("payBtn");b.disabled=true;b.textContent="Please wait…";
+ post(data).then(()=>{
+  if(typeof PaystackPop==="undefined"){b.disabled=false;calc();
+   toast("Your application is saved, but the payment library did not load. Check your connection and try again.");return;}
+  const h=PaystackPop.setup({
+   key:CONFIG.PAYSTACK_PUBLIC_KEY,email:data["Email"],
+   amount:Math.round(amt*100),currency:r.c,ref:data["Registration ID"],
+   metadata:{custom_fields:[
+    {display_name:"Programme",variable_name:"programme",value:state.sel.i},
+    {display_name:"Awarding Body",variable_name:"body",value:state.sel.pv},
+    {display_name:"Route",variable_name:"route",value:data["Enrolment Route"]}]},
+   onClose:function(){b.disabled=false;calc();
+    toast("Payment window closed. Your application is saved — you can pay from your email link.");},
+   callback:function(res){
+    data["Paystack Reference"]=res.reference;
+    data["Payment Status"]=r.useInst?"Part-paid":"Paid in full";
+    post(data,4).then(sent=>{
+      done(data,r,sent);
+      if(!sent) toast("Payment succeeded. Your record will finish saving when your connection returns — keep your reference.");
+    });}
+  });h.openIframe();
+ });
+}
+function done(d,r,sent){
+ document.querySelector(".enrol").innerHTML=`
+ <div class="ehead"><h2>You are enrolled</h2><p>Reference ${esc(d["Registration ID"])}</p></div>
+ <div style="padding:22px"><h3>What happens next</h3><ol style="line-height:1.9;padding-left:20px">
+  ${sent===false?`<li style="color:var(--gold2)"><b>Your payment went through, but your record has not finished saving.</b> It will send automatically when your connection returns. Keep your reference and email it to us if you hear nothing in 24 hours.</li>`:""}
+  <li>An acknowledgement email is on its way to <b>${esc(d["Email"])}</b> with your receipt and schedule.</li>
+  <li>Your student profile is being created. You will receive a login link, your username and a one-time password to change on first sign-in.</li>
+  <li>${d["Telegram Number"]?"You will be added to your cohort Telegram group shortly.":"Add your Telegram number in your profile to join your cohort group."}</li>
+  <li>Your programme starts on <b>${esc(d["Program Start date"])}</b> and ends around <b>${esc(d["Program End date"])}</b>.</li>
+  ${r.useInst?`<li>Your next installment is due by <b>${esc(d["DUE DATE TO BALANCE INSTALLMENT 2"])}</b>. We will remind you.</li>`:""}
+ </ol><p class="hint">Keep your reference number for any enquiry.</p></div>`;
+ window.scrollTo({top:document.querySelector(".enrol").offsetTop-80,behavior:"smooth"});
+}
+
+/* boot */
+drawInds();
+flushQueue();
+fetch(CONFIG.CATALOGUE_URL).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+ .then(rows=>{DATA=rows;$("heroCount").textContent=rows.length.toLocaleString();
+  $("heroInd").textContent=Object.keys(META.ind).length;render();})
+ .catch(e=>{console.error(e);
+  $("inds").insertAdjacentHTML("beforebegin",
+   `<div class="empty"><h3>The catalogue could not be loaded</h3>
+    <p>Make sure <code>catalogue.json</code> sits beside this page on the server.<br>
+    Opening the file directly from your computer will not work — browsers block local file reads.</p></div>`);});
+</script>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+</body></html>
