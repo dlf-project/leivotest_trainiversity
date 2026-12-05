@@ -215,6 +215,13 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
      <option value="ONL">Online only</option><option value="WKS">Workshop only</option></select></div>
    <div><label class="fl" for="fPay">Payment</label><select id="fPay"><option value="">Any</option>
      <option value="inst">Installments available</option><option value="full">Full payment only</option></select></div>
+   <div><label class="fl" for="fSort">Sort by</label><select id="fSort">
+     <option value="">Best match</option>
+     <option value="fee-asc">Fee: low to high</option>
+     <option value="fee-desc">Fee: high to low</option>
+     <option value="dur-asc">Duration: shortest first</option>
+     <option value="dur-desc">Duration: longest first</option>
+     <option value="az">Title A to Z</option></select></div>
   </div>
   <div class="subs" id="subs"></div>
   <div class="viewrow">
@@ -224,7 +231,8 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
   </div>
  </div>
  <div id="results" class="grid"></div>
- <div class="more"><button id="moreBtn" class="btn ghost" type="button">Show more</button></div>
+ <div class="more"><button id="moreBtn" class="btn ghost" type="button">Show more</button>
+  <button id="allBtn" class="btn ghost" type="button">Show all</button></div>
 </div></section>
 
 <section id="enrolSec"><div class="wrap">
@@ -332,9 +340,10 @@ const CONFIG = {
   PAYSTACK_PUBLIC_KEY: "pk_live_157aad7152a515664df444b0f67f21587ae2629d",
   SHEET_ENDPOINT: "https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec",
   CATALOGUE_URL: "catalogue.json",
+  CATALOGUE_LIVE: "https://script.google.com/macros/s/AKfycbz-D8TB6LqHTQnTDOFxK4RILZsmksx_urpDxlYvySyBGvADwdI/exec?action=catalogue",
   PDF_BASE: ""
 };
-const META = {"ind":{"TRN":"Transport, Mobility & Logistics","FSH":"Fashion, Footwear, Leather & Textiles","BTY":"Beauty, Wellness & Personal Care","CON":"Construction & Built Environment","ENR":"Electrical, Energy & Power","FDB":"Food, Catering & Hospitality","AGR":"Agriculture & Agribusiness","AUT":"Automotive & Mechanical Services","CRE":"Creative, Media & Design","HOM":"Home & Facility Services","RET":"Retail, Trade & Commerce","BUS":"Professional & Business Services","ICT":"Information Technology & AI","CYB":"Cybersecurity & Digital Defence","FIN":"Financial Technology","MFG":"Manufacturing, Robotics & Precision Engineering","ADV":"Advanced Computing & Semiconductors","LAB":"Life Sciences & Laboratory","HSC":"Health & Social Care","LIC":"International Licensing & Mobility","LNG":"Languages & International Mobility"},"counts":{"TRN":113,"FSH":98,"BTY":68,"HSC":178,"CON":125,"ENR":107,"FDB":100,"AGR":106,"AUT":53,"ICT":76,"CRE":56,"HOM":42,"RET":80,"BUS":138,"CYB":62,"MFG":78,"ADV":30,"LAB":30,"FIN":35,"LNG":65,"LIC":62},"subs":{"TRN":["Advanced","Beginner","Logistics & Delivery Enterprise","Motorcycle Transport Enterprise","Short Course","Taxi & Private Transport Enterprise","Tricycle (Keke) Transport Enterprise"],"FSH":["Advanced","Beginner","Fashion & Garment Enterprise","Leather Goods Enterprise","Shoemaking Enterprise","Short Course","Single-Stage"],"BTY":["Barbering Enterprise","Hair & Salon Enterprise","Makeup & Aesthetics Enterprise","Nail Technology Enterprise"],"HSC":["Advocacy, Media & Public Health Communication","Care Business, Administration & Operations","Care Specialisms (Awareness)","Child & Neurodevelopment","Clinical & Nursing Support Pathway","Clinical Awareness & CPD","Clinical Laboratory & Diagnostic Support","Clinical Skills (Online Theory)","Clinical Support & Patient Safety Pathway","Clinical Support & Specialist Wound Care","Clinical, Rehabilitation & Allied Care","Core Caregiving","Crisis Response, Behavioral Safety & Protective Care","Dementia & Responsive-Behaviour Care Pathway","Digital Health, Data & Field Operations","Digital Health, Logistics & Field Operations","Elderly & Home Care","Elderly Care, Rehabilitation & Functional Support","Emergency, Safety & Crisis Response","Health Systems, Data & Management","Healthcare Assistant Home Caregiver Pathway","Household & Lifestyle Care","Humanitarian, Emergency & Disaster Response","International Standards & Compliance","Leadership, Advocacy & Systems","Leadership, Governance & Community Health Systems","Maternal, Newborn & Family Support","Mental Health & Recovery","Neuro-Affirming & Disability Support","Nursing Licensing & Specialty Exam Prep (Africa)","Palliative, Hospice & End-of-Life Support","Professional, Digital & Leadership","Programme, Research & NGO Skills","Public Health, Safety & Infection Prevention","Rehabilitation, Mobility & Functional Support","Social Care & Community Support","Spa & Wellness Enterprise","Specialist Clinical (Advanced Online)","Specialist Clinical Niches","Speech, Feeding & Swallowing Support","Telehealth, Remote Monitoring & Digital Care"],"CON":["Advanced","Beginner","Carpentry & Furniture Enterprise","Construction Finishing Enterprise","Plumbing Enterprise","Short Course","Welding & Fabrication Enterprise"],"ENR":["Advanced","Beginner","Electrical Enterprise","Masterclass","Short Course"],"FDB":["Advanced","Bakery Enterprise","Beginner","Catering Enterprise","Food Vendor Enterprise","Restaurant Enterprise","Short Course","Single-Stage"],"AGR":["Advanced","Agricultural Processing Enterprise","Beginner","Crop Farming Enterprise","Fish Farming Enterprise","Livestock & Animal Husbandry Enterprise","Poultry Enterprise","Short Course"],"AUT":["Advanced","Automotive Workshop Enterprise","Beginner","Short Course"],"ICT":["Advanced","Beginner","Electronics & Appliance Repair Enterprise","Masterclass","Mobile Device Repair Enterprise","Short Course"],"CRE":["Graphic Design Enterprise","Music & Performance Enterprise","Photography Enterprise","Videography & Film Enterprise"],"HOM":["Cleaning Enterprise","Facility Maintenance Enterprise","Laundry Enterprise"],"RET":["Advanced","Beginner","E-Commerce Enterprise","Import & Export Trading Enterprise","Market Trading Enterprise","Short Course","Single-Stage"],"BUS":["Advanced","Beginner","Consulting & Training Enterprise","Digital & Freelance Services Enterprise","Digital Marketing Enterprise","Event Management Enterprise","Real Estate Services Enterprise","Recruitment Services Enterprise","Security Services Enterprise","Short Course","Single-Stage","Travel & Tour Enterprise"],"CYB":["Advanced","Beginner","Masterclass","Short Course"],"MFG":["Advanced","Beginner","Masterclass","Short Course"],"ADV":["Advanced","Beginner","Short Course"],"LAB":["Advanced","Beginner","Short Course"],"FIN":["Advanced","Beginner","Short Course","Single-Stage"],"LNG":["Arabic","Dutch","English (Test Preparation)","French","German","Italian","Japanese","Korean","Mandarin Chinese","Portuguese","Russian","Spanish","Turkish"],"LIC":["Allied-Health Technician Licensing & Registration Exam Prep (Africa)","Global Licensing & Registration Exam Prep","Global Licensing Exam Prep","Global Readiness & Compliance","Licensing & Registration Exam Prep (Africa)"]},"modes":{"HYB":{"n":"Hybrid","on":0.7,"pr":0.3,"f":1.0},"ONL":{"n":"Online only","on":1.0,"pr":0.0,"f":0.9},"WKS":{"n":"Workshop only","on":0.0,"pr":1.0,"f":1.15},"CLN":{"n":"Clinical hybrid","on":0.4,"pr":0.6,"f":1.0}},"sur":0.2,"pNGN":1000,"pUSD":1,"fx":1500,"providers":["FHSCPI","Leivotest Trainiversity"],"series":["Care","Enterprise","Language","Short Course","Technical"],"levels":["Accredited Facilitator","Certified Operator","Enterprise Owner / Manager","Enterprise Practitioner","Level 1","Level 1 Foundation Certificate","Level 2","Level 2 Workforce Skills Certificate","Level 3","Level 3 Professional Technical Certificate","Level 4","Level 4 Advanced Professional Diploma","Level 5","Level 6","Level 6 Masterclass Professional Certification","Level 7","Master Enterprise"]}, ICONS = {"TRN":"M4 16V9a1 1 0 011-1h9v8M4 16h12m-12 0v2m12-2v2m0-8h3l2 3v3h-5","FSH":"M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3-4 2-4-2z","BTY":"M12 3a4 4 0 014 4c0 3-4 6-4 6s-4-3-4-6a4 4 0 014-4zm-3 13h6l1 5H8l1-5z","CON":"M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6","ENR":"M13 2L4 14h6l-1 8 9-12h-6l1-8z","FDB":"M5 3v8a3 3 0 003 3v7M5 3h0m3 0v5M11 3v5M17 3c-1 0-2 3-2 6s1 3 1 3v9","AGR":"M12 20V9m0 0C9 9 7 7 7 4c3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zM4 20h16","AUT":"M5 17h14M5 17a2 2 0 11-4 0 2 2 0 014 0zm14 0a2 2 0 104 0 2 2 0 00-4 0zM3 13l2-6h14l2 6v4H3v-4z","CRE":"M4 5h16v11H4zM9 20h6M12 16v4M8 10l2 2 3-4 3 4","HOM":"M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z","RET":"M3 6h18l-2 12H5L3 6zm3 0a3 3 0 016 0m0 0a3 3 0 016 0","BUS":"M4 7h16v12H4zM9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M4 12h16","ICT":"M4 5h16v10H4zM8 19h8M12 15v4M9 9l2 2-2 2m4 0h3","CYB":"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zm0 6v4m0 3h.01","FIN":"M12 3v18M8 7h6a3 3 0 010 6H9a3 3 0 000 6h7","MFG":"M4 20V10l5 3V10l5 3V8l6 4v8H4zM7 16h.01M12 16h.01M17 16h.01","ADV":"M9 9h6v6H9zM4 9h5M4 15h5M15 9h5M15 15h5M9 4v5M15 4v5M9 15v5M15 15v5","LAB":"M9 3v6l-5 9a2 2 0 002 3h12a2 2 0 002-3l-5-9V3M8 3h8M7 15h10","HSC":"M12 21s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 11c0 5.5-7 10-7 10zM12 9v5m-2.5-2.5h5","LIC":"M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18","LNG":"M4 5h10M9 3v2m0 0c0 4-2 7-5 9m3-4c1 2 3 4 5 5M13 20l4-9 4 9m-7-3h6"};
+const META = {"ind":{"TRN":"Transport, Mobility & Logistics","FSH":"Fashion, Footwear, Leather & Textiles","BTY":"Beauty, Wellness & Personal Care","CON":"Construction & Built Environment","ENR":"Electrical, Energy & Power","FDB":"Food, Catering & Hospitality","AGR":"Agriculture & Agribusiness","AUT":"Automotive & Mechanical Services","CRE":"Creative, Media & Design","HOM":"Home & Facility Services","RET":"Retail, Trade & Commerce","BUS":"Professional & Business Services","ICT":"Information Technology & AI","CYB":"Cybersecurity & Digital Defence","FIN":"Financial Technology","MFG":"Manufacturing, Robotics & Precision Engineering","ADV":"Advanced Computing & Semiconductors","LAB":"Life Sciences & Laboratory","HSC":"Health & Social Care","LIC":"International Licensing & Mobility","LNG":"Languages & International Mobility"},"counts":{"TRN":113,"FSH":98,"BTY":68,"HSC":179,"CON":125,"ENR":107,"FDB":100,"AGR":106,"AUT":53,"ICT":76,"CRE":56,"HOM":42,"RET":80,"BUS":138,"CYB":62,"MFG":78,"ADV":30,"LAB":30,"FIN":35,"LNG":65,"LIC":62},"subs":{"TRN":["Advanced","Beginner","Logistics & Delivery Enterprise","Motorcycle Transport Enterprise","Short Course","Taxi & Private Transport Enterprise","Tricycle (Keke) Transport Enterprise"],"FSH":["Advanced","Beginner","Fashion & Garment Enterprise","Leather Goods Enterprise","Shoemaking Enterprise","Short Course","Single-Stage"],"BTY":["Barbering Enterprise","Hair & Salon Enterprise","Makeup & Aesthetics Enterprise","Nail Technology Enterprise"],"HSC":["Advocacy, Media & Public Health Communication","Care Business, Administration & Operations","Care Specialisms (Awareness)","Child & Neurodevelopment","Clinical & Nursing Support Pathway","Clinical Awareness & CPD","Clinical Laboratory & Diagnostic Support","Clinical Skills (Online Theory)","Clinical Support & Patient Safety Pathway","Clinical Support & Specialist Wound Care","Clinical, Rehabilitation & Allied Care","Core Caregiving","Crisis Response, Behavioral Safety & Protective Care","Dementia & Responsive-Behaviour Care Pathway","Digital Health, Data & Field Operations","Digital Health, Logistics & Field Operations","Elderly & Home Care","Elderly Care, Rehabilitation & Functional Support","Emergency, Safety & Crisis Response","Health Systems, Data & Management","Healthcare Assistant Home Caregiver Pathway","Household & Lifestyle Care","Humanitarian, Emergency & Disaster Response","International Standards & Compliance","Leadership, Advocacy & Systems","Leadership, Governance & Community Health Systems","Maternal, Newborn & Family Support","Mental Health & Recovery","Neuro-Affirming & Disability Support","Nursing Licensing & Specialty Exam Prep (Africa)","Palliative, Hospice & End-of-Life Support","Professional, Digital & Leadership","Programme, Research & NGO Skills","Public Health, Safety & Infection Prevention","Rehabilitation, Mobility & Functional Support","Social Care & Community Support","Spa & Wellness Enterprise","Specialist Clinical (Advanced Online)","Specialist Clinical Niches","Speech, Feeding & Swallowing Support","Telehealth, Remote Monitoring & Digital Care"],"CON":["Advanced","Beginner","Carpentry & Furniture Enterprise","Construction Finishing Enterprise","Plumbing Enterprise","Short Course","Welding & Fabrication Enterprise"],"ENR":["Advanced","Beginner","Electrical Enterprise","Masterclass","Short Course"],"FDB":["Advanced","Bakery Enterprise","Beginner","Catering Enterprise","Food Vendor Enterprise","Restaurant Enterprise","Short Course","Single-Stage"],"AGR":["Advanced","Agricultural Processing Enterprise","Beginner","Crop Farming Enterprise","Fish Farming Enterprise","Livestock & Animal Husbandry Enterprise","Poultry Enterprise","Short Course"],"AUT":["Advanced","Automotive Workshop Enterprise","Beginner","Short Course"],"ICT":["Advanced","Beginner","Electronics & Appliance Repair Enterprise","Masterclass","Mobile Device Repair Enterprise","Short Course"],"CRE":["Graphic Design Enterprise","Music & Performance Enterprise","Photography Enterprise","Videography & Film Enterprise"],"HOM":["Cleaning Enterprise","Facility Maintenance Enterprise","Laundry Enterprise"],"RET":["Advanced","Beginner","E-Commerce Enterprise","Import & Export Trading Enterprise","Market Trading Enterprise","Short Course","Single-Stage"],"BUS":["Advanced","Beginner","Consulting & Training Enterprise","Digital & Freelance Services Enterprise","Digital Marketing Enterprise","Event Management Enterprise","Real Estate Services Enterprise","Recruitment Services Enterprise","Security Services Enterprise","Short Course","Single-Stage","Travel & Tour Enterprise"],"CYB":["Advanced","Beginner","Masterclass","Short Course"],"MFG":["Advanced","Beginner","Masterclass","Short Course"],"ADV":["Advanced","Beginner","Short Course"],"LAB":["Advanced","Beginner","Short Course"],"FIN":["Advanced","Beginner","Short Course","Single-Stage"],"LNG":["Arabic","Dutch","English (Test Preparation)","French","German","Italian","Japanese","Korean","Mandarin Chinese","Portuguese","Russian","Spanish","Turkish"],"LIC":["Allied-Health Technician Licensing & Registration Exam Prep (Africa)","Global Licensing & Registration Exam Prep","Global Licensing Exam Prep","Global Readiness & Compliance","Licensing & Registration Exam Prep (Africa)"]},"modes":{"HYB":{"n":"Hybrid","on":0.7,"pr":0.3,"f":1.0},"ONL":{"n":"Online only","on":1.0,"pr":0.0,"f":0.9},"WKS":{"n":"Workshop only","on":0.0,"pr":1.0,"f":1.15},"CLN":{"n":"Clinical hybrid","on":0.4,"pr":0.6,"f":1.0}},"sur":0.2,"pNGN":1000,"pUSD":1,"fx":1500,"providers":["FHSCPI","Leivotest Trainiversity"],"series":["Care","Enterprise","Language","Short Course","Technical"],"levels":["Accredited Facilitator","Certified Operator","Enterprise Owner / Manager","Enterprise Practitioner","Level 1","Level 1 Foundation Certificate","Level 2","Level 2 Workforce Skills Certificate","Level 3","Level 3 Professional Technical Certificate","Level 4","Level 4 Advanced Professional Diploma","Level 5","Level 6","Level 6 Masterclass Professional Certification","Level 7","Master Enterprise"]}, ICONS = {"TRN":"M4 16V9a1 1 0 011-1h9v8M4 16h12m-12 0v2m12-2v2m0-8h3l2 3v3h-5","FSH":"M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3-4 2-4-2z","BTY":"M12 3a4 4 0 014 4c0 3-4 6-4 6s-4-3-4-6a4 4 0 014-4zm-3 13h6l1 5H8l1-5z","CON":"M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6","ENR":"M13 2L4 14h6l-1 8 9-12h-6l1-8z","FDB":"M5 3v8a3 3 0 003 3v7M5 3h0m3 0v5M11 3v5M17 3c-1 0-2 3-2 6s1 3 1 3v9","AGR":"M12 20V9m0 0C9 9 7 7 7 4c3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zM4 20h16","AUT":"M5 17h14M5 17a2 2 0 11-4 0 2 2 0 014 0zm14 0a2 2 0 104 0 2 2 0 00-4 0zM3 13l2-6h14l2 6v4H3v-4z","CRE":"M4 5h16v11H4zM9 20h6M12 16v4M8 10l2 2 3-4 3 4","HOM":"M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z","RET":"M3 6h18l-2 12H5L3 6zm3 0a3 3 0 016 0m0 0a3 3 0 016 0","BUS":"M4 7h16v12H4zM9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M4 12h16","ICT":"M4 5h16v10H4zM8 19h8M12 15v4M9 9l2 2-2 2m4 0h3","CYB":"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zm0 6v4m0 3h.01","FIN":"M12 3v18M8 7h6a3 3 0 010 6H9a3 3 0 000 6h7","MFG":"M4 20V10l5 3V10l5 3V8l6 4v8H4zM7 16h.01M12 16h.01M17 16h.01","ADV":"M9 9h6v6H9zM4 9h5M4 15h5M15 9h5M15 15h5M9 4v5M15 4v5M9 15v5M15 15v5","LAB":"M9 3v6l-5 9a2 2 0 002 3h12a2 2 0 002-3l-5-9V3M8 3h8M7 15h10","HSC":"M12 21s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 11c0 5.5-7 10-7 10zM12 9v5m-2.5-2.5h5","LIC":"M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18","LNG":"M4 5h10M9 3v2m0 0c0 4-2 7-5 9m3-4c1 2 3 4 5 5M13 20l4-9 4 9m-7-3h6"};
 let DATA = [];
 
 const $=id=>document.getElementById(id);
@@ -402,11 +411,12 @@ $("subs").onclick=e=>{const b=e.target.closest("[data-sub]");if(!b)return;
 /* ---- filters ---- */
 (function(){const add=(sel,arr)=>arr.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);});
  add($("fProvider"),META.providers);add($("fSeries"),META.series);add($("fLevel"),META.levels);})();
-["fProvider","fSeries","fLevel","fMode","fPay"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
+["fProvider","fSeries","fLevel","fMode","fPay","fSort"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
 $("q").oninput=()=>{state.shown=24;render();};
 $("clearBtn").onclick=()=>{$("q").value="";state.ind="";state.sub="";state.shown=24;
- ["fProvider","fSeries","fLevel","fMode","fPay"].forEach(i=>$(i).value="");drawInds();drawSubs();render();};
+ ["fProvider","fSeries","fLevel","fMode","fPay","fSort"].forEach(i=>$(i).value="");drawInds();drawSubs();render();};
 $("moreBtn").onclick=()=>{state.shown+=24;render();};
+$("allBtn").onclick=()=>{state.shown=1e9;render();};
 $("vGrid").onclick=()=>setView("grid");$("vList").onclick=()=>setView("list");
 function setView(v){state.view=v;$("vGrid").setAttribute("aria-pressed",v==="grid");
  $("vList").setAttribute("aria-pressed",v==="list");render();}
@@ -415,16 +425,35 @@ function price(e,mode){const f=META.modes[mode||e.m].f;
  return (state.region==="NG"?e.n:(state.region==="AF"?e.a:e.x))*f;}
 
 /* universal search: matches anything, anywhere */
+/* "&" and "and" are the same word to a searcher, and so are the dashes we use
+   in titles. Normalise both sides before comparing. */
+function sNorm(s){
+ return String(s==null?"":s).toLowerCase()
+  .replace(/&/g," and ")
+  .replace(/[‐-―]/g," ")
+  .replace(/[^a-z0-9+/ ]+/g," ")
+  .replace(/\s+/g," ").trim();
+}
+const HAY=new WeakMap();
+function haystack(e){
+ let h=HAY.get(e);
+ if(h===undefined){
+  h=sNorm([e.t,e.i,e.ct,e.sc,e.q,e.c,e.pv,e.se,META.ind[e["in"]],e.nt,
+           (e.ab||[]).join(" ")].join(" "));
+  HAY.set(e,h);
+ }
+ return h;
+}
 function matches(e,q){
  if(!q)return true;
- const hay=(e.t+" "+e.i+" "+e.ct+" "+e.sc+" "+e.q+" "+e.c+" "+e.pv+" "+e.se+" "+META.ind[e["in"]]+" "+e.nt).toLowerCase();
- return q.split(/\s+/).every(w=>hay.indexOf(w)>-1);
+ const hay=haystack(e);
+ return sNorm(q).split(" ").filter(Boolean).every(w=>hay.indexOf(w)>-1);
 }
 function filtered(){
  const q=$("q").value.trim().toLowerCase();
  const pv=$("fProvider").value,se=$("fSeries").value,lv=$("fLevel").value,
        md=$("fMode").value,py=$("fPay").value;
- return DATA.filter(e=>{
+ const out=DATA.filter(e=>{
   if(state.ind && e["in"]!==state.ind) return false;
   if(state.sub && e.sc!==state.sub) return false;
   if(pv && e.pv!==pv) return false;
@@ -435,6 +464,19 @@ function filtered(){
   if(py==="full" && e.ni>1) return false;
   return matches(e,q);
  });
+ return sortList(out,$("fSort").value);
+}
+function sortList(list,how){
+ if(!how) return list;
+ const c=cur(), fee=e=>price(e,null);
+ const by={
+  "fee-asc" :(a,b)=>fee(a)-fee(b),
+  "fee-desc":(a,b)=>fee(b)-fee(a),
+  "dur-asc" :(a,b)=>(a.w||0)-(b.w||0),
+  "dur-desc":(a,b)=>(b.w||0)-(a.w||0),
+  "az"      :(a,b)=>a.t.localeCompare(b.t)
+ }[how];
+ return by?list.slice().sort(by):list;
 }
 
 function instBadge(e){
@@ -487,11 +529,14 @@ function render(){
      : `<p>Try a different word, or clear a filter.</p>`)+`</div>`;
   const sa=$("searchAll");
   if(sa) sa.onclick=()=>{state.ind="";state.sub="";
-   ["fProvider","fSeries","fLevel","fMode","fPay"].forEach(i=>$(i).value="");
+   ["fProvider","fSeries","fLevel","fMode","fPay","fSort"].forEach(i=>$(i).value="");
    state.shown=24;drawInds();drawSubs();render();};
  }
- $("count").textContent=`${L.length.toLocaleString()} result${L.length===1?"":"s"}`+(L.length>S.length?` · showing ${S.length}`:"");
+ $("count").textContent = L.length>S.length
+   ? `Showing ${S.length} of ${L.length.toLocaleString()}`
+   : `${L.length.toLocaleString()} result${L.length===1?"":"s"}`;
  $("moreBtn").style.display=L.length>S.length?"":"none";
+ $("allBtn").style.display=L.length>S.length?"":"none";
  $("indHint").textContent=state.ind?`Showing ${esc(META.ind[state.ind])}. Click it again to see all industries.`:"Pick an industry to see its programmes, or search above to look across all of them.";
 }
 
@@ -828,14 +873,34 @@ function done(d,r,sent){
 /* boot */
 drawInds();
 flushQueue();
-fetch(CONFIG.CATALOGUE_URL).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
- .then(rows=>{DATA=rows;$("heroCount").textContent=rows.length.toLocaleString();
-  $("heroInd").textContent=Object.keys(META.ind).length;render();})
- .catch(e=>{console.error(e);
-  $("inds").insertAdjacentHTML("beforebegin",
-   `<div class="empty"><h3>The catalogue could not be loaded</h3>
-    <p>Make sure <code>catalogue.json</code> sits beside this page on the server.<br>
-    Opening the file directly from your computer will not work — browsers block local file reads.</p></div>`);});
+function applyCatalogue(rows){
+ DATA=rows;
+ $("heroCount").textContent=rows.length.toLocaleString();
+ $("heroInd").textContent=Object.keys(META.ind).length;
+ render();
+}
+function getJSON(url){
+ return fetch(url).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+  .then(rows=>{if(!Array.isArray(rows)||!rows.length)throw new Error("empty catalogue");return rows;});
+}
+/* Only redraw behind the visitor's back while they have not started working. */
+const idle=()=>!state.sel && !state.ind && !$("q").value.trim();
+function showFailure(){
+ $("inds").insertAdjacentHTML("beforebegin",
+  `<div class="empty"><h3>The catalogue could not be loaded</h3>
+   <p>Please refresh the page. If this keeps happening, write to training@leivotest.com.</p></div>`);
+}
+function refreshLive(haveLocal){
+ if(!CONFIG.CATALOGUE_LIVE) { if(!haveLocal) showFailure(); return; }
+ getJSON(CONFIG.CATALOGUE_LIVE).then(rows=>{
+  if(haveLocal && !idle()){ DATA=rows; return; }   // swap quietly, leave the screen alone
+  applyCatalogue(rows);
+ }).catch(e=>{ console.warn("live catalogue unavailable",e); if(!haveLocal) showFailure(); });
+}
+/* Static file paints instantly; the Publish endpoint then refreshes it in the background. */
+getJSON(CONFIG.CATALOGUE_URL)
+ .then(rows=>{applyCatalogue(rows);refreshLive(true);})
+ .catch(e=>{console.warn("local catalogue unavailable",e);refreshLive(false);});
 </script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 </body></html>
