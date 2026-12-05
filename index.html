@@ -558,8 +558,8 @@ function openModal(id){
   <dt>Industry</dt><dd>${esc(META.ind[e["in"]])}</dd>
   <dt>Category</dt><dd>${esc(e.ct)}</dd>
   <dt>Sub-category</dt><dd>${esc(e.sc)}</dd>
-  <dt>Level</dt><dd>${esc(e.q)}</dd>
-  <dt>Certificate awarded</dt><dd>${esc(e.c)}</dd>
+  <dt>Level</dt><dd>${esc(e.q)}${e.nl?` &middot; NSQF Level ${e.nl}`:""}</dd>
+  <dt>Certificate awarded</dt><dd>${esc(e.cl||e.c)}${e.ne&&!e.na?`<br><span class="tag">NSQ-eligible once centre registration is complete</span>`:""}</dd>
   <dt>Engagement</dt><dd>${e.ma.map(m=>esc(META.modes[m].n)).join(" or ")}</dd>
   <dt>Duration</dt><dd>${e.w} weeks</dd>
   <dt>Lecture &amp; mentorship</dt><dd>${e.o} hours</dd>
