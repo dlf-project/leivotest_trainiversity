@@ -15,15 +15,24 @@
 }
 :root[data-theme="light"]{--bg:#F3F7F4;--panel:#fff;--panel2:#fff;--line:#CBDAD1;
  --fg:#0A0E0C;--fg2:#374640;--card:#fff;--input:#fff}
-/* Light mode: keep body text truly black and crisp, no washed-out opacity. */
+/* Light mode: body and content text truly black and crisp, no washed-out opacity.
+   The hero and the enrolment header sit on the dark-green banner, so their own
+   rules (.hero h1, .ehead h2 = white) must keep winning; we never blanket-darken
+   bare h1/h2/h3 or we would black out text on the dark banner. */
 :root[data-theme="light"] body{color:#0A0E0C}
 :root[data-theme="light"] .eform input,:root[data-theme="light"] .eform select,
 :root[data-theme="light"] .eform textarea{color:#0A0E0C}
-:root[data-theme="light"] label.fl{color:#2A3630}
-:root[data-theme="light"] .ct,:root[data-theme="light"] h1,:root[data-theme="light"] h2,
-:root[data-theme="light"] h3,:root[data-theme="light"] .selp b,:root[data-theme="light"] .fr b,
-:root[data-theme="light"] .radio b,:root[data-theme="light"] .bitem .bt b{color:#0A0E0C}
-:root[data-theme="light"] input::placeholder,:root[data-theme="light"] textarea::placeholder{color:#8A968F;opacity:1}
+:root[data-theme="light"] label.fl{color:#243029}
+:root[data-theme="light"] .sechead h2,:root[data-theme="light"] .sechead h3,
+:root[data-theme="light"] .ct,:root[data-theme="light"] .selp b,:root[data-theme="light"] .fr b,
+:root[data-theme="light"] .radio b,:root[data-theme="light"] .radio small,
+:root[data-theme="light"] .modal h3,:root[data-theme="light"] .dl dd,
+:root[data-theme="light"] .bitem .bt b{color:#0A0E0C}
+/* stronger, crisper borders and section lines in light mode */
+:root[data-theme="light"]{--line:#9FB8AC}
+:root[data-theme="light"] .hero h1{color:#fff}
+:root[data-theme="light"] .ehead h2,:root[data-theme="light"] .ehead p{color:#fff}
+:root[data-theme="light"] input::placeholder,:root[data-theme="light"] textarea::placeholder{color:#7E8C85;opacity:1}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font:15px/1.55 "Segoe UI",Roboto,-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0 0 .4em;line-height:1.2}
