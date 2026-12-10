@@ -57,6 +57,24 @@ header{background:var(--deep);border-bottom:1px solid var(--line);position:stick
 .chip:hover{border-color:var(--gold)}
 .chip b{color:var(--gold2)}
 .hero{background:linear-gradient(160deg,var(--deep),var(--deep2));padding:30px 0 26px;border-bottom:1px solid var(--line)}
+.intakeBanner{margin:16px 0 4px;padding:12px 15px;border-radius:11px;border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:14px;background:rgba(255,255,255,.04)}
+.intakeBanner.open{border-color:#1B6B4C;background:rgba(27,107,76,.16)}
+.intakeBanner.closed{border-color:#B4552F;background:rgba(180,85,47,.14)}
+.intakeBanner .ib-main{font-weight:600}
+.intakeBanner .ib-green{color:#7FD4A8}
+.intakeBanner .ib-red{color:#F0A98E;font-weight:600}
+.intakeBanner .ib-sp{flex:1}
+.intakeBanner .ib-act{display:flex;gap:8px;flex-wrap:wrap}
+.intakeBanner .ib-btn{border:1px solid var(--gold2);color:var(--gold2);background:transparent;border-radius:8px;padding:6px 13px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.intakeBanner .ib-btn.solid{background:var(--gold2);color:#1a1200;border-color:var(--gold2)}
+:root[data-theme="light"] .intakeBanner.open{background:#DCEDE3}
+:root[data-theme="light"] .intakeBanner.closed{background:#F4E0D6}
+:root[data-theme="light"] .intakeBanner .ib-green{color:#0C5E3C}
+:root[data-theme="light"] .intakeBanner .ib-red{color:#9A3412}
+.caltable{width:100%;border-collapse:collapse;font-size:12.5px}
+.caltable th{background:var(--deep);color:#fff;text-align:left;padding:6px 8px}
+.caltable td{border:1px solid var(--line);padding:5px 8px}
+.caltable tr.nowrow td{background:rgba(27,107,76,.18);font-weight:600}
 .hero h1{color:#fff;font-size:clamp(25px,4vw,36px);max-width:780px}
 .hero p{color:var(--soft);max-width:760px;margin:0 0 16px}
 .steps{display:flex;flex-wrap:wrap;gap:9px}
@@ -258,6 +276,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
 <div class="hero"><div class="wrap">
  <h1>Find your programme. Enrol. Get your schedule.</h1>
  <p><span id="heroCount">Loading</span> programmes across <span id="heroInd">21</span> industries, from Leivotest Trainiversity and the Foundation for Health and Social Care Professionals Initiative. See exactly what it costs before you commit.</p>
+ <div id="intakeBanner" class="intakeBanner"></div>
  <div class="steps">
   <div class="step"><b>1</b> Choose an industry</div>
   <div class="step"><b>2</b> Pick your programme and mode</div>
@@ -468,6 +487,26 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
  <div class="mbox"><div class="mhead"><h3 id="mTitle"></h3>
   <button class="mclose" id="mClose" type="button" aria-label="Close">&times;</button></div>
   <div class="mbody" id="mBody"></div></div>
+</div>
+
+<div class="modal" id="subModal" role="dialog" aria-modal="true">
+ <div class="mbox"><div class="mhead"><h3>Subscribe for updates</h3>
+  <button class="mclose" id="subClose" type="button" aria-label="Close">&times;</button></div>
+  <div class="mbody">
+   <p class="hint" style="margin-top:0">Leave your details and we will tell you when the next intake opens and share programmes that fit you.</p>
+   <div class="fg"><label class="fl" for="subEmail">Email address <span class="req">*</span></label>
+    <input id="subEmail" type="email" placeholder="you@example.com"></div>
+   <div class="fg"><label class="fl" for="subWa">WhatsApp number <span class="req">*</span></label>
+    <input id="subWa" type="tel" placeholder="e.g. +234 80..."></div>
+   <div id="subMsg" class="hint"></div>
+   <button class="btn primary wide" id="subBtn" type="button" style="margin-top:10px">Subscribe</button>
+  </div></div>
+</div>
+
+<div class="modal" id="calModal" role="dialog" aria-modal="true">
+ <div class="mbox"><div class="mhead"><h3>Intake calendar 2027</h3>
+  <button class="mclose" id="calClose" type="button" aria-label="Close">&times;</button></div>
+  <div class="mbody" id="calBody"></div></div>
 </div>
 
 <footer><div class="wrap fgrid">
@@ -800,7 +839,73 @@ $("mClose").onclick=()=>$("modal").classList.remove("open");
 $("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("open");};
 $("mBody").onclick=e=>{const p=e.target.closest("[data-pick]");
  if(p){select(p.getAttribute("data-pick"));$("modal").classList.remove("open");}};
-document.onkeydown=e=>{if(e.key==="Escape")$("modal").classList.remove("open");};
+document.onkeydown=e=>{if(e.key==="Escape"){$("modal").classList.remove("open");$("subModal").classList.remove("open");$("calModal").classList.remove("open");}};
+
+/* ---- intake calendar, banner & subscribe ---- */
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function dShort(d){return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
+function dLong(d){return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"});}
+/* Registration closes the Monday of the week before the intake month begins
+   (about one week prior, landing on a Monday and clear of the month's start). */
+function closeDate(start){
+ const c=new Date(start); c.setDate(c.getDate()-7);
+ const dow=c.getDay();            // 0 Sun .. 6 Sat
+ c.setDate(c.getDate()-((dow===0)?6:(dow-1)));   // roll back to Monday
+ return c;
+}
+/* Intake month M: classes begin 1st of M. Registration opens 1st of (M-1). */
+function intakeWindows(now){
+ for(let k=0;k<14;k++){
+  const start=new Date(now.getFullYear(),now.getMonth()+k,1);
+  const open=new Date(start.getFullYear(),start.getMonth()-1,1);
+  const close=closeDate(start);
+  if(now>=open && now<=close) return {openNow:true,start,open,close};
+  if(now<open) return {openNow:false,nextStart:start,nextOpen:open};
+ }
+ return {openNow:false};
+}
+function renderIntakeBanner(){
+ const el=$("intakeBanner");if(!el)return;
+ const w=intakeWindows(new Date());
+ const act=`<span class="ib-sp"></span><div class="ib-act"><button class="ib-btn solid" id="subOpen" type="button">Subscribe</button><button class="ib-btn" id="calOpen" type="button">View 2027 calendar</button></div>`;
+ if(w.openNow){
+  el.className="intakeBanner open";
+  el.innerHTML=`<span class="ib-main ib-green">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Open — Ongoing</span><span>Closes on ${dLong(w.close)}</span>${act}`;
+ }else{
+  el.className="intakeBanner closed";
+  const ns=w.nextStart?`The nearest intake opens on ${dLong(w.nextOpen)} (classes begin 1 ${MON[w.nextStart.getMonth()]} ${w.nextStart.getFullYear()}).`:"";
+  el.innerHTML=`<span class="ib-main ib-red">Admissions are closed at the moment.</span> <span class="ib-green">${ns}</span>${act}`;
+ }
+ $("subOpen").onclick=()=>$("subModal").classList.add("open");
+ $("calOpen").onclick=showCalendar;
+}
+function showCalendar(){
+ const y=2027,now=new Date();let rows="";
+ for(let m=0;m<12;m++){
+  const start=new Date(y,m,1),open=new Date(y,m-1,1),close=closeDate(start);
+  const grad=(m===5)?"Graduation (end of June)":(m===11)?"Graduation (December)":"—";
+  const w=intakeWindows(now);const isNow=w.openNow&&w.start.getFullYear()===y&&w.start.getMonth()===m;
+  rows+=`<tr class="${isNow?"nowrow":""}"><td>${MON[m]} ${y}</td><td>${dShort(open)}</td><td>${dShort(close)}</td><td>1 ${MON[m].slice(0,3)} ${y}</td><td>${grad}</td></tr>`;
+ }
+ $("calBody").innerHTML=`<p class="hint" style="margin-top:0">Registration opens one month before each intake and closes one week before the intake month begins. Classes begin on the 1st. Graduation ceremonies hold twice a year, at the end of June and in December.</p>
+  <table class="caltable"><thead><tr><th>Intake</th><th>Registration opens</th><th>Registration closes</th><th>Classes begin</th><th>Ceremony</th></tr></thead><tbody>${rows}</tbody></table>`;
+ $("calModal").classList.add("open");
+}
+$("subClose").onclick=()=>$("subModal").classList.remove("open");
+$("subModal").onclick=e=>{if(e.target.id==="subModal")$("subModal").classList.remove("open");};
+$("calClose").onclick=()=>$("calModal").classList.remove("open");
+$("calModal").onclick=e=>{if(e.target.id==="calModal")$("calModal").classList.remove("open");};
+$("subBtn").onclick=async()=>{
+ const email=$("subEmail").value.trim(),wa=$("subWa").value.trim(),msg=$("subMsg");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.style.color="var(--rust)";msg.textContent="Please enter a valid email address.";return;}
+ if(wa.replace(/\D/g,"").length<7){msg.style.color="var(--rust)";msg.textContent="Please enter a valid WhatsApp number.";return;}
+ $("subBtn").disabled=true;msg.style.color="var(--fg2)";msg.textContent="Subscribing…";
+ await post({action:"subscribe",Email:email,WhatsApp:wa,"Subscribed At":new Date().toISOString()},3);
+ msg.style.color="var(--gold2)";msg.textContent="You're subscribed. Look out for a welcome note in your inbox.";
+ $("subBtn").disabled=false;$("subEmail").value="";$("subWa").value="";
+ setTimeout(()=>$("subModal").classList.remove("open"),1900);
+};
+renderIntakeBanner();
 
 /* ---- selection ---- */
 /* Add a programme to the basket (or re-activate it if already there), and make it
