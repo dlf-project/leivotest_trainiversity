@@ -284,6 +284,9 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
    <div><label class="fl" for="fProvider">Awarding body</label><select id="fProvider"><option value="">All bodies</option></select></div>
    <div><label class="fl" for="fSeries">Series</label><select id="fSeries"><option value="">All series</option></select></div>
    <div><label class="fl" for="fLevel">Level</label><select id="fLevel"><option value="">All levels</option></select></div>
+   <div><label class="fl" for="fQualFilter">Qualification</label><select id="fQualFilter"><option value="">All qualifications</option>
+    <option value="cert">Level Certificate</option><option value="nsq">NSQ (National Skills Qualification)</option>
+    <option value="ND">National Diploma (ND)</option><option value="HND">Higher National Diploma (HND)</option></select></div>
    <div><label class="fl" for="fMode">Delivery mode</label><select id="fMode"><option value="">All modes</option>
      <option value="HYB">Hybrid (70:30)</option><option value="CLN">Clinical hybrid (40:60)</option>
      <option value="ONL">Online only</option><option value="WKS">Workshop only</option></select></div>
@@ -581,10 +584,10 @@ $("subs").onclick=e=>{const b=e.target.closest("[data-sub]");if(!b)return;
 /* ---- filters ---- */
 (function(){const add=(sel,arr)=>arr.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);});
  add($("fProvider"),META.providers);add($("fSeries"),META.series);add($("fLevel"),META.levels);})();
-["fProvider","fSeries","fLevel","fMode","fPay","fSort"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
+["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
 $("q").oninput=()=>{state.shown=24;render();};
 $("clearBtn").onclick=()=>{$("q").value="";state.ind="";state.sub="";state.shown=24;
- ["fProvider","fSeries","fLevel","fMode","fPay","fSort"].forEach(i=>$(i).value="");drawInds();drawSubs();render();};
+ ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(i=>$(i).value="");drawInds();drawSubs();render();};
 $("moreBtn").onclick=()=>{state.shown+=24;render();};
 $("allBtn").onclick=()=>{state.shown=1e9;render();};
 $("vGrid").onclick=()=>setView("grid");$("vList").onclick=()=>setView("list");
@@ -622,13 +625,14 @@ function matches(e,q){
 function filtered(){
  const q=$("q").value.trim().toLowerCase();
  const pv=$("fProvider").value,se=$("fSeries").value,lv=$("fLevel").value,
-       md=$("fMode").value,py=$("fPay").value;
+       md=$("fMode").value,py=$("fPay").value,ql=$("fQualFilter").value;
  const out=DATA.filter(e=>{
   if(state.ind && e["in"]!==state.ind) return false;
   if(state.sub && e.sc!==state.sub) return false;
   if(pv && e.pv!==pv) return false;
   if(se && e.se!==se) return false;
   if(lv && e.q!==lv) return false;
+  if(ql && qualCode(e)!==ql) return false;
   if(md && e.ma.indexOf(md)<0) return false;
   if(py==="inst" && e.ni<2) return false;
   if(py==="full" && e.ni>1) return false;
@@ -656,6 +660,13 @@ function instBadge(e){
  return `<span class="inst">${e.ni} installments &middot; from ${money(first,c)} today</span>`;
 }
 
+/* Stable qualification code for filtering: cert | nsq | ND | HND */
+function qualCode(e){
+ if(e.qc==="ND") return "ND";
+ if(e.qc==="HND") return "HND";
+ if(e.na||e.ne) return "nsq";
+ return "cert";
+}
 /* Qualification earned, as a plain award type the candidate can read. */
 function qualOf(e){
  if(e.qc==="ND")  return "National Diploma (ND)";
@@ -725,7 +736,7 @@ function render(){
      : `<p>Try a different word, or clear a filter.</p>`)+`</div>`;
   const sa=$("searchAll");
   if(sa) sa.onclick=()=>{state.ind="";state.sub="";
-   ["fProvider","fSeries","fLevel","fMode","fPay","fSort"].forEach(i=>$(i).value="");
+   ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(i=>$(i).value="");
    state.shown=24;drawInds();drawSubs();render();};
  }
  $("count").textContent = L.length>S.length
