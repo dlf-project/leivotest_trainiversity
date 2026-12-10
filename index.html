@@ -867,7 +867,7 @@ function intakeWindows(now){
 function renderIntakeBanner(){
  const el=$("intakeBanner");if(!el)return;
  const w=intakeWindows(new Date());
- const act=`<span class="ib-sp"></span><div class="ib-act"><button class="ib-btn solid" id="subOpen" type="button">Subscribe</button><button class="ib-btn" id="calOpen" type="button">View 2027 calendar</button></div>`;
+ const act=`<span class="ib-sp"></span><div class="ib-act"><button class="ib-btn solid" id="subOpen" type="button">Subscribe</button></div>`;
  if(w.openNow){
   el.className="intakeBanner open";
   el.innerHTML=`<span class="ib-main ib-green">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Open — Ongoing</span><span>Closes on ${dLong(w.close)}</span>${act}`;
@@ -877,7 +877,6 @@ function renderIntakeBanner(){
   el.innerHTML=`<span class="ib-main ib-red">Admissions are closed at the moment.</span> <span class="ib-green">${ns}</span>${act}`;
  }
  $("subOpen").onclick=()=>$("subModal").classList.add("open");
- $("calOpen").onclick=showCalendar;
 }
 function showCalendar(){
  const y=2027,now=new Date();let rows="";
@@ -1314,11 +1313,14 @@ function payload(r){
    "Passport Photo Link":"","ID Document Link":"","Credential Files Link":"","Work References Link":"","Candidate Folder":"",
    // transaction fields: on the lead row only, so the sheet never double-counts
    "Application Fee":lead?r.appFee:0,"Platform Fee":lead?r.platFee:0,"Installment Surcharge":lead?r.sur:0,
-   "Nature of payment":lead?(r.useInst?`Installment (${r.ceiling})`:"Full payment"):("Within basket "+basketId),
+   "Basic Tuition":lead?r.tuitionSum:0,
+   "Nature of payment":lead?(r.useInst?`Installment (${r.installN})`:"Full payment"):("Within basket "+basketId),
    "TOTAL REQUIRED AMOUNT":lead?r.total:x.line,
    "FIRST PAID AMOUNT":lead?(r.useInst?r.sched[0].amount:r.total):0,
    "BALANCE AMOUNT":lead?(r.useInst?r.total-r.sched[0].amount:0):0,
-   "Installment Count":lead&&r.useInst?r.ceiling:1,
+   "Installment Count":lead&&r.useInst?r.installN:1,
+   "Installments Paid":lead&&r.useInst?1:(lead?1:0),
+   "Account Status":"Active",
    "DUE DATE TO BALANCE INSTALLMENT 2":lead?g(1):"","DUE DATE TO BALANCE INSTALLMENT 3":lead?g(2):"",
    "DUE DATE TO BALANCE INSTALLMENT 4":lead?g(3):"",
    "Paystack Reference":"","Payment Status":"Pending"
