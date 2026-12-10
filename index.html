@@ -226,6 +226,11 @@ legend{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--
 .modechip small{color:var(--fg2);font-size:11px}
 .reqdocs{margin:0;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--fg)}
 .reqdocs li{margin:2px 0}
+.instchoose{display:flex;gap:8px;padding:11px 12px;flex-wrap:wrap}
+.instopt{flex:1;min-width:92px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:9px 6px;background:var(--input);color:var(--fg);font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.instopt small{font-size:10px;font-weight:400;color:var(--fg2)}
+.instopt.on{border-color:var(--gold2);background:rgba(184,134,11,.14);color:#fff}
+.instopt.on small{color:var(--gold2)}
 .instdetail{border:1px solid var(--line);border-radius:10px;margin-top:9px;overflow:hidden}
 .instdetail h4{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:8px 12px;background:rgba(255,255,255,.05);color:var(--gold2);font-family:inherit}
 .routebox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:19px;margin-top:16px}
@@ -527,7 +532,7 @@ function detectCountry(tz){
  if(tz.indexOf("/")>-1) return tz.split("/").pop().replace(/_/g," ");
  return "your location";
 }
-const state={region:detectRegion().r,view:"grid",shown:24,sel:null,mode:null,pay:"full",ind:"",sub:"",
+const state={region:detectRegion().r,view:"grid",shown:24,sel:null,mode:null,pay:"full",installN:2,ind:"",sub:"",
  basket:[],active:-1};   // basket: [{id, route, upgradeId}]
 state.country=detectCountry(detectRegion().tz);
 function cur(){return state.region==="NG"?"NGN":"USD";}
@@ -583,7 +588,7 @@ $("subs").onclick=e=>{const b=e.target.closest("[data-sub]");if(!b)return;
 
 /* ---- filters ---- */
 (function(){const add=(sel,arr)=>arr.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);});
- add($("fProvider"),META.providers);add($("fSeries"),META.series);add($("fLevel"),META.levels);})();
+ add($("fProvider"),META.providers);add($("fSeries"),META.series);add($("fLevel"),META.levels.filter(l=>!/^Level \d+$/.test(l)));})();
 ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
 $("q").oninput=()=>{state.shown=24;render();};
 $("clearBtn").onclick=()=>{$("q").value="";state.ind="";state.sub="";state.shown=24;
@@ -978,9 +983,9 @@ function buildPay(){
  const r=compute();if(!r)return;
  let h=`<label class="radio on"><input type="radio" name="pay" value="full" checked>
   <span><b>Pay in full</b><small>One payment today. This is the lowest total.</small></span></label>`;
- if(r.instEligible && r.ceiling>1){
-  h+=`<label class="radio"><input type="radio" name="pay" value="inst"><span><b>Pay in ${r.ceiling} installments</b>
-   <small>Tap to see each amount and its deadline. The installment total is a little higher than paying in full, so compare before you choose.</small></span></label>
+ if(r.instEligible && r.maxN>=2){
+  h+=`<label class="radio"><input type="radio" name="pay" value="inst"><span><b>Pay in installments</b>
+   <small>Choose 2, 3 or 4 payments${r.maxN<4?` (up to ${r.maxN} for this programme)`:""}. A plan fee applies and rises with more installments, so compare before you choose.</small></span></label>
    <div id="instDetail" class="instdetail" style="display:none"></div>`;
  }
  state.pay="full";
@@ -998,10 +1003,16 @@ function buildInstDetail(){
  if(state.pay!=="inst"){box.style.display="none";return;}
  const r=compute();if(!r||!r.useInst){box.style.display="none";return;}
  box.style.display="";
- box.innerHTML=`<h4>Your payment plan</h4>`+
+ const PCT={2:"7.5%",3:"15%",4:"25%"}, WIN={2:"2 months",3:"3 months",4:"4 months"},
+       PEN={2:"an extra 7.5%",3:"an extra 10%",4:"an extra 10%"};
+ let opts="";
+ for(let n=2;n<=r.maxN;n++)
+  opts+=`<button type="button" class="instopt${n===r.installN?" on":""}" data-n="${n}">${n} installments<small>${PCT[n]} plan fee</small></button>`;
+ box.innerHTML=`<h4>Choose your plan</h4><div class="instchoose">${opts}</div>`+
   r.sched.map(s=>`<div class="si${s.now?" now":""}"><div>Installment ${s.n}<small>${s.label}</small></div><b>${money(s.amount,r.c)}</b></div>`).join("")+
-  `<div class="si"><div><b>Total over the plan</b></div><b>${money(r.total,r.c)}</b></div>`+
-  `<p class="note warn" style="padding:0 12px 11px">Keep to these dates. Training pauses if an installment is not paid by its deadline, and any unpaid balance is recalculated at our current fees, which may be higher than today's. Paying on time protects your price.</p>`;
+  `<div class="si"><div><b>Total over the plan</b> <small>includes ${PCT[r.installN]} plan fee</small></div><b>${money(r.total,r.c)}</b></div>`+
+  `<p class="note warn" style="padding:0 12px 11px">Clear all ${r.installN} payments within ${WIN[r.installN]}. If the plan runs past that, the programme is withheld and ${PEN[r.installN]} of the tuition is charged to unlock it. You can also clear everything early and get a 5% discount on the outstanding balance from your LMS.</p>`;
+ box.querySelectorAll(".instopt").forEach(b=>b.onclick=()=>{state.installN=+b.getAttribute("data-n");buildInstDetail();calc();});
 }
 
 /* ---- fees: NO VAT ---- */
@@ -1019,7 +1030,8 @@ function itemFee(b){
  }
  const app=state.region==="NG"?e.af:e.au;
  const ni=(b.route==="standard")?e.ni:1;
- return {e,route:b.route,full,tuition,upgrade,upgradeName,app,ni,pl:e.pl,line:tuition+upgrade};
+ const nTuition=(b.route==="standard")?(e.n||0):0;   // NGN tuition, for the money-based plan tiers
+ return {e,route:b.route,full,tuition,upgrade,upgradeName,app,ni,nTuition,pl:e.pl,line:tuition+upgrade};
 }
 /* Whole-basket computation. Smallest installment ceiling across the basket wins;
    one application fee (the highest in the basket) and one platform fee per basket. */
@@ -1034,20 +1046,32 @@ function compute(){
  const allStandard=items.every(x=>x.route==="standard");
  const instEligible=allStandard && items.every(x=>x.ni>1);
  const ceiling=instEligible?Math.min.apply(null,items.map(x=>x.ni)):1;
- const useInst=(state.pay==="inst" && instEligible && ceiling>1);
- const sur=useInst?tuitionSum*META.sur:0;
+ // Candidate chooses 2, 3 or 4 installments (up to the programme's ceiling).
+ // Plan fee (interest) rises with the count and belongs entirely to the platform.
+ const INST_INT={2:0.075,3:0.15,4:0.25};
+ // Max installments scale with the money involved (total NGN tuition in the basket):
+ //   under 150k -> 2,  150k-349k -> 3,  350k and above -> 4.
+ const nTuitionSum=items.reduce((s,x)=>s+(x.nTuition||0),0);
+ const moneyTier=nTuitionSum>=350000?4:(nTuitionSum>=150000?3:2);
+ const maxN=instEligible?moneyTier:1;
+ let installN=state.installN||2; if(installN<2)installN=2; if(installN>maxN)installN=maxN;
+ const useInst=(state.pay==="inst" && instEligible && maxN>=2);
+ const rate=useInst?(INST_INT[installN]||0):0;
+ const sur=tuitionSum*rate;
  const oneOff=appFee+platFee;
  const total=tuitionSum+upgradeSum+sur+oneOff;
- // schedule from the binding item (the one with the smallest ceiling)
+ // N equal installments, first due today then monthly, cleared within N months.
  let sched=[];
  if(useInst){
-  const bind=items.find(x=>x.ni===ceiling)||items[0];
-  const base=tuitionSum+sur, st=new Date();
-  bind.pl.forEach((p,i)=>{const d=new Date(st);d.setMonth(d.getMonth()+p[1]);
-   sched.push({n:i+1,label:p[1]===0?"Due today":"Due by "+d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),
-    amount:base*p[0]+(p[1]===0?oneOff:0),now:p[1]===0});});
+  const base=tuitionSum+sur, each=base/installN, st=new Date();
+  for(let i=0;i<installN;i++){
+   const d=new Date(st);d.setMonth(d.getMonth()+i);
+   sched.push({n:i+1,
+    label:i===0?"Due today":"Due by "+d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),
+    amount:each+(i===0?oneOff:0),now:i===0});
+  }
  }
- return {c,items,tuitionSum,upgradeSum,appFee,platFee,sur,oneOff,total,sched,useInst,ceiling,instEligible,allStandard,
+ return {c,items,tuitionSum,upgradeSum,appFee,platFee,sur,rate,installN,maxN,oneOff,total,sched,useInst,ceiling,instEligible,allStandard,
   // single-item convenience aliases (back-compat with older callers)
   tuition:tuitionSum,app:appFee,plat:platFee,r:items[0].route,upgrade:upgradeSum};
 }
