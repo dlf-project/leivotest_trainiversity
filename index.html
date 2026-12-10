@@ -1003,15 +1003,14 @@ function buildInstDetail(){
  if(state.pay!=="inst"){box.style.display="none";return;}
  const r=compute();if(!r||!r.useInst){box.style.display="none";return;}
  box.style.display="";
- const PCT={2:"7.5%",3:"15%",4:"25%"}, WIN={2:"2 months",3:"3 months",4:"4 months"},
-       PEN={2:"an extra 7.5%",3:"an extra 10%",4:"an extra 10%"};
+ const WIN={2:"2 months",3:"3 months",4:"4 months"};
  let opts="";
  for(let n=2;n<=r.maxN;n++)
-  opts+=`<button type="button" class="instopt${n===r.installN?" on":""}" data-n="${n}">${n} installments<small>${PCT[n]} plan fee</small></button>`;
+  opts+=`<button type="button" class="instopt${n===r.installN?" on":""}" data-n="${n}">${n} installments</button>`;
  box.innerHTML=`<h4>Choose your plan</h4><div class="instchoose">${opts}</div>`+
   r.sched.map(s=>`<div class="si${s.now?" now":""}"><div>Installment ${s.n}<small>${s.label}</small></div><b>${money(s.amount,r.c)}</b></div>`).join("")+
-  `<div class="si"><div><b>Total over the plan</b> <small>includes ${PCT[r.installN]} plan fee</small></div><b>${money(r.total,r.c)}</b></div>`+
-  `<p class="note warn" style="padding:0 12px 11px">Clear all ${r.installN} payments within ${WIN[r.installN]}. If the plan runs past that, the programme is withheld and ${PEN[r.installN]} of the tuition is charged to unlock it. You can also clear everything early and get a 5% discount on the outstanding balance from your LMS.</p>`;
+  `<div class="si"><div><b>Total over the plan</b> <small>includes the installment plan fee</small></div><b>${money(r.total,r.c)}</b></div>`+
+  `<p class="note warn" style="padding:0 12px 11px">Clear all ${r.installN} payments within ${WIN[r.installN]}. If the plan runs past that, the programme is withheld and an unlock fee is charged to restore access. You can also clear everything early at a discount from your LMS.</p>`;
  box.querySelectorAll(".instopt").forEach(b=>b.onclick=()=>{state.installN=+b.getAttribute("data-n");buildInstDetail();calc();});
 }
 
