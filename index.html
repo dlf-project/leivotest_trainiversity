@@ -901,7 +901,8 @@ function openModal(id){
  $("mTitle").textContent=e.t;
  const doc=e.d||(CONFIG.PDF_BASE?CONFIG.PDF_BASE+encodeURIComponent(e.i)+".pdf":"");
  const closed=(e.am==="Closed"), soon=(e.am==="Opening soon"), noEnrol=closed||soon;
- const about = e.ds ? `<div class="aboutbox">
+ /* Closed programmes hide their fees AND their description on the frontend. */
+ const about = (e.ds && !noEnrol) ? `<div class="aboutbox">
    <div class="abtags">${e.fl?`<span class="flagtag">&#9733; Flagship &middot; January 2027 pilot</span>`:""}${e.st?`<span class="sttag">Self-taught online</span>`:""}</div>
    <p class="abtext">${esc(e.ds)}</p>
    ${e.dr?`<a class="btn ghost small" href="${esc(e.dr)}" target="_blank" rel="noopener">Read the full programme description</a>`:""}
