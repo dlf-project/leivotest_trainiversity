@@ -317,6 +317,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
    <div><label class="fl" for="fProvider">Awarding body</label><select id="fProvider"><option value="">All bodies</option></select></div>
    <div><label class="fl" for="fSeries">Series</label><select id="fSeries"><option value="">All series</option></select></div>
    <div><label class="fl" for="fLevel">Level</label><select id="fLevel"><option value="">All levels</option></select></div>
+   <div><label class="fl" for="fSub">Sub-category</label><select id="fSub"><option value="">All sub-categories</option></select></div>
    <div><label class="fl" for="fQualFilter">Qualification</label><select id="fQualFilter"><option value="">All qualifications</option>
     <option value="cert">Level Certificate</option><option value="nsq">NSQ (National Skills Qualification)</option>
     <option value="ND">National Diploma (ND)</option><option value="HND">Higher National Diploma (HND)</option></select></div>
@@ -599,7 +600,7 @@ function drawInds(){
 $("inds").onclick=e=>{const b=e.target.closest("[data-ind]");if(!b)return;
  const k=b.getAttribute("data-ind");
  state.ind=(state.ind===k?"":k);state.sub="";state.shown=24;
- drawInds();drawSubs();render();
+ drawInds();drawSubs();fillSubSelect();render();
  if(state.ind){ setIndCollapsed(true); $("browse").scrollIntoView({behavior:"smooth",block:"start"}); }
 };
 
@@ -632,7 +633,33 @@ function drawSubs(){
   +list.map(s=>`<button class="sub${state.sub===s?" on":""}" data-sub="${esc(s)}" type="button">${esc(s)}</button>`).join("");
 }
 $("subs").onclick=e=>{const b=e.target.closest("[data-sub]");if(!b)return;
- state.sub=b.getAttribute("data-sub");state.shown=24;drawSubs();render();};
+ state.sub=b.getAttribute("data-sub");state.shown=24;drawSubs();fillSubSelect();render();};
+/* Sub-category dropdown. With an industry chosen it lists that industry's
+   sub-categories; otherwise every sub-category grouped by industry, so picking one
+   also selects its industry and populates its programmes. SEP joins industry+sub. */
+const SUBSEP="\u0001";
+function fillSubSelect(){
+ const sel=$("fSub");if(!sel)return;
+ let h='<option value="">All sub-categories</option>';
+ if(state.ind){
+  (META.subs[state.ind]||[]).forEach(s=>{
+   h+=`<option value="${state.ind}${SUBSEP}${esc(s)}"${state.sub===s?" selected":""}>${esc(s)}</option>`;});
+ }else{
+  Object.keys(META.ind).forEach(k=>{
+   const subs=META.subs[k]||[];if(!subs.length)return;
+   h+=`<optgroup label="${esc(META.ind[k])}">`;
+   subs.forEach(s=>{h+=`<option value="${k}${SUBSEP}${esc(s)}">${esc(s)}</option>`;});
+   h+=`</optgroup>`;});
+ }
+ sel.innerHTML=h;
+}
+$("fSub").onchange=()=>{
+ const v=$("fSub").value;
+ if(!v){ state.sub=""; }
+ else { const parts=v.split(SUBSEP); state.ind=parts[0]; state.sub=parts[1]; }
+ state.shown=24; drawInds(); drawSubs(); fillSubSelect(); render();
+ if(state.ind){ setIndCollapsed(true); $("browse").scrollIntoView({behavior:"smooth",block:"start"}); }
+};
 
 /* ---- filters ---- */
 (function(){const add=(sel,arr)=>arr.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);});
@@ -640,7 +667,7 @@ $("subs").onclick=e=>{const b=e.target.closest("[data-sub]");if(!b)return;
 ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
 $("q").oninput=()=>{state.shown=24;render();};
 $("clearBtn").onclick=()=>{$("q").value="";state.ind="";state.sub="";state.shown=24;
- ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(i=>$(i).value="");drawInds();drawSubs();render();};
+ ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(i=>$(i).value="");drawInds();drawSubs();fillSubSelect();render();};
 $("moreBtn").onclick=()=>{state.shown+=24;render();};
 $("allBtn").onclick=()=>{state.shown=1e9;render();};
 $("vGrid").onclick=()=>setView("grid");$("vList").onclick=()=>setView("list");
@@ -852,7 +879,7 @@ function render(){
   const sa=$("searchAll");
   if(sa) sa.onclick=()=>{state.ind="";state.sub="";
    ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(i=>$(i).value="");
-   state.shown=24;drawInds();drawSubs();render();};
+   state.shown=24;drawInds();drawSubs();fillSubSelect();render();};
  }
  $("count").textContent = L.length>S.length
    ? `Showing ${S.length} of ${L.length.toLocaleString()}`
@@ -940,10 +967,9 @@ function inFestiveBlock(d){
  return (m===11&&day>=24)||(m===0&&day<=3);
 }
 /* Classes, lectures and workshops hold mainly at WEEKENDS, so a teaching day may
-   fall on a Saturday or Sunday. Only holidays and the festive family block are off. */
+   fall on a Saturday or Sunday. Holidays and the festive family block affect
+   TRAINING only, never registration. */
 function teachBlocked(d){ return HOLIDAYS[iso(d)]||inFestiveBlock(d); }
-/* Registration closing is an admin step, kept to a clear weekday. */
-function adminBlocked(d){ const w=d.getDay(); return w===0||w===6||HOLIDAYS[iso(d)]||inFestiveBlock(d); }
 /* Classes begin on the first weekend of the intake month, skipping holidays and
    the festive block. January never begins before the 4th (New Year family time). */
 function firstTeachingDay(y,m){
@@ -952,10 +978,12 @@ function firstTeachingDay(y,m){
  while(teachBlocked(d)) d.setDate(d.getDate()+7);  // skip a holiday weekend to the next
  return d;
 }
-/* Registration closes a few days before classes, on the last clear weekday. */
+/* Registration closes one week before the registration month ends. Holidays do
+   not affect registration; the gap before classes is used to process batches,
+   build schedules and run orientation. (intake month M, registration month M-1). */
 function closeDate(start){
- const c=new Date(start); c.setDate(c.getDate()-2);
- while(adminBlocked(c)) c.setDate(c.getDate()-1);
+ const c=new Date(start.getFullYear(), start.getMonth(), 0); // last day of month M-1
+ c.setDate(c.getDate()-7);
  return c;
 }
 /* Intake month M: classes begin on its first teaching day. Registration opens
@@ -977,7 +1005,7 @@ function renderIntakeBanner(){
  const act=`<span class="ib-sp"></span><div class="ib-act"><button class="ib-btn solid" id="subOpen" type="button">Subscribe</button></div>`;
  if(w.openNow){
   el.className="intakeBanner open";
-  el.innerHTML=`<span class="ib-main ib-green">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Registration open</span><span>Closes ${dLong(w.close)} · Classes begin ${dLong(w.start)} · Weekend classes</span>${act}`;
+  el.innerHTML=`<span class="ib-main ib-green">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Registration open</span><span>Registration closes ${dLong(w.close)} · Orientation and scheduling, then classes begin ${dLong(w.start)} · Weekend classes</span>${act}`;
  }else{
   el.className="intakeBanner closed";
   const ns=w.nextStart?`The nearest intake opens on ${dLong(w.nextOpen)} (classes begin ${dLong(w.nextStart)}).`:"";
@@ -1592,6 +1620,7 @@ const stateValue=()=> $("fStateSel").style.display!=="none" ? $("fStateSel").val
 
 /* boot */
 drawInds();
+fillSubSelect();
 initGeo();
 flushQueue();
 function applyCatalogue(rows){
