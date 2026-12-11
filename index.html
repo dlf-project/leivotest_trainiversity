@@ -109,10 +109,13 @@ section{padding:26px 0}
 .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
 label.fl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--fg2);margin-bottom:5px;font-weight:600}
 select,input,textarea{width:100%;background:var(--input);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font-size:14px;font-family:inherit}
-.subs{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-.sub{background:transparent;border:1px solid var(--line);color:var(--fg2);border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer;font-family:inherit}
-.sub:hover{border-color:var(--gold);color:var(--fg)}
-.sub.on{background:var(--gold);color:var(--deep);border-color:var(--gold);font-weight:700}
+#browse{scroll-margin-top:96px}
+.subbar{margin-top:14px;width:100%;background:linear-gradient(180deg,rgba(201,150,43,.14),rgba(201,150,43,.07));border:1px solid rgba(201,150,43,.45);border-left:4px solid var(--gold);border-radius:12px;padding:12px 16px}
+.subbar label.fl{color:var(--gold2);margin-bottom:7px}
+.subbar select{width:100%;background:var(--input);color:var(--fg);border:1px solid rgba(201,150,43,.4);border-radius:9px;padding:12px 14px;font-size:15px;font-family:inherit;cursor:pointer}
+.subbar select:focus{outline:none;border-color:var(--gold)}
+:root[data-theme="light"] .subbar{background:linear-gradient(180deg,rgba(201,150,43,.14),rgba(201,150,43,.05))}
+:root[data-theme="light"] .subbar label.fl{color:#8a6a16}
 .viewrow{display:flex;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}
 .count{color:var(--fg2);font-size:13px;margin-right:auto}
 .vt{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
@@ -317,7 +320,6 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
    <div><label class="fl" for="fProvider">Awarding body</label><select id="fProvider"><option value="">All bodies</option></select></div>
    <div><label class="fl" for="fSeries">Series</label><select id="fSeries"><option value="">All series</option></select></div>
    <div><label class="fl" for="fLevel">Level</label><select id="fLevel"><option value="">All levels</option></select></div>
-   <div><label class="fl" for="fSub">Sub-category</label><select id="fSub"><option value="">All sub-categories</option></select></div>
    <div><label class="fl" for="fQualFilter">Qualification</label><select id="fQualFilter"><option value="">All qualifications</option>
     <option value="cert">Level Certificate</option><option value="nsq">NSQ (National Skills Qualification)</option>
     <option value="ND">National Diploma (ND)</option><option value="HND">Higher National Diploma (HND)</option></select></div>
@@ -334,7 +336,10 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
      <option value="dur-desc">Duration: longest first</option>
      <option value="az">Title A to Z</option></select></div>
   </div>
-  <div class="subs" id="subs"></div>
+  <div class="subbar">
+   <label class="fl" for="fSub">Browse by sub-category</label>
+   <select id="fSub"><option value="">All sub-categories</option></select>
+  </div>
   </div>
   <div class="viewrow">
    <div class="count" id="count"></div>
@@ -625,15 +630,8 @@ $("filtToggle").onclick=()=>{
   requestAnimationFrame(()=>{ sec.classList.toggle("shrunk", window.scrollY>220); ticking=false; });
  },{passive:true});
 })();
-function drawSubs(){
- const box=$("subs");
- if(!state.ind){box.innerHTML="";return;}
- const list=(META.subs[state.ind]||[]);
- box.innerHTML=`<button class="sub${state.sub===""?" on":""}" data-sub="" type="button">All of ${esc(META.ind[state.ind])}</button>`
-  +list.map(s=>`<button class="sub${state.sub===s?" on":""}" data-sub="${esc(s)}" type="button">${esc(s)}</button>`).join("");
-}
-$("subs").onclick=e=>{const b=e.target.closest("[data-sub]");if(!b)return;
- state.sub=b.getAttribute("data-sub");state.shown=24;drawSubs();fillSubSelect();render();};
+/* Sub-category chips were replaced by the standalone dropdown below the filters. */
+function drawSubs(){ const box=$("subs"); if(box) box.innerHTML=""; }
 /* Sub-category dropdown. With an industry chosen it lists that industry's
    sub-categories; otherwise every sub-category grouped by industry, so picking one
    also selects its industry and populates its programmes. SEP joins industry+sub. */
