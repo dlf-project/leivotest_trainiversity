@@ -217,6 +217,7 @@ legend{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--
 .chk input{width:auto;flex:none;margin-top:3px}
 .hint{font-size:11.5px;color:var(--fg2);margin-top:5px}
 .req{color:var(--rust)}
+.opt{color:var(--fg2);font-weight:400;font-size:.9em}
 .stepper{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--input)}
 .stepbtn{width:44px;border:0;background:rgba(255,255,255,.06);color:var(--fg);font-size:20px;font-weight:700;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
 .stepbtn:hover{background:var(--mid);color:#fff}
@@ -417,9 +418,9 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
         <input id="fYears" type="number" min="0" max="60" value="0" readonly>
         <button type="button" class="stepbtn" data-step="1" aria-label="Add a year">+</button></div>
        <div class="hint">This programme counts work experience toward entry. Use the buttons to set your years.</div></div>
-      <div class="fg"><label class="fl" for="fWorkRef">Upload work reference(s) <span class="req">*</span></label>
+      <div class="fg"><label class="fl" for="fWorkRef">Upload work reference(s) <span class="opt">(optional)</span></label>
        <input id="fWorkRef" type="file" accept="image/jpeg,image/png,application/pdf" multiple>
-       <div class="hint">Reference letter, employer confirmation or portfolio evidencing your experience. PDF or image, up to 5 MB each.</div></div></div>
+       <div class="hint">Optional. If you have work experience, a reference letter, employer confirmation or portfolio helps your application. If you have none yet, simply leave this blank. PDF or image, up to 5 MB each.</div></div></div>
      <div class="fg" id="reqDocsWrap" style="display:none"><label class="fl">Required documents for this programme</label>
       <ul id="reqDocs" class="reqdocs"></ul></div>
      <div class="fg" id="oldCertWrap" style="display:none"><label class="fl" for="fOldCert">Your existing certificate: issuer, title and year <span class="req">*</span></label>
@@ -1378,11 +1379,9 @@ function validate(){
  if(photo && photo.size>5*1024*1024) return "Your passport photo is larger than 5 MB. Please upload a smaller image.";
  if($("fId").files[0] && $("fId").files[0].size>5*1024*1024) return "Your identity document is larger than 5 MB. Please upload a smaller file.";
  for(const f of $("fCred").files) if(f.size>5*1024*1024) return "One of your credential files is larger than 5 MB. Please upload smaller files.";
- // work references are required when any basket programme counts work experience
- if(expRequiredAnywhere()){
-  if(!$("fWorkRef").files.length) return "This programme counts work experience toward entry. Please upload at least one work reference.";
-  for(const f of $("fWorkRef").files) if(f.size>5*1024*1024) return "One of your work reference files is larger than 5 MB. Please upload smaller files.";
- }
+ // Work references are optional: candidates with no work experience are never
+ // blocked. If files are attached, we only check their size.
+ for(const f of $("fWorkRef").files) if(f.size>5*1024*1024) return "One of your work reference files is larger than 5 MB. Please upload smaller files.";
  // each recertification programme needs its upgrade course chosen
  for(const b of state.basket){
   if(b.route==="recert" && !b.upgradeId){
