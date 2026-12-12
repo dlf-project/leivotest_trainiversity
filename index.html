@@ -162,6 +162,8 @@ select,input,textarea{width:100%;background:var(--input);color:var(--fg);border:
 .btn{border:0;border-radius:9px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
 .btn.primary{background:var(--gold);color:var(--deep)}.btn.primary:hover{background:var(--gold2)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.btn.removebtn{background:transparent;border:1px solid var(--rust);color:var(--rust)}
+.btn.removebtn:hover{background:var(--rust);color:#fff}
 .btn.ghost:hover{border-color:var(--gold);color:var(--gold2)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.wide{width:100%;justify-content:center;padding:13px}
@@ -820,7 +822,9 @@ function card(e){
  const soonLabel=`<div class="price closed">Admissions opening soon</div>`;
  const act=noEnrol
    ? `<div class="cact"><button class="btn ghost" data-more="${esc(e.i)}" type="button">Learn more</button></div>`
-   : `<div class="cact"><button class="btn primary" data-pick="${esc(e.i)}" type="button">${sel?"Added ✓":"Add to enrolment"}</button>
+   : `<div class="cact">${sel
+       ? `<button class="btn removebtn" data-unpick="${esc(e.i)}" type="button">Remove ✕</button>`
+       : `<button class="btn primary" data-pick="${esc(e.i)}" type="button">Add to enrolment</button>`}
    <button class="btn ghost" data-more="${esc(e.i)}" type="button">Learn more</button></div>`;
  if(state.view==="list"){
   return `<article class="card${sel?" sel":""}${noEnrol?" closedcard":""}"><div class="cm">
@@ -889,8 +893,9 @@ function render(){
 }
 
 $("results").onclick=e=>{
- const p=e.target.closest("[data-pick]"),m=e.target.closest("[data-more]");
+ const p=e.target.closest("[data-pick]"),u=e.target.closest("[data-unpick]"),m=e.target.closest("[data-more]");
  if(p)select(p.getAttribute("data-pick"));
+ if(u){removeItem(u.getAttribute("data-unpick")); render();}
  if(m)openModal(m.getAttribute("data-more"));
 };
 
@@ -935,13 +940,16 @@ function openModal(id){
        :`<div class="docmiss">No specification document is linked to this programme yet.</div>`}</div>
  <div style="margin-top:15px">${noEnrol
     ? `<div class="price closed" style="text-align:center">${closed?"Admissions opening soon &mdash; this programme is a showcase of the degree pathway.":"Admissions opening soon &mdash; this programme will accept enrolments once its fee is confirmed."}</div>`
-    : `<button class="btn primary wide" data-pick="${esc(e.i)}" type="button">Add to enrolment</button>`}</div>`;
+    : (state.basket.some(b=>b.id===e.i)
+        ? `<button class="btn removebtn wide" data-unpick="${esc(e.i)}" type="button">Remove from enrolment ✕</button>`
+        : `<button class="btn primary wide" data-pick="${esc(e.i)}" type="button">Add to enrolment</button>`)}</div>`;
  $("modal").classList.add("open");
 }
 $("mClose").onclick=()=>$("modal").classList.remove("open");
 $("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("open");};
-$("mBody").onclick=e=>{const p=e.target.closest("[data-pick]");
- if(p){select(p.getAttribute("data-pick"));$("modal").classList.remove("open");}};
+$("mBody").onclick=e=>{const p=e.target.closest("[data-pick]"),u=e.target.closest("[data-unpick]");
+ if(p){select(p.getAttribute("data-pick"));$("modal").classList.remove("open");}
+ if(u){removeItem(u.getAttribute("data-unpick"));render();$("modal").classList.remove("open");}};
 document.onkeydown=e=>{if(e.key==="Escape"){$("modal").classList.remove("open");$("subModal").classList.remove("open");$("calModal").classList.remove("open");}};
 
 /* ---- intake calendar, banner & subscribe ---- */
