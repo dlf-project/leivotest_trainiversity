@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leivotest Trainiversity — Student Portal</title>
+<style>
+  :root{--deep:#0E3B2E;--mid:#1B6B4C;--gold:#C9962B;--gold2:#E8BE5C;--ink:#17241f;
+        --muted:#5C6B64;--light:#EFF4F1;--line:#D7E3DC;--bg:#f4f7f5;--rust:#B4552F;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+  .wrap{max-width:460px;margin:0 auto;padding:24px 18px 48px;}
+  .dash{max-width:760px;}
+  .brand{text-align:center;padding:22px 0 10px;}
+  .brand h1{color:var(--deep);font-size:21px;letter-spacing:.3px;}
+  .brand .sub{color:var(--gold);font-style:italic;font-size:12.5px;margin-top:3px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:16px;
+        box-shadow:0 1px 3px rgba(14,59,46,.06);}
+  .card h2{color:var(--deep);font-size:17px;margin-bottom:4px;}
+  .card p.lead{color:var(--muted);font-size:13.5px;margin-bottom:14px;}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--deep);margin:12px 0 5px;}
+  input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;
+        font-family:inherit;background:#fff;color:var(--ink);}
+  input:focus,select:focus{outline:none;border-color:var(--gold);}
+  .btn{width:100%;margin-top:18px;padding:12px;border:0;border-radius:9px;background:var(--gold);
+        color:var(--deep);font-weight:700;font-size:15px;cursor:pointer;}
+  .btn:hover{background:var(--gold2);}
+  .btn.sec{background:transparent;border:1px solid var(--line);color:var(--muted);}
+  .msg{margin-top:14px;padding:10px 12px;border-radius:9px;font-size:13.5px;display:none;}
+  .msg.err{background:#fbeae4;color:#8a3517;border:1px solid #e9c3b4;display:block;}
+  .msg.ok{background:#e7f3ec;color:#1b5a3f;border:1px solid #b6ddc6;display:block;}
+  .hide{display:none;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-top:16px;}
+  .topbar .who{font-size:13px;color:var(--muted);}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;
+        background:var(--light);color:var(--deep);border:1px solid var(--line);}
+  .enrol{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;}
+  .enrol .t{font-weight:700;color:var(--deep);}
+  .enrol .m{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px;}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);}
+  th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:22px;line-height:1.5;}
+  @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="brand">
+  <h1>Leivotest Trainiversity</h1>
+  <div class="sub">Student Portal</div>
+</div>
+
+<!-- LOGIN -->
+<div class="wrap" id="viewLogin">
+  <div class="card">
+    <h2>Sign in</h2>
+    <p class="lead">Use the email and temporary password from your invitation.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Your password">
+    <button class="btn" id="btnLogin">Sign in</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+  <div class="foot">Trouble signing in? Write to training@leivotest.com</div>
+</div>
+
+<!-- FORCE PASSWORD CHANGE -->
+<div class="wrap hide" id="viewPw">
+  <div class="card">
+    <h2>Set your own password</h2>
+    <p class="lead">For your security, please replace the temporary password before you continue.</p>
+    <label for="pw1">New password</label>
+    <input id="pw1" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <label for="pw2">Confirm new password</label>
+    <input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat it">
+    <button class="btn" id="btnPw">Save password</button>
+    <div class="msg" id="pwMsg"></div>
+  </div>
+</div>
+
+<!-- COMPLETE PROFILE -->
+<div class="wrap hide" id="viewProfile">
+  <div class="card">
+    <h2>Complete your details</h2>
+    <p class="lead">Confirm your information so your records and certificate are accurate.</p>
+    <label>Full name</label><input id="p_name" type="text">
+    <div class="row2">
+      <div><label>Phone</label><input id="p_phone" type="tel"></div>
+      <div><label>Date of birth</label><input id="p_dob" type="date"></div>
+    </div>
+    <div class="row2">
+      <div><label>Gender</label>
+        <select id="p_gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
+      <div><label>Country</label><input id="p_country" type="text"></div>
+    </div>
+    <div class="row2">
+      <div><label>State / Region</label><input id="p_state" type="text"></div>
+      <div><label>Highest qualification</label><input id="p_qual" type="text"></div>
+    </div>
+    <label>Address</label><input id="p_addr" type="text">
+    <button class="btn" id="btnProfile">Save and continue</button>
+    <div class="msg" id="profMsg"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="wrap dash hide" id="viewDash">
+  <div class="topbar">
+    <div class="who">Signed in as <b id="whoName"></b> <span class="pill" id="whoCode"></span></div>
+    <button class="btn sec" id="btnLogout" style="width:auto;margin:0;padding:8px 14px;">Sign out</button>
+  </div>
+  <div class="card">
+    <h2>Welcome back</h2>
+    <p class="lead">Your programmes and your training record.</p>
+    <div id="enrolList"></div>
+  </div>
+  <div class="card">
+    <h2>Recent training record</h2>
+    <p class="lead">Entries logged by your facilitators, trainers and centre.</p>
+    <div id="recordWrap"><p class="lead">No entries yet.</p></div>
+  </div>
+  <div class="foot">
+    PROPERTY OF LEIVOTEST CONSULTANCY SERVICES LTD<br>
+    Leivotest Trainiversity &middot; trainiversity.leivotest.com &middot; training@leivotest.com
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://rhvoqrtrvtalnfovmlge.supabase.co";
+const SUPABASE_ANON = "sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const $ = id => document.getElementById(id);
+const views = ["viewLogin","viewPw","viewProfile","viewDash"];
+function show(v){ views.forEach(x=>$(x).classList.toggle("hide", x!==v)); }
+function msg(el,text,ok){ el.textContent=text; el.className="msg "+(ok?"ok":"err"); }
+let ME = null;  // students row
+
+async function loadMe(){
+  const { data:{ user } } = await sb.auth.getUser();
+  if(!user) return null;
+  let { data } = await sb.from("students").select("*").eq("auth_user_id", user.id).maybeSingle();
+  if(!data){ // first login: link this auth user to the student row that shares the email
+    const { data:byEmail } = await sb.from("students").select("*").eq("email", user.email).maybeSingle();
+    if(byEmail){ await sb.from("students").update({auth_user_id:user.id}).eq("id",byEmail.id); byEmail.auth_user_id=user.id; data=byEmail; }
+  }
+  ME = data; return data;
+}
+
+async function route(){
+  const me = await loadMe();
+  if(!me){ show("viewLogin"); return; }
+  if(!me.first_login_done){ show("viewPw"); return; }
+  if(!me.details_updated){ prefillProfile(me); show("viewProfile"); return; }
+  renderDash(me); show("viewDash");
+}
+
+$("btnLogin").onclick = async () => {
+  const email=$("email").value.trim(), pw=$("pw").value;
+  if(!email||!pw){ msg($("loginMsg"),"Enter your email and password."); return; }
+  $("btnLogin").disabled=true;
+  const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+  $("btnLogin").disabled=false;
+  if(error){ msg($("loginMsg"), error.message||"Sign in failed."); return; }
+  route();
+};
+
+$("btnPw").onclick = async () => {
+  const a=$("pw1").value, b=$("pw2").value;
+  if(a.length<8){ msg($("pwMsg"),"Use at least 8 characters."); return; }
+  if(a!==b){ msg($("pwMsg"),"The two passwords do not match."); return; }
+  $("btnPw").disabled=true;
+  const { error } = await sb.auth.updateUser({ password: a });
+  if(!error && ME){ await sb.from("students").update({first_login_done:true}).eq("id",ME.id); ME.first_login_done=true; }
+  $("btnPw").disabled=false;
+  if(error){ msg($("pwMsg"), error.message); return; }
+  msg($("pwMsg"),"Password saved.",true); setTimeout(route,500);
+};
+
+function prefillProfile(me){
+  $("p_name").value=me.full_name||""; $("p_phone").value=me.phone||"";
+  $("p_dob").value=me.date_of_birth||""; $("p_gender").value=me.gender||"";
+  $("p_country").value=me.country||""; $("p_state").value=me.state_region||"";
+  $("p_qual").value=me.highest_qual||""; $("p_addr").value=me.address||"";
+}
+$("btnProfile").onclick = async () => {
+  if(!$("p_name").value.trim()||!$("p_phone").value.trim()){ msg($("profMsg"),"Name and phone are required."); return; }
+  $("btnProfile").disabled=true;
+  const upd={ full_name:$("p_name").value.trim(), phone:$("p_phone").value.trim(),
+    date_of_birth:$("p_dob").value||null, gender:$("p_gender").value||null,
+    country:$("p_country").value.trim(), state_region:$("p_state").value.trim(),
+    highest_qual:$("p_qual").value.trim(), address:$("p_addr").value.trim(),
+    details_updated:true, status:"active" };
+  const { error } = await sb.from("students").update(upd).eq("id",ME.id);
+  $("btnProfile").disabled=false;
+  if(error){ msg($("profMsg"), error.message); return; }
+  Object.assign(ME,upd); msg($("profMsg"),"Saved.",true); setTimeout(route,500);
+};
+
+async function renderDash(me){
+  $("whoName").textContent=me.full_name||me.email; $("whoCode").textContent=me.student_code||"";
+  const { data:enr } = await sb.from("enrolments").select("*").eq("student_id",me.id).order("enrolled_at",{ascending:false});
+  $("enrolList").innerHTML = (enr&&enr.length)? enr.map(e=>
+    `<div class="enrol"><div class="t">${e.programme_title||e.programme_id}</div>
+     <div class="m">${e.programme_id} &middot; ${e.delivery_mode||""} &middot; Account: ${e.account_status||"Active"}</div></div>`).join("")
+    : `<p class="lead">No programmes linked yet.</p>`;
+  const { data:rec } = await sb.from("activity_records").select("*").eq("student_id",me.id).order("record_date",{ascending:false}).limit(25);
+  if(rec&&rec.length){
+    $("recordWrap").innerHTML = `<table><tr><th>Date</th><th>Day</th><th>Type</th><th>By</th><th>Details</th></tr>`+
+      rec.map(r=>`<tr><td>${r.record_date||""}</td><td>${(r.day_of_week||"").trim()}</td><td>${r.record_type||""}</td><td>${r.party_name||r.party_type||""}</td><td>${r.title||r.details||""}</td></tr>`).join("")+`</table>`;
+  }
+}
+$("btnLogout").onclick = async () => { await sb.auth.signOut(); ME=null; show("viewLogin"); };
+
+sb.auth.onAuthStateChange((_e,_s)=>{ /* keep UI in sync on token refresh */ });
+route();
+</script>
+</body>
+</html>
