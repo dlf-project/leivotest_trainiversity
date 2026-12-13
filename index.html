@@ -909,7 +909,7 @@ function openModal(id){
  const about = (e.ds && !noEnrol) ? `<div class="aboutbox">
    <div class="abtags">${e.fl?`<span class="flagtag">&#9733; Flagship &middot; January 2027 pilot</span>`:""}${e.st?`<span class="sttag">Self-taught online</span>`:""}</div>
    <p class="abtext">${esc(e.ds)}</p>
-   ${e.dr?`<a class="btn ghost small" href="${esc(e.dr)}" target="_blank" rel="noopener">Read the full programme description</a>`:""}
+   ${/^https?:\/\//.test(e.dr||"")?`<a class="btn ghost small" href="${esc(e.dr)}" target="_blank" rel="noopener">Read the full programme description</a>`:""}
   </div>` : "";
  $("mBody").innerHTML=about+`<dl class="dl">
   <dt>Programme ID</dt><dd><b>${esc(e.i)}</b></dd>
