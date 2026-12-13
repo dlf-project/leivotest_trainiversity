@@ -30,6 +30,11 @@
   .msg.err{background:#fbeae4;color:#8a3517;border:1px solid #e9c3b4;display:block;}
   .msg.ok{background:#e7f3ec;color:#1b5a3f;border:1px solid #b6ddc6;display:block;}
   .hide{display:none;}
+  .pwwrap{position:relative;}
+  .pwwrap input{padding-right:62px;}
+  .pwtog{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;
+         color:var(--mid);font-size:12.5px;font-weight:700;cursor:pointer;padding:6px 8px;}
+  .pwtog:hover{color:var(--deep);}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   .topbar{display:flex;justify-content:space-between;align-items:center;margin-top:16px;}
   .topbar .who{font-size:13px;color:var(--muted);}
@@ -59,7 +64,7 @@
     <label for="email">Email</label>
     <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
     <label for="pw">Password</label>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="Your password">
+    <div class="pwwrap"><input id="pw" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="pwtog" data-for="pw">Show</button></div>
     <button class="btn" id="btnLogin">Sign in</button>
     <div class="msg" id="loginMsg"></div>
   </div>
@@ -72,9 +77,9 @@
     <h2>Set your own password</h2>
     <p class="lead">For your security, please replace the temporary password before you continue.</p>
     <label for="pw1">New password</label>
-    <input id="pw1" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <div class="pwwrap"><input id="pw1" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" class="pwtog" data-for="pw1">Show</button></div>
     <label for="pw2">Confirm new password</label>
-    <input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat it">
+    <div class="pwwrap"><input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat it"><button type="button" class="pwtog" data-for="pw2">Show</button></div>
     <button class="btn" id="btnPw">Save password</button>
     <div class="msg" id="pwMsg"></div>
   </div>
@@ -131,9 +136,20 @@
 <script>
 const SUPABASE_URL = "https://rhvoqrtrvtalnfovmlge.supabase.co";
 const SUPABASE_ANON = "sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+let sb = null;
+try { if (window.supabase) sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON); } catch(e) { sb = null; }
 
 const $ = id => document.getElementById(id);
+// Show / hide password toggles
+document.querySelectorAll(".pwtog").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var inp = document.getElementById(btn.getAttribute("data-for"));
+    if(!inp) return;
+    var showing = inp.type === "text";
+    inp.type = showing ? "password" : "text";
+    btn.textContent = showing ? "Show" : "Hide";
+  });
+});
 const views = ["viewLogin","viewPw","viewProfile","viewDash"];
 function show(v){ views.forEach(x=>$(x).classList.toggle("hide", x!==v)); }
 function msg(el,text,ok){ el.textContent=text; el.className="msg "+(ok?"ok":"err"); }
@@ -151,6 +167,7 @@ async function loadMe(){
 }
 
 async function route(){
+  if(!sb){ show("viewLogin"); msg($("loginMsg"),"Still loading. Please refresh the page in a moment."); return; }
   const me = await loadMe();
   if(!me){ show("viewLogin"); return; }
   if(!me.first_login_done){ show("viewPw"); return; }
@@ -159,6 +176,7 @@ async function route(){
 }
 
 $("btnLogin").onclick = async () => {
+  if(!sb){ msg($("loginMsg"),"Still loading. Please refresh the page in a moment."); return; }
   const email=$("email").value.trim(), pw=$("pw").value;
   if(!email||!pw){ msg($("loginMsg"),"Enter your email and password."); return; }
   $("btnLogin").disabled=true;
