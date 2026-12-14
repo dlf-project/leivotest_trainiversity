@@ -249,28 +249,14 @@ async function finish(auto, note){
   renderResult(data, note);
 }
 
-async function loadBoard(){
-  try{
-    const { data, error } = await sb.rpc("exam_scoreboard",{p_session:session});
-    if(error||!data||!data.length){ $("board").textContent="The scoreboard will appear once results are in."; return; }
-    $("board").innerHTML = data.map(r=>{
-      const cls = r.result==="Pass"?"ok":"no";
-      const pc = (r.percent==null)?"—":(r.percent+"%");
-      return `<div class="rev"><b>${r.full_name}</b> — ${pc} <span class="${cls}">${r.result||"pending"}</span></div>`;
-    }).join("");
-  }catch(e){ $("board").textContent="Scoreboard unavailable right now."; }
-}
-
 function renderResult(d, note){
   let h = note? `<p class="lead">${note}</p>`:"";
   if(d.mode==="long"){
     const pass = d.result==="Pass";
     h += `<h2>Assessment submitted</h2><div class="score">${d.percent}%</div>
           <p class="res"><span class="pill ${pass?'pass':'fail'}">${d.result}</span></p>
-          <p class="lead">${d.message||""}</p>
-          <h2 style="margin-top:16px;font-size:15px">Group scoreboard</h2>
-          <div id="board" class="res">Loading…</div>`;
-    $("resBody").innerHTML=h; loadBoard(); return;
+          <p class="lead">${d.message||"Your result is private to you."}</p>`;
+    $("resBody").innerHTML=h; return;
   } else {
     const pass = d.result==="Pass";
     h += `<h2>Your result</h2><div class="score">${d.percent}%</div>
