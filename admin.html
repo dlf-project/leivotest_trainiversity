@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leivotest Trainiversity — Super Admin</title>
+<style>
+  :root{--deep:#0E3B2E;--mid:#1B6B4C;--gold:#C9962B;--gold2:#E8BE5C;--ink:#17241f;
+        --muted:#5C6B64;--light:#EFF4F1;--line:#D7E3DC;--bg:#f4f7f5;--rust:#B4552F;--ok:#1b5a3f;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  .wrap{max-width:920px;margin:0 auto;padding:16px 16px 60px;}
+  .brand{text-align:center;padding:14px 0 2px;}
+  .brand h1{color:var(--deep);font-size:18px;} .brand .sub{color:var(--gold);font-style:italic;font-size:12px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px;}
+  h2{color:var(--deep);font-size:17px;margin-bottom:6px;} h3{color:var(--deep);font-size:14px;margin:4px 0 8px;}
+  p.lead{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:10px;}
+  label{display:block;font-size:13px;font-weight:600;color:var(--deep);margin:11px 0 5px;}
+  input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit;}
+  .pwwrap{position:relative;} .pwtog{position:absolute;right:10px;top:10px;font-size:12px;color:var(--mid);background:none;border:0;cursor:pointer;font-weight:700;}
+  .btn{padding:10px 15px;border:0;border-radius:9px;background:var(--gold);color:var(--deep);font-weight:700;font-size:13.5px;cursor:pointer;}
+  .btn:hover{background:var(--gold2);} .btn.sec{background:transparent;border:1px solid var(--line);color:var(--muted);}
+  .btn.sm{padding:6px 11px;font-size:12.5px;} .btn.full{width:100%;margin-top:16px;padding:12px;}
+  .btn.ok{background:var(--mid);color:#fff;} .btn.no{background:#f0e2db;color:var(--rust);}
+  .btn:disabled{opacity:.55;cursor:default;}
+  .msg{margin-top:12px;padding:10px 13px;border-radius:9px;font-size:13.5px;display:none;}
+  .msg.err{background:#fbeae4;color:#8a3517;border:1px solid #e9c3b4;display:block;}
+  .msg.ok{background:#e7f3ec;color:var(--ok);border:1px solid #b6ddc6;display:block;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .tabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+  .tab{padding:8px 14px;border:1px solid var(--line);border-radius:20px;font-size:13px;cursor:pointer;background:#fff;color:var(--muted);}
+  .tab.on{background:var(--deep);color:#fff;border-color:var(--deep);}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;}
+  .pill{padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;}
+  .pill.y{background:#e7f3ec;color:var(--ok);} .pill.n{background:#f3eee9;color:var(--muted);}
+  .hide{display:none;} .muted{color:var(--muted);font-size:12.5px;}
+  a.lnk{color:var(--mid);font-weight:600;text-decoration:none;}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="brand"><h1>Leivotest Trainiversity</h1><div class="sub">Super Admin Console</div></div>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div class="card" id="login">
+    <h2>Admin sign in</h2>
+    <p class="lead">Restricted to Super Admin accounts.</p>
+    <label>Email</label><input id="email" type="email" autocomplete="username">
+    <label>Password</label>
+    <div class="pwwrap"><input id="pw" type="password" autocomplete="current-password"><button class="pwtog" data-for="pw">Show</button></div>
+    <button class="btn full" id="btnLogin">Sign in</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- CONSOLE -->
+  <div class="hide" id="console">
+    <div class="card">
+      <div class="topbar">
+        <div><h2 style="margin:0" id="hello"></h2><div class="muted">Super Admin</div></div>
+        <button class="btn sec sm" id="btnOut">Sign out</button>
+      </div>
+      <div class="tabs" id="tabs">
+        <div class="tab on" data-t="invites">Candidate invitations</div>
+        <div class="tab" data-t="staff">Staff applications</div>
+        <div class="tab" data-t="gen">Materials generator</div>
+        <div class="tab" data-t="results">Assessment results</div>
+      </div>
+    </div>
+
+    <!-- Candidate invitations -->
+    <div class="card" id="pane-invites">
+      <h3>Candidate LMS invitations</h3>
+      <p class="muted">A candidate can be invited once payment is confirmed. Approve to release the invitation; the backend then creates the sign-in and emails it.</p>
+      <div id="invList"></div>
+      <div class="msg" id="invMsg"></div>
+    </div>
+
+    <!-- Staff applications -->
+    <div class="card hide" id="pane-staff">
+      <h3>Facilitator / Trainer / Centre applications</h3>
+      <div id="staffList"></div>
+      <div class="msg" id="staffMsg"></div>
+    </div>
+
+    <!-- Materials generator -->
+    <div class="card hide" id="pane-gen">
+      <h3>Materials generator</h3>
+      <p class="muted">Queue a programme for material generation. This is one of the two ways to start it; the other is the Leivotest menu on the backend spreadsheet.</p>
+      <label>Programme ID</label><input id="genProg" placeholder="FH-HCA-NSQ2">
+      <label>What to generate</label>
+      <select id="genScope">
+        <option value="all">Everything (01 Curriculum to 07 Practicum)</option>
+        <option value="curriculum">01 Curriculum</option>
+        <option value="nos">02 NOS</option>
+        <option value="slides">03 Lecture slides</option>
+        <option value="handouts">04 Handouts book</option>
+        <option value="questions">05 Question bank (CBT)</option>
+        <option value="assessments">06 Assessments &amp; exams</option>
+        <option value="practicum">07 Practicum &amp; evaluation forms</option>
+      </select>
+      <button class="btn full" id="btnGen">Queue generation</button>
+      <div class="msg" id="genMsg"></div>
+      <h3 style="margin-top:18px">Recent jobs</h3>
+      <div id="jobList"></div>
+    </div>
+
+    <!-- Results -->
+    <div class="card hide" id="pane-results">
+      <h3>Group assessment results</h3>
+      <p class="muted">Results are confidential: only staff and admin see them, never other candidates.</p>
+      <label>Session ID</label><input id="resSid" placeholder="paste a session id">
+      <button class="btn sm" id="btnRes" style="margin-top:8px">Show scoreboard</button>
+      <div id="resBox"></div>
+    </div>
+  </div>
+
+  <div class="foot">PROPERTY OF LEIVOTEST CONSULTANCY SERVICES LTD · Super Admin</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL="https://rhvoqrtrvtalnfovmlge.supabase.co";
+const SUPABASE_ANON="sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
+let sb=null; try{ if(window.supabase) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){}
+const $=id=>document.getElementById(id);
+const show=(el,cls,t)=>{el.className="msg "+cls;el.textContent=t;};
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+document.addEventListener("click", e=>{
+  if(e.target.classList && e.target.classList.contains("pwtog")){
+    const i=$(e.target.dataset.for); if(!i) return;
+    i.type=i.type==="password"?"text":"password";
+    e.target.textContent=i.type==="password"?"Show":"Hide";
+  }
+});
+
+async function boot(){
+  if(!sb){ show($("loginMsg"),"err","Still loading. Refresh in a moment."); return; }
+  const { data:{ user } } = await sb.auth.getUser();
+  if(user) afterLogin();
+}
+$("btnLogin").onclick = async () => {
+  if(!sb){ show($("loginMsg"),"err","Still loading. Refresh in a moment."); return; }
+  $("btnLogin").disabled=true; show($("loginMsg"),"ok","Signing in...");
+  const { error } = await sb.auth.signInWithPassword({email:$("email").value.trim(), password:$("pw").value});
+  $("btnLogin").disabled=false;
+  if(error){ show($("loginMsg"),"err",error.message); return; }
+  afterLogin();
+};
+$("btnOut").onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
+
+async function afterLogin(){
+  // confirm this account is an admin by trying an admin-only call
+  const { error } = await sb.rpc("admin_pending_staff");
+  if(error){ show($("loginMsg"),"err","This account is not a Super Admin."); await sb.auth.signOut(); return; }
+  $("login").classList.add("hide"); $("console").classList.remove("hide");
+  const { data:{ user } } = await sb.auth.getUser();
+  $("hello").textContent = "Signed in as "+(user?user.email:"admin");
+  loadInvites(); loadStaff(); loadJobs();
+}
+
+$("tabs").addEventListener("click", e=>{
+  if(!e.target.dataset.t) return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t===e.target));
+  ["invites","staff","gen","results"].forEach(p=> $("pane-"+p).classList.toggle("hide", p!==e.target.dataset.t));
+});
+
+// ---- Candidate invitations ----
+async function loadInvites(){
+  const { data, error } = await sb.rpc("admin_pending_invites");
+  if(error){ $("invList").innerHTML=`<p class="muted">${esc(error.message)}</p>`; return; }
+  if(!data||!data.length){ $("invList").innerHTML=`<p class="muted">No candidates waiting.</p>`; return; }
+  $("invList").innerHTML = `<table><tr><th>Candidate</th><th>Programme</th><th>Payment</th><th>Approved</th><th></th></tr>`+
+    data.map(r=>`<tr>
+      <td><b>${esc(r.full_name)}</b><br><span class="muted">${esc(r.email)}</span></td>
+      <td>${esc(r.programme_id)}</td>
+      <td><span class="pill ${r.payment_ok?'y':'n'}">${r.payment_ok?'confirmed':'not yet'}</span></td>
+      <td><span class="pill ${r.approved?'y':'n'}">${r.approved?'approved':'no'}</span></td>
+      <td>${r.approved?'<span class="muted">queued to send</span>':
+         (r.payment_ok?`<button class="btn ok sm" data-approve="${r.enrolment_id}">Approve &amp; invite</button>`
+                      :'<span class="muted">awaiting payment</span>')}</td>
+    </tr>`).join("")+`</table>`;
+}
+$("pane-invites").addEventListener("click", async e=>{
+  if(!e.target.dataset.approve) return;
+  e.target.disabled=true;
+  const { error } = await sb.rpc("admin_approve_invite",{p_enrolment:e.target.dataset.approve});
+  show($("invMsg"), error?"err":"ok", error?error.message:"Approved. The backend will create the sign-in and email the invitation.");
+  if(!error) loadInvites();
+});
+
+// ---- Staff applications ----
+async function loadStaff(){
+  const { data, error } = await sb.rpc("admin_pending_staff");
+  if(error){ $("staffList").innerHTML=`<p class="muted">${esc(error.message)}</p>`; return; }
+  if(!data||!data.length){ $("staffList").innerHTML=`<p class="muted">No applications waiting.</p>`; return; }
+  $("staffList").innerHTML = `<table><tr><th>Applicant</th><th>Role</th><th>Areas</th><th>Credentials</th><th></th></tr>`+
+    data.map(r=>`<tr>
+      <td><b>${esc(r.full_name)}</b><br><span class="muted">${esc(r.email)} · ${esc(r.phone||'')}</span>${r.centre_name?('<br><span class="muted">'+esc(r.centre_name)+'</span>'):''}</td>
+      <td>${esc(r.party_type)}</td>
+      <td class="muted">${esc(r.specialisations||'')}</td>
+      <td>${r.credentials_url?`<a class="lnk" href="${esc(r.credentials_url)}" target="_blank">view</a>`:'<span class="muted">none</span>'}</td>
+      <td><button class="btn ok sm" data-ap="${r.id}">Approve</button> <button class="btn no sm" data-rj="${r.id}">Reject</button></td>
+    </tr>`).join("")+`</table>`;
+}
+$("pane-staff").addEventListener("click", async e=>{
+  if(e.target.dataset.ap){
+    e.target.disabled=true;
+    const { error } = await sb.rpc("admin_approve_staff",{p_party:e.target.dataset.ap});
+    show($("staffMsg"), error?"err":"ok", error?error.message:"Approved. The backend will create their sign-in and email them.");
+    if(!error) loadStaff();
+  }
+  if(e.target.dataset.rj){
+    e.target.disabled=true;
+    const { error } = await sb.rpc("admin_reject_staff",{p_party:e.target.dataset.rj});
+    show($("staffMsg"), error?"err":"ok", error?error.message:"Application declined.");
+    if(!error) loadStaff();
+  }
+});
+
+// ---- Materials generator ----
+$("btnGen").onclick = async () => {
+  const prog=$("genProg").value.trim(); if(!prog){ show($("genMsg"),"err","Enter a programme ID."); return; }
+  $("btnGen").disabled=true;
+  const { data, error } = await sb.rpc("request_generation",{p_programme:prog, p_scope:$("genScope").value, p_source:"console"});
+  $("btnGen").disabled=false;
+  show($("genMsg"), error?"err":"ok", error?error.message:("Queued. Job "+data+". The generator will pick it up."));
+  if(!error) loadJobs();
+};
+async function loadJobs(){
+  const { data, error } = await sb.rpc("admin_jobs",{p_limit:20});
+  if(error||!data||!data.length){ $("jobList").innerHTML=`<p class="muted">No jobs yet.</p>`; return; }
+  $("jobList").innerHTML = `<table><tr><th>Programme</th><th>Scope</th><th>Source</th><th>Status</th><th>When</th></tr>`+
+    data.map(j=>`<tr><td>${esc(j.programme_id)}</td><td>${esc(j.scope)}</td><td>${esc(j.source)}</td>
+      <td><span class="pill ${j.status==='done'?'y':'n'}">${esc(j.status)}</span></td>
+      <td class="muted">${new Date(j.created_at).toLocaleString()}</td></tr>`).join("")+`</table>`;
+}
+
+// ---- Results ----
+$("btnRes").onclick = async () => {
+  const sid=$("resSid").value.trim(); if(!sid){ return; }
+  const { data, error } = await sb.rpc("staff_scoreboard",{p_session:sid});
+  if(error){ $("resBox").innerHTML=`<p class="muted">${esc(error.message)}</p>`; return; }
+  $("resBox").innerHTML = `<table><tr><th>Candidate</th><th>Score</th><th>Result</th></tr>`+
+    (data||[]).map(r=>`<tr><td>${esc(r.full_name)}</td><td>${r.percent==null?'—':r.percent+'%'}</td><td>${esc(r.result||'pending')}</td></tr>`).join("")+`</table>`;
+};
+
+boot();
+</script>
+</body>
+</html>
