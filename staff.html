@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leivotest Trainiversity — Facilitator Console</title>
+<style>
+  :root{--deep:#0E3B2E;--mid:#1B6B4C;--gold:#C9962B;--gold2:#E8BE5C;--ink:#17241f;
+        --muted:#5C6B64;--light:#EFF4F1;--line:#D7E3DC;--bg:#f4f7f5;--rust:#B4552F;--ok:#1b5a3f;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 16px 60px;}
+  .brand{text-align:center;padding:14px 0 2px;}
+  .brand h1{color:var(--deep);font-size:18px;} .brand .sub{color:var(--gold);font-style:italic;font-size:12px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px;}
+  h2{color:var(--deep);font-size:17px;margin-bottom:6px;} h3{color:var(--deep);font-size:14px;margin:4px 0;}
+  p.lead{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:10px;}
+  label{display:block;font-size:13px;font-weight:600;color:var(--deep);margin:11px 0 5px;}
+  input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit;}
+  .pwwrap{position:relative;} .pwtog{position:absolute;right:10px;top:10px;font-size:12px;color:var(--mid);
+          background:none;border:0;cursor:pointer;font-weight:700;}
+  .btn{padding:11px 16px;border:0;border-radius:9px;background:var(--gold);color:var(--deep);font-weight:700;font-size:14px;cursor:pointer;}
+  .btn:hover{background:var(--gold2);} .btn.sec{background:transparent;border:1px solid var(--line);color:var(--muted);}
+  .btn.sm{padding:7px 11px;font-size:12.5px;} .btn.full{width:100%;margin-top:16px;}
+  .btn:disabled{opacity:.6;cursor:default;}
+  .msg{margin-top:12px;padding:10px 13px;border-radius:9px;font-size:13.5px;display:none;}
+  .msg.err{background:#fbeae4;color:#8a3517;border:1px solid #e9c3b4;display:block;}
+  .msg.ok{background:#e7f3ec;color:var(--ok);border:1px solid #b6ddc6;display:block;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .tabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+  .tab{padding:8px 14px;border:1px solid var(--line);border-radius:20px;font-size:13px;cursor:pointer;background:#fff;color:var(--muted);}
+  .tab.on{background:var(--deep);color:#fff;border-color:var(--deep);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px;}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);}
+  th{color:var(--muted);font-weight:600;font-size:12px;}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .pres{display:inline-flex;gap:6px;}
+  .chip{padding:3px 9px;border-radius:14px;font-size:11.5px;font-weight:700;}
+  .chip.future{background:#e7f3ec;color:var(--ok);} .chip.past{background:#eef1ef;color:var(--muted);}
+  .hide{display:none;} .muted{color:var(--muted);font-size:12.5px;}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="brand"><h1>Leivotest Trainiversity</h1><div class="sub">Facilitator Console</div></div>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div class="card" id="login">
+    <h2>Sign in</h2>
+    <p class="lead">For facilitators, trainers and collaborating centres. Use the email you were invited with.</p>
+    <label>Email</label><input id="email" type="email" autocomplete="username">
+    <label>Password</label>
+    <div class="pwwrap"><input id="pw" type="password" autocomplete="current-password"><button class="pwtog" data-for="pw">Show</button></div>
+    <button class="btn full" id="btnLogin">Sign in</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- FIRST PASSWORD CHANGE -->
+  <div class="card hide" id="pwchange">
+    <h2>Set a new password</h2>
+    <p class="lead">For your security, please choose a new password before you continue.</p>
+    <label>New password</label>
+    <div class="pwwrap"><input id="np" type="password"><button class="pwtog" data-for="np">Show</button></div>
+    <label>Confirm new password</label>
+    <div class="pwwrap"><input id="np2" type="password"><button class="pwtog" data-for="np2">Show</button></div>
+    <button class="btn full" id="btnPw">Save new password</button>
+    <div class="msg" id="pwMsg"></div>
+  </div>
+
+  <!-- CONSOLE -->
+  <div class="hide" id="console">
+    <div class="card">
+      <div class="topbar">
+        <div><h2 id="hello" style="margin:0"></h2><div class="muted" id="role"></div></div>
+        <button class="btn sec sm" id="btnOut">Sign out</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label style="margin:0">Programme</label>
+        <select id="prog" style="max-width:420px"></select>
+      </div>
+      <div class="tabs" id="tabs">
+        <div class="tab on" data-t="att">Attendance</div>
+        <div class="tab" data-t="sch">Scheduler</div>
+        <div class="tab" data-t="exam">Group assessments</div>
+        <div class="tab" data-t="rec">Record entry</div>
+      </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="card hide" id="pane-att">
+      <h3>Mark attendance</h3>
+      <label>Course</label><select id="attCourse"></select>
+      <div id="attList"></div>
+      <div class="msg" id="attMsg"></div>
+    </div>
+
+    <!-- Scheduler -->
+    <div class="card hide" id="pane-sch">
+      <h3>Scheduler</h3>
+      <p class="muted">Course codes with their dates. Green = upcoming, grey = delivered or past. Adjust any time.</p>
+      <div id="schList"></div>
+      <h3 style="margin-top:16px">Auto-build a schedule</h3>
+      <label>Course codes <span class="muted">(comma separated, in order)</span></label>
+      <input id="schCodes" placeholder="HCA-01, HCA-02, HCA-03">
+      <div class="row" style="margin-top:8px">
+        <div><label style="margin:0">Start date</label><input id="schStart" type="date" style="max-width:190px"></div>
+        <div><label style="margin:0">Time</label><input id="schTime" type="time" value="10:00" style="max-width:140px"></div>
+        <button class="btn sm" id="btnAuto" style="align-self:flex-end">Build on weekends</button>
+      </div>
+      <div class="msg" id="schMsg"></div>
+    </div>
+
+    <!-- Group assessments -->
+    <div class="card hide" id="pane-exam">
+      <h3>Group assessments</h3>
+      <div id="examList"></div>
+      <h3 style="margin-top:16px">Schedule a new group assessment</h3>
+      <label>Title</label><input id="exTitle" placeholder="Periodic review — past topics">
+      <label>Topics <span class="muted">(comma separated; 10 questions and 3 minutes per topic)</span></label>
+      <input id="exUnits" placeholder="Unit 1, Unit 3, Unit 5">
+      <div class="row" style="margin-top:8px">
+        <div><label style="margin:0">Starts</label><input id="exStart" type="datetime-local" style="max-width:230px"></div>
+        <div><label style="margin:0">Join window (min)</label><input id="exWin" type="number" value="30" style="max-width:120px"></div>
+        <div><label style="margin:0">Pass %</label><input id="exPass" type="number" value="60" style="max-width:100px"></div>
+      </div>
+      <label>Candidates</label>
+      <div id="exStudents" class="muted">Pick a programme first.</div>
+      <button class="btn full" id="btnEx">Schedule assessment</button>
+      <div class="msg" id="exMsg"></div>
+    </div>
+
+    <!-- Record entry -->
+    <div class="card hide" id="pane-rec">
+      <h3>Add a record</h3>
+      <p class="muted">Logged against the candidate with your name, the day and the time.</p>
+      <label>Candidate</label><select id="recStudent"></select>
+      <label>Type</label>
+      <select id="recType"><option>attendance</option><option>lecture</option><option>workshop</option>
+        <option>practicum</option><option>assessment</option><option>evaluation</option><option>note</option></select>
+      <label>Title</label><input id="recTitle">
+      <label>Details</label><textarea id="recDetails"></textarea>
+      <button class="btn full" id="btnRec">Save record</button>
+      <div class="msg" id="recMsg"></div>
+    </div>
+  </div>
+
+  <div class="foot">PROPERTY OF LEIVOTEST CONSULTANCY SERVICES LTD · Facilitator access</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL="https://rhvoqrtrvtalnfovmlge.supabase.co";
+const SUPABASE_ANON="sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
+let sb=null; try{ if(window.supabase) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){}
+const $=id=>document.getElementById(id);
+const show=(el,cls,t)=>{el.className="msg "+cls;el.textContent=t;};
+const hide=el=>el.classList.add("hide"), unhide=el=>el.classList.remove("hide");
+let me=null, students=[];
+
+// show/hide password (resilient, attaches regardless of CDN state)
+document.addEventListener("click", e=>{
+  if(e.target.classList && e.target.classList.contains("pwtog")){
+    const i=$(e.target.dataset.for); if(!i) return;
+    i.type = i.type==="password" ? "text":"password";
+    e.target.textContent = i.type==="password" ? "Show":"Hide";
+  }
+});
+
+async function boot(){
+  if(!sb){ show($("loginMsg"),"err","Still loading. Please refresh."); return; }
+  const { data:{ user } } = await sb.auth.getUser();
+  if(user) afterLogin(user);
+}
+$("btnLogin").onclick = async () => {
+  if(!sb){ show($("loginMsg"),"err","Still loading. Please refresh."); return; }
+  $("btnLogin").disabled=true; show($("loginMsg"),"ok","Signing in...");
+  const { data, error } = await sb.auth.signInWithPassword({email:$("email").value.trim(), password:$("pw").value});
+  $("btnLogin").disabled=false;
+  if(error){ show($("loginMsg"),"err",error.message); return; }
+  afterLogin(data.user);
+};
+$("btnOut").onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
+
+async function afterLogin(user){
+  // load my party row (RLS: self-select)
+  const { data, error } = await sb.from("parties").select("*").eq("auth_user_id", user.id).maybeSingle();
+  if(error || !data){
+    hide($("login"));
+    show($("loginMsg"),"err","Your sign-in is not linked to a staff profile yet. Please contact the Admin.");
+    unhide($("login")); return;
+  }
+  me=data;
+  if(!me.first_login_done){ hide($("login")); unhide($("pwchange")); return; }
+  startConsole();
+}
+$("btnPw").onclick = async () => {
+  const a=$("np").value, b=$("np2").value;
+  if(a.length<8){ show($("pwMsg"),"err","Use at least 8 characters."); return; }
+  if(a!==b){ show($("pwMsg"),"err","The two passwords do not match."); return; }
+  $("btnPw").disabled=true;
+  const { error } = await sb.auth.updateUser({password:a});
+  if(error){ $("btnPw").disabled=false; show($("pwMsg"),"err",error.message); return; }
+  await sb.from("parties").update({first_login_done:true}).eq("id", me.id);
+  me.first_login_done=true; hide($("pwchange")); startConsole();
+};
+
+// ---- console ----
+async function startConsole(){
+  hide($("login")); hide($("pwchange")); unhide($("console"));
+  $("hello").textContent = "Hello, "+(me.full_name||"")+".";
+  $("role").textContent = (me.party_type||"staff")+(me.centre_name?(" · "+me.centre_name):"");
+  const { data } = await sb.rpc("staff_programmes");
+  $("prog").innerHTML = (data||[]).map(p=>`<option value="${p.programme_id}">${p.programme_id}${p.title?(" — "+p.title):""} (${p.students})</option>`).join("")
+     || '<option value="">No programmes with enrolments yet</option>';
+  $("prog").onchange = loadProgramme;
+  if(data&&data.length) loadProgramme();
+}
+
+$("tabs").addEventListener("click", e=>{
+  if(!e.target.dataset.t) return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t===e.target));
+  ["att","sch","exam","rec"].forEach(p=> $("pane-"+p).classList.toggle("hide", p!==e.target.dataset.t));
+});
+
+async function loadProgramme(){
+  const prog=$("prog").value; if(!prog) return;
+  // students for this programme
+  const { data:st } = await sb.rpc("staff_students",{p_programme:prog});
+  students = st||[];
+  $("recStudent").innerHTML = students.map(s=>`<option value="${s.student_id}">${s.full_name} (${s.student_code})</option>`).join("");
+  $("exStudents").innerHTML = students.length
+    ? students.map(s=>`<label class="row" style="font-weight:400"><input type="checkbox" class="exstu" value="${s.student_id}" checked style="width:auto"> ${s.full_name} <span class="muted">(${s.student_code})</span></label>`).join("")
+    : '<span class="muted">No enrolled candidates yet.</span>';
+  await loadCourses(prog);
+  await loadExams(prog);
+}
+
+// Attendance + Scheduler share the course list
+async function loadCourses(prog){
+  const { data } = await sb.rpc("staff_courses",{p_programme:prog});
+  const courses=data||[];
+  $("attCourse").innerHTML = courses.map(c=>`<option value="${c.id}">${c.course_code} — ${new Date(c.scheduled_at).toLocaleDateString()}</option>`).join("")
+     || '<option value="">No courses scheduled</option>';
+  $("attCourse").onchange = loadAttendance;
+  if(courses.length) loadAttendance();
+  // scheduler list
+  $("schList").innerHTML = courses.length ? `<table><tr><th>Code</th><th>Date / time</th><th></th><th></th></tr>`+
+    courses.map(c=>`<tr><td><b>${c.course_code}</b></td>
+      <td><span class="chip ${c.state}">${new Date(c.scheduled_at).toLocaleString()}</span></td>
+      <td><input type="datetime-local" data-rs="${c.id}" style="padding:5px;font-size:12px;max-width:190px"></td>
+      <td class="row">
+        <button class="btn sm" data-save="${c.id}">Move</button>
+        ${c.delivered?'<span class="muted">delivered</span>':`<button class="btn sec sm" data-deliv="${c.id}">Mark delivered</button>`}
+      </td></tr>`).join("")+`</table>` : '<p class="muted">Nothing scheduled yet. Use the auto-build below.</p>';
+}
+
+async function loadAttendance(){
+  const sid=$("attCourse").value; if(!sid){ $("attList").innerHTML=""; return; }
+  const { data } = await sb.rpc("staff_attendance",{p_schedule:sid});
+  $("attList").innerHTML = `<table><tr><th>Candidate</th><th>Present</th></tr>`+
+    (data||[]).map(r=>`<tr><td>${r.full_name} <span class="muted">(${r.student_code})</span></td>
+      <td class="pres">
+        <label><input type="radio" name="p_${r.student_id}" ${r.present===true?"checked":""} data-sid="${r.student_id}" data-v="1"> Yes</label>
+        <label><input type="radio" name="p_${r.student_id}" ${r.present===false?"checked":""} data-sid="${r.student_id}" data-v="0"> No</label>
+      </td></tr>`).join("")+`</table>`;
+}
+// attendance change -> save immediately
+$("pane-att").addEventListener("change", async e=>{
+  if(!e.target.dataset.sid) return;
+  const sid=$("attCourse").value;
+  const { error } = await sb.rpc("mark_attendance",{p_schedule:sid, p_student:e.target.dataset.sid, p_present:e.target.dataset.v==="1"});
+  show($("attMsg"), error?"err":"ok", error? error.message : "Saved.");
+});
+
+// scheduler actions
+$("pane-sch").addEventListener("click", async e=>{
+  if(e.target.dataset.save){
+    const inp=document.querySelector(`[data-rs="${e.target.dataset.save}"]`);
+    if(!inp.value){ show($("schMsg"),"err","Pick a new date and time first."); return; }
+    const { error } = await sb.rpc("reschedule_course",{p_id:e.target.dataset.save, p_when:new Date(inp.value).toISOString()});
+    show($("schMsg"), error?"err":"ok", error?error.message:"Moved."); if(!error) loadCourses($("prog").value);
+  }
+  if(e.target.dataset.deliv){
+    const { error } = await sb.rpc("mark_delivered",{p_id:e.target.dataset.deliv});
+    show($("schMsg"), error?"err":"ok", error?error.message:"Marked delivered."); if(!error) loadCourses($("prog").value);
+  }
+});
+$("btnAuto").onclick = async () => {
+  const codes=$("schCodes").value.split(",").map(s=>s.trim()).filter(Boolean);
+  if(!codes.length || !$("schStart").value){ show($("schMsg"),"err","Enter course codes and a start date."); return; }
+  const { data, error } = await sb.rpc("autoschedule",{p_programme:$("prog").value, p_cohort:"default",
+     p_codes:codes, p_start:$("schStart").value, p_time:$("schTime").value||"10:00", p_weekly:true});
+  show($("schMsg"), error?"err":"ok", error? error.message : (data+" courses scheduled."));
+  if(!error) loadCourses($("prog").value);
+};
+
+// group assessments
+async function loadExams(prog){
+  const { data } = await sb.rpc("staff_exams",{p_programme:prog});
+  $("examList").innerHTML = (data&&data.length) ? `<table><tr><th>Title</th><th>Starts</th><th>Status</th><th>Roster</th><th></th></tr>`+
+    data.map(x=>`<tr><td>${x.title||"(untitled)"}</td><td>${new Date(x.scheduled_start).toLocaleString()}</td>
+      <td>${x.status}</td><td>${x.roster}</td>
+      <td class="row"><button class="btn sec sm" data-board="${x.id}">Scoreboard</button>
+      ${x.status!=="closed"?`<button class="btn sm" data-close="${x.id}">Close</button>`:""}</td></tr>`).join("")
+      +`</table><div id="boardBox"></div>` : '<p class="muted">No group assessments scheduled yet.</p>';
+}
+$("pane-exam").addEventListener("click", async e=>{
+  if(e.target.dataset.close){
+    const { data, error } = await sb.rpc("close_exam_session",{p_session:e.target.dataset.close});
+    show($("exMsg"), error?"err":"ok", error?error.message:(data+" absentee(s) scored zero. Session closed."));
+    if(!error) loadExams($("prog").value);
+  }
+  if(e.target.dataset.board){
+    const { data, error } = await sb.rpc("staff_scoreboard",{p_session:e.target.dataset.board});
+    const box=$("boardBox"); if(!box) return;
+    box.innerHTML = error? `<p class="msg err">${error.message}</p>` :
+      `<table><tr><th>Candidate</th><th>Score</th><th>Result</th></tr>`+
+      (data||[]).map(r=>`<tr><td>${r.full_name}</td><td>${r.percent==null?"—":r.percent+"%"}</td><td>${r.result||"pending"}</td></tr>`).join("")+`</table>`;
+  }
+});
+$("btnEx").onclick = async () => {
+  const units=$("exUnits").value.split(",").map(s=>s.trim()).filter(Boolean);
+  const picked=[...document.querySelectorAll(".exstu:checked")].map(c=>c.value);
+  if(!units.length){ show($("exMsg"),"err","Enter at least one topic."); return; }
+  if(!$("exStart").value){ show($("exMsg"),"err","Pick a start time."); return; }
+  if(!picked.length){ show($("exMsg"),"err","Select at least one candidate."); return; }
+  $("btnEx").disabled=true;
+  const { data:sid, error } = await sb.rpc("schedule_exam",{p_programme:$("prog").value, p_title:$("exTitle").value.trim()||"Group assessment",
+     p_units:units, p_start:new Date($("exStart").value).toISOString(), p_window:parseInt($("exWin").value||"30"),
+     p_pass:parseFloat($("exPass").value||"60"), p_per_topic:10, p_minutes_per_topic:3, p_candidates:picked});
+  if(error){ $("btnEx").disabled=false; show($("exMsg"),"err",error.message); return; }
+  $("btnEx").disabled=false;
+  show($("exMsg"),"ok","Scheduled. Candidate link: cbt.html?session="+sid);
+  loadExams($("prog").value);
+};
+
+// record entry
+$("btnRec").onclick = async () => {
+  if(!$("recStudent").value){ show($("recMsg"),"err","Pick a candidate."); return; }
+  const { error } = await sb.rpc("add_record",{p_student:$("recStudent").value, p_programme:$("prog").value,
+     p_type:$("recType").value, p_title:$("recTitle").value.trim(), p_details:$("recDetails").value.trim()});
+  show($("recMsg"), error?"err":"ok", error?error.message:"Record saved.");
+  if(!error){ $("recTitle").value=""; $("recDetails").value=""; }
+};
+
+boot();
+</script>
+</body>
+</html>
