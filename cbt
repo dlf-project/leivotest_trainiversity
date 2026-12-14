@@ -96,18 +96,35 @@ const SUPABASE_ANON="sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
 let sb=null; try{ if(window.supabase) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){}
 const $=id=>document.getElementById(id);
 const P=new URLSearchParams(location.search);
+const session=P.get("session")||"";                 // present => long / group exam
 const programme=P.get("programme")||"";
-const mode=(P.get("mode")==="long")?"long":"short";
 const unit=P.get("unit")||null;
-const nWanted=parseInt(P.get("n")||(mode==="long"?"60":"10"),10);
-const minutes=parseInt(P.get("minutes")||(mode==="long"?"90":"10"),10);
-const passMark=parseFloat(P.get("pass")||"60");
+const mode = session ? "long" : "short";
+let nWanted=parseInt(P.get("n")||"10",10);          // short: 10 questions
+let minutes=parseInt(P.get("minutes")||"3",10);     // short: 3 minutes; exam: from the session
+let passMark=parseFloat(P.get("pass")||"60");
 
-let Q=[], answers={}, idx=0, tLeft=minutes*60, timerId=null, tabSwitches=0, startedAt=null, finished=false;
+let Q=[], answers={}, idx=0, tLeft=0, timerId=null, tabSwitches=0, startedAt=null, finished=false;
 
-$("startTitle").textContent = (mode==="long"?"Examination":"Lecture test")+(unit?(" — "+unit):"");
-$("startMeta").textContent = `${programme} · ${nWanted} questions · ${minutes} minutes · pass mark ${passMark}%`;
-if(mode!=="long") $("ruleTab").style.display="none";
+async function initMeta(){
+  if(mode!=="long") $("ruleTab").style.display="none";
+  if(session && sb){
+    try{
+      const { data } = await sb.from("exam_sessions").select("title,minutes,pass_mark").eq("id",session).maybeSingle();
+      if(data){ minutes=data.minutes; passMark=data.pass_mark;
+        $("startTitle").textContent = data.title || "Group assessment";
+        $("startMeta").textContent = `${minutes} minutes · pass mark ${passMark}% · scored automatically`;
+        return;
+      }
+    }catch(e){}
+    $("startTitle").textContent="Group assessment";
+    $("startMeta").textContent="Scored automatically. Open the link your trainer gave you.";
+    return;
+  }
+  $("startTitle").textContent = "Lecture test"+(unit?(" — "+unit):"");
+  $("startMeta").textContent = `${programme} · ${nWanted} questions · ${minutes} minutes · pass mark ${passMark}%`;
+}
+initMeta();
 
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
@@ -115,13 +132,19 @@ $("btnBegin").onclick = async () => {
   if(!sb){ warn($("startWarn"),"Still loading. Please refresh and try again."); return; }
   const { data:{ user } } = await sb.auth.getUser();
   if(!user){ warn($("startWarn"),"Please sign in on the student portal first, then open this link again."); return; }
-  if(!programme){ warn($("startWarn"),"No programme specified for this assessment."); return; }
+  if(!session && !programme){ warn($("startWarn"),"No programme specified for this assessment."); return; }
   $("btnBegin").disabled=true;
-  const { data, error } = await sb.rpc("get_quiz",{p_programme:programme,p_scope:mode,p_unit:unit,p_limit:nWanted});
+  let data, error;
+  if(session){
+    ({ data, error } = await sb.rpc("get_exam",{p_session:session}));
+  } else {
+    ({ data, error } = await sb.rpc("get_quiz",{p_programme:programme,p_scope:mode,p_unit:unit,p_limit:nWanted}));
+  }
   $("btnBegin").disabled=false;
   if(error){ warn($("startWarn"),error.message); return; }
   if(!data||!data.length){ warn($("startWarn"),"No questions are available for this assessment yet."); return; }
   Q=data.map(q=>({...q, opts: q.options? shuffle(Object.entries(q.options)) : null}));
+  tLeft=(minutes||3)*60;
   startedAt=new Date().toISOString();
   try{ await document.documentElement.requestFullscreen(); }catch(e){}
   armAntiCheat();
@@ -213,17 +236,41 @@ async function finish(auto, note){
   $("result").classList.remove("hide");
   $("resBody").innerHTML = "<p class='lead'>Submitting your answers...</p>";
   const spent = minutes*60 - Math.max(tLeft,0);
-  const { data, error } = await sb.rpc("submit_quiz",{
-    p_programme:programme,p_mode:mode,p_unit:unit,p_answers:answers,
-    p_duration:spent,p_tab:tabSwitches,p_started:startedAt,p_pass:passMark});
+  let data, error;
+  if(session){
+    ({ data, error } = await sb.rpc("submit_exam",{
+      p_session:session,p_answers:answers,p_duration:spent,p_tab:tabSwitches,p_started:startedAt}));
+  } else {
+    ({ data, error } = await sb.rpc("submit_quiz",{
+      p_programme:programme,p_mode:mode,p_unit:unit,p_answers:answers,
+      p_duration:spent,p_tab:tabSwitches,p_started:startedAt,p_pass:passMark}));
+  }
   if(error){ $("resBody").innerHTML="<p class='lead'>We could not record your submission: "+error.message+"</p>"; return; }
   renderResult(data, note);
+}
+
+async function loadBoard(){
+  try{
+    const { data, error } = await sb.rpc("exam_scoreboard",{p_session:session});
+    if(error||!data||!data.length){ $("board").textContent="The scoreboard will appear once results are in."; return; }
+    $("board").innerHTML = data.map(r=>{
+      const cls = r.result==="Pass"?"ok":"no";
+      const pc = (r.percent==null)?"—":(r.percent+"%");
+      return `<div class="rev"><b>${r.full_name}</b> — ${pc} <span class="${cls}">${r.result||"pending"}</span></div>`;
+    }).join("");
+  }catch(e){ $("board").textContent="Scoreboard unavailable right now."; }
 }
 
 function renderResult(d, note){
   let h = note? `<p class="lead">${note}</p>`:"";
   if(d.mode==="long"){
-    h += `<h2>Examination submitted</h2><p class="res">${d.message}</p>`;
+    const pass = d.result==="Pass";
+    h += `<h2>Assessment submitted</h2><div class="score">${d.percent}%</div>
+          <p class="res"><span class="pill ${pass?'pass':'fail'}">${d.result}</span></p>
+          <p class="lead">${d.message||""}</p>
+          <h2 style="margin-top:16px;font-size:15px">Group scoreboard</h2>
+          <div id="board" class="res">Loading…</div>`;
+    $("resBody").innerHTML=h; loadBoard(); return;
   } else {
     const pass = d.result==="Pass";
     h += `<h2>Your result</h2><div class="score">${d.percent}%</div>
