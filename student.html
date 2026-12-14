@@ -48,6 +48,15 @@
   th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;}
   .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:22px;line-height:1.5;}
   @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+  .elig{margin-top:10px;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .elig.ok{background:#e7f3ec;color:#1b5a3f;border:1px solid #b6ddc6;}
+  .elig.no{background:#fbeae4;color:#9a3b1c;border:1px solid #e9c3b4;}
+  .elig .mk{font-size:14px;}
+  .sched{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+  .code{padding:6px 11px;border-radius:9px;font-size:12px;font-weight:700;border:1px solid var(--line);}
+  .code .d{display:block;font-weight:400;font-size:10.5px;margin-top:1px;}
+  .code.future{background:#e7f3ec;color:#1b5a3f;border-color:#b6ddc6;}
+  .code.past{background:#eef1ef;color:var(--muted);}
 </style>
 </head>
 <body>
@@ -118,8 +127,13 @@
   </div>
   <div class="card">
     <h2>Welcome back</h2>
-    <p class="lead">Your programmes and your training record.</p>
+    <p class="lead">Your programmes, attendance and eligibility.</p>
     <div id="enrolList"></div>
+  </div>
+  <div class="card" id="schedCard">
+    <h2>Scheduler</h2>
+    <p class="lead">Your course codes and when they run. Green is coming up, grey is already delivered.</p>
+    <div id="schedWrap"><p class="lead">Nothing scheduled yet.</p></div>
   </div>
   <div class="card">
     <h2>Recent training record</h2>
@@ -221,15 +235,41 @@ $("btnProfile").onclick = async () => {
 async function renderDash(me){
   $("whoName").textContent=me.full_name||me.email; $("whoCode").textContent=me.student_code||"";
   const { data:enr } = await sb.from("enrolments").select("*").eq("student_id",me.id).order("enrolled_at",{ascending:false});
-  $("enrolList").innerHTML = (enr&&enr.length)? enr.map(e=>
+  $("enrolList").innerHTML = (enr&&enr.length)? enr.map((e,i)=>
     `<div class="enrol"><div class="t">${e.programme_title||e.programme_id}</div>
-     <div class="m">${e.programme_id} &middot; ${e.delivery_mode||""} &middot; Account: ${e.account_status||"Active"}</div></div>`).join("")
+     <div class="m">${e.programme_id} &middot; ${e.delivery_mode||""} &middot; Account: ${e.account_status||"Active"}</div>
+     <div id="elig_${i}"></div></div>`).join("")
     : `<p class="lead">No programmes linked yet.</p>`;
+  // attendance / eligibility per programme + scheduler for the first programme
+  if(enr&&enr.length){
+    for(let i=0;i<enr.length;i++){
+      try{
+        const { data:el } = await sb.rpc("am_i_eligible",{p_programme:enr[i].programme_id});
+        if(el){
+          const box=$("elig_"+i); const ok=el.eligible;
+          box.innerHTML = `<div class="elig ${ok?'ok':'no'}"><span class="mk">${ok?'✓':'✕'}</span> ${el.label}</div>`;
+        }
+      }catch(e){}
+    }
+    await renderScheduler(enr[0].programme_id);
+  } else { $("schedCard").classList.add("hide"); }
   const { data:rec } = await sb.from("activity_records").select("*").eq("student_id",me.id).order("record_date",{ascending:false}).limit(25);
   if(rec&&rec.length){
     $("recordWrap").innerHTML = `<table><tr><th>Date</th><th>Day</th><th>Type</th><th>By</th><th>Details</th></tr>`+
       rec.map(r=>`<tr><td>${r.record_date||""}</td><td>${(r.day_of_week||"").trim()}</td><td>${r.record_type||""}</td><td>${r.party_name||r.party_type||""}</td><td>${r.title||r.details||""}</td></tr>`).join("")+`</table>`;
   }
+}
+async function renderScheduler(programme){
+  try{
+    const { data } = await sb.rpc("my_schedule",{p_programme:programme});
+    if(data&&data.length){
+      $("schedWrap").innerHTML = `<div class="sched">`+ data.map(c=>{
+        const d=new Date(c.scheduled_at);
+        const when=d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+        return `<span class="code ${c.state}">${c.course_code}<span class="d">${when}</span></span>`;
+      }).join("")+`</div>`;
+    } else { $("schedWrap").innerHTML = `<p class="lead">Nothing scheduled yet.</p>`; }
+  }catch(e){ $("schedWrap").innerHTML = `<p class="lead">Schedule unavailable right now.</p>`; }
 }
 $("btnLogout").onclick = async () => { await sb.auth.signOut(); ME=null; show("viewLogin"); };
 
