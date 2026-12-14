@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leivotest Trainiversity — Assessment</title>
+<style>
+  :root{--deep:#0E3B2E;--mid:#1B6B4C;--gold:#C9962B;--gold2:#E8BE5C;--ink:#17241f;
+        --muted:#5C6B64;--light:#EFF4F1;--line:#D7E3DC;--bg:#f4f7f5;--rust:#B4552F;--ok:#1b5a3f;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px;}
+  .brand{text-align:center;padding:16px 0 6px;}
+  .brand h1{color:var(--deep);font-size:18px;}
+  .brand .sub{color:var(--gold);font-style:italic;font-size:12px;margin-top:2px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:14px;}
+  h2{color:var(--deep);font-size:18px;margin-bottom:6px;}
+  p.lead{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:10px;}
+  ul.rules{margin:10px 0 4px 18px;} ul.rules li{font-size:13.5px;margin-bottom:6px;line-height:1.45;}
+  .btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:var(--gold);
+       color:var(--deep);font-weight:700;font-size:15px;cursor:pointer;}
+  .btn:hover{background:var(--gold2);}
+  .btn.sec{background:transparent;border:1px solid var(--line);color:var(--muted);}
+  .bar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;border-radius:12px;
+       padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+  .bar .prog{font-size:13px;color:#cfe3d8;}
+  .timer{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .timer.low{color:#ffb4a0;}
+  .q{font-size:16px;font-weight:600;color:var(--ink);line-height:1.5;margin-bottom:14px;}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;
+       padding:12px 14px;margin-bottom:9px;cursor:pointer;font-size:14.5px;}
+  .opt:hover{border-color:var(--gold);}
+  .opt.sel{border-color:var(--mid);background:var(--light);}
+  .opt input{margin-top:3px;}
+  input.txt{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;}
+  .nav{display:flex;gap:10px;margin-top:16px;}
+  .nav .btn{margin-top:0;}
+  .warn{background:#fbeae4;color:#8a3517;border:1px solid #e9c3b4;border-radius:10px;padding:10px 12px;
+        font-size:13.5px;margin-top:12px;display:none;}
+  .warn.show{display:block;}
+  .res{font-size:15px;line-height:1.6;}
+  .score{font-size:34px;font-weight:800;color:var(--deep);}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;}
+  .pill.pass{background:#e7f3ec;color:var(--ok);border:1px solid #b6ddc6;}
+  .pill.fail{background:#fbeae4;color:var(--rust);border:1px solid #e9c3b4;}
+  .rev{border-top:1px solid var(--line);padding:12px 0;font-size:13.5px;}
+  .rev .ok{color:var(--ok);font-weight:700;} .rev .no{color:var(--rust);font-weight:700;}
+  .hide{display:none;}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:20px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="brand"><h1>Leivotest Trainiversity</h1><div class="sub">Assessment</div></div>
+<div class="wrap">
+
+  <!-- START -->
+  <div class="card" id="start">
+    <h2 id="startTitle">Assessment</h2>
+    <p class="lead" id="startMeta"></p>
+    <ul class="rules">
+      <li>Once you begin, a <b>countdown timer</b> starts and the test submits automatically when it reaches zero.</li>
+      <li>Answer one question at a time. You can move back and forth before you submit.</li>
+      <li>This runs in <b>full screen</b>. Leaving full screen or switching tabs is recorded.</li>
+      <li id="ruleTab">For examinations, switching away more than twice submits your paper automatically.</li>
+      <li>Copying and right-click are disabled during the test.</li>
+    </ul>
+    <button class="btn" id="btnBegin">Begin assessment</button>
+    <div class="warn" id="startWarn"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="hide" id="quiz">
+    <div class="bar"><span class="prog" id="prog">Question 1</span><span class="timer" id="timer">00:00</span></div>
+    <div class="card">
+      <div class="q" id="qText"></div>
+      <div id="qBody"></div>
+      <div class="warn" id="qWarn"></div>
+      <div class="nav">
+        <button class="btn sec" id="btnPrev" style="flex:1">Back</button>
+        <button class="btn" id="btnNext" style="flex:2">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hide" id="result"><div class="res" id="resBody"></div>
+    <button class="btn sec" id="btnBack" style="margin-top:18px">Back to portal</button></div>
+
+  <div class="foot">PROPERTY OF LEIVOTEST CONSULTANCY SERVICES LTD<br>trainiversity.leivotest.com</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL="https://rhvoqrtrvtalnfovmlge.supabase.co";
+const SUPABASE_ANON="sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
+let sb=null; try{ if(window.supabase) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){}
+const $=id=>document.getElementById(id);
+const P=new URLSearchParams(location.search);
+const programme=P.get("programme")||"";
+const mode=(P.get("mode")==="long")?"long":"short";
+const unit=P.get("unit")||null;
+const nWanted=parseInt(P.get("n")||(mode==="long"?"60":"10"),10);
+const minutes=parseInt(P.get("minutes")||(mode==="long"?"90":"10"),10);
+const passMark=parseFloat(P.get("pass")||"60");
+
+let Q=[], answers={}, idx=0, tLeft=minutes*60, timerId=null, tabSwitches=0, startedAt=null, finished=false;
+
+$("startTitle").textContent = (mode==="long"?"Examination":"Lecture test")+(unit?(" — "+unit):"");
+$("startMeta").textContent = `${programme} · ${nWanted} questions · ${minutes} minutes · pass mark ${passMark}%`;
+if(mode!=="long") $("ruleTab").style.display="none";
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+$("btnBegin").onclick = async () => {
+  if(!sb){ warn($("startWarn"),"Still loading. Please refresh and try again."); return; }
+  const { data:{ user } } = await sb.auth.getUser();
+  if(!user){ warn($("startWarn"),"Please sign in on the student portal first, then open this link again."); return; }
+  if(!programme){ warn($("startWarn"),"No programme specified for this assessment."); return; }
+  $("btnBegin").disabled=true;
+  const { data, error } = await sb.rpc("get_quiz",{p_programme:programme,p_scope:mode,p_unit:unit,p_limit:nWanted});
+  $("btnBegin").disabled=false;
+  if(error){ warn($("startWarn"),error.message); return; }
+  if(!data||!data.length){ warn($("startWarn"),"No questions are available for this assessment yet."); return; }
+  Q=data.map(q=>({...q, opts: q.options? shuffle(Object.entries(q.options)) : null}));
+  startedAt=new Date().toISOString();
+  try{ await document.documentElement.requestFullscreen(); }catch(e){}
+  armAntiCheat();
+  $("start").classList.add("hide"); $("quiz").classList.remove("hide");
+  startTimer(); render();
+};
+
+function startTimer(){
+  tick();
+  timerId=setInterval(()=>{ tLeft--; tick(); if(tLeft<=0){ finish(true); } },1000);
+}
+function tick(){
+  const m=Math.floor(Math.max(tLeft,0)/60), s=Math.max(tLeft,0)%60;
+  const el=$("timer"); el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  el.classList.toggle("low", tLeft<=60);
+}
+
+function render(){
+  const q=Q[idx];
+  $("prog").textContent=`Question ${idx+1} of ${Q.length}`;
+  $("qText").textContent=q.question;
+  const cur=answers[q.id];
+  let html="";
+  if(q.type==="MCQ"||q.type==="TrueFalse"){
+    const entries = q.type==="TrueFalse" ? [["True","True"],["False","False"]] : q.opts;
+    html = entries.map(([k,v])=>{
+      const val = q.type==="TrueFalse"? k : k;
+      const sel = cur===val ? " sel":"";
+      return `<label class="opt${sel}"><input type="radio" name="a" value="${val}" ${cur===val?"checked":""}><span>${q.type==="TrueFalse"?v:("<b>"+k+".</b> "+v)}</span></label>`;
+    }).join("");
+  } else if(q.type==="MultiSelect"){
+    const set=new Set((cur||"").split(",").filter(Boolean));
+    html = q.opts.map(([k,v])=>{
+      const sel=set.has(k)?" sel":"";
+      return `<label class="opt${sel}"><input type="checkbox" value="${k}" ${set.has(k)?"checked":""}><span><b>${k}.</b> ${v}</span></label>`;
+    }).join("");
+  } else if(q.type==="FillBlank"){
+    html = `<input class="txt" id="fb" placeholder="Type your answer${(q.correct||'').includes('|')?'s, separated by commas':''}" value="${cur||""}">`;
+  } else { // Matching / Ordering fallback
+    html = `<p class="lead">Type your answer in the format shown in the question.</p><input class="txt" id="fb" placeholder="Your answer" value="${cur||""}">`;
+  }
+  $("qBody").innerHTML=html;
+  bindInputs(q);
+  $("btnPrev").style.visibility = idx===0?"hidden":"visible";
+  $("btnNext").textContent = (idx===Q.length-1)?"Submit":"Next";
+}
+
+function bindInputs(q){
+  if(q.type==="MCQ"||q.type==="TrueFalse"){
+    $("qBody").querySelectorAll('input[name=a]').forEach(r=>r.onchange=()=>{answers[q.id]=r.value; markSel();});
+  } else if(q.type==="MultiSelect"){
+    $("qBody").querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{
+      const picked=[...$("qBody").querySelectorAll('input:checked')].map(x=>x.value).sort();
+      answers[q.id]=picked.join(","); markSel();
+    });
+  } else {
+    const fb=$("fb"); if(fb) fb.oninput=()=>{answers[q.id]=fb.value;};
+  }
+}
+function markSel(){ const q=Q[idx];
+  $("qBody").querySelectorAll('.opt').forEach(o=>{const i=o.querySelector('input'); o.classList.toggle('sel', i.checked);}); }
+
+$("btnPrev").onclick=()=>{ if(idx>0){idx--;render();} };
+$("btnNext").onclick=()=>{ if(idx<Q.length-1){idx++;render();} else finish(false); };
+
+// ---- anti-cheat ----
+function armAntiCheat(){
+  document.addEventListener("visibilitychange", onHide);
+  window.addEventListener("blur", onHide);
+  ["copy","cut","contextmenu"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();}));
+  document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement && !finished) onHide(); });
+}
+let lastHide=0;
+function onHide(){
+  if(finished) return;
+  const now=Date.now(); if(now-lastHide<1200) return; lastHide=now;   // debounce double events
+  if(!document.hidden && document.hasFocus() && document.fullscreenElement) return; // spurious
+  tabSwitches++;
+  warn($("qWarn"), `Please stay on this page. Leaving is recorded. (${tabSwitches})`);
+  if(mode==="long" && tabSwitches>=2){ finish(true,"Your paper was submitted automatically after leaving the exam."); }
+}
+function warn(el,t){ el.textContent=t; el.classList.add("show"); }
+
+async function finish(auto, note){
+  if(finished) return; finished=true;
+  if(timerId) clearInterval(timerId);
+  try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  $("quiz").classList.add("hide");
+  $("result").classList.remove("hide");
+  $("resBody").innerHTML = "<p class='lead'>Submitting your answers...</p>";
+  const spent = minutes*60 - Math.max(tLeft,0);
+  const { data, error } = await sb.rpc("submit_quiz",{
+    p_programme:programme,p_mode:mode,p_unit:unit,p_answers:answers,
+    p_duration:spent,p_tab:tabSwitches,p_started:startedAt,p_pass:passMark});
+  if(error){ $("resBody").innerHTML="<p class='lead'>We could not record your submission: "+error.message+"</p>"; return; }
+  renderResult(data, note);
+}
+
+function renderResult(d, note){
+  let h = note? `<p class="lead">${note}</p>`:"";
+  if(d.mode==="long"){
+    h += `<h2>Examination submitted</h2><p class="res">${d.message}</p>`;
+  } else {
+    const pass = d.result==="Pass";
+    h += `<h2>Your result</h2><div class="score">${d.percent}%</div>
+          <p class="res"><span class="pill ${pass?'pass':'fail'}">${d.result}</span> &nbsp; ${d.scored} of ${d.total} marks (pass mark ${d.pass}%)</p>`;
+    if(d.detail && d.detail.length){
+      h += `<h2 style="margin-top:16px;font-size:15px">Review</h2>` + d.detail.map((x,i)=>
+        `<div class="rev"><span class="${x.correct?'ok':'no'}">${x.correct?'Correct':'Not correct'}</span>${x.explanation?(" — "+x.explanation):""}</div>`).join("");
+    }
+  }
+  $("resBody").innerHTML=h;
+}
+$("btnBack").onclick=()=>{ location.href="student"; };
+</script>
+</body>
+</html>
