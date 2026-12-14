@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leivotest Trainiversity — Work with us</title>
+<style>
+  :root{--deep:#0E3B2E;--mid:#1B6B4C;--gold:#C9962B;--gold2:#E8BE5C;--ink:#17241f;
+        --muted:#5C6B64;--light:#EFF4F1;--line:#D7E3DC;--bg:#f4f7f5;--rust:#B4552F;--ok:#1b5a3f;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px;}
+  .brand{text-align:center;padding:16px 0 4px;}
+  .brand h1{color:var(--deep);font-size:19px;} .brand .sub{color:var(--gold);font-style:italic;font-size:12px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:14px;}
+  h2{color:var(--deep);font-size:17px;margin-bottom:4px;}
+  p.lead{color:var(--muted);font-size:13.5px;line-height:1.55;margin-bottom:12px;}
+  label{display:block;font-size:13px;font-weight:600;color:var(--deep);margin:12px 0 5px;}
+  label .opt{font-weight:400;color:var(--muted);}
+  input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit;}
+  textarea{min-height:76px;resize:vertical;}
+  .roles{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;}
+  .role{flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;font-size:14px;}
+  .role.sel{border-color:var(--mid);background:var(--light);}
+  .role input{display:none;}
+  .btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:var(--gold);
+       color:var(--deep);font-weight:700;font-size:15px;cursor:pointer;}
+  .btn:hover{background:var(--gold2);} .btn:disabled{opacity:.6;cursor:default;}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px;display:none;}
+  .msg.err{background:#fbeae4;color:#8a3517;border:1px solid #e9c3b4;display:block;}
+  .msg.ok{background:#e7f3ec;color:var(--ok);border:1px solid #b6ddc6;display:block;}
+  .hide{display:none;}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:18px;}
+  .note{font-size:12px;color:var(--muted);margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="brand"><h1>Leivotest Trainiversity</h1><div class="sub">Work with us</div></div>
+<div class="wrap">
+  <div class="card" id="form">
+    <h2>Facilitator, Trainer or Collaborating Centre</h2>
+    <p class="lead">Tell us about yourself and the role you would like to take. Our team reviews every
+      application and invites you to sign in once you are approved. Nothing here creates an account yet.</p>
+
+    <label>I am applying as</label>
+    <div class="roles" id="roles">
+      <label class="role sel"><input type="radio" name="role" value="facilitator" checked> Facilitator</label>
+      <label class="role"><input type="radio" name="role" value="trainer"> Trainer</label>
+      <label class="role"><input type="radio" name="role" value="centre"> Collaborating IT Centre</label>
+    </div>
+
+    <label>Full name</label><input id="name" autocomplete="name">
+    <div id="centreWrap" class="hide"><label>Centre name</label><input id="centre"></div>
+    <label>Email</label><input id="email" type="email" autocomplete="email">
+    <label>Phone</label><input id="phone" autocomplete="tel">
+    <div style="display:flex;gap:10px"><div style="flex:1"><label>State / Region</label><input id="state"></div>
+      <div style="flex:1"><label>Country</label><input id="country" value="Nigeria"></div></div>
+    <label>Areas of practice <span class="opt">(what you can teach or deliver)</span></label>
+    <input id="spec" placeholder="e.g. Healthcare assistance, Caregiving, Phlebotomy">
+    <label>Short background <span class="opt">(experience, qualifications)</span></label>
+    <textarea id="bio"></textarea>
+    <label>Credentials link <span class="opt">(optional)</span></label>
+    <input id="cred" placeholder="A Google Drive link to your CV / certificates">
+    <div class="note">Upload your CV and certificates to Google Drive, set the link to "anyone with the link can view", and paste it here.</div>
+
+    <button class="btn" id="btn">Submit application</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card hide" id="done">
+    <h2>Application received</h2>
+    <p class="lead" id="doneMsg"></p>
+    <p class="lead">Please keep your reference number. We will email you an invitation to sign in once your
+      application is approved.</p>
+  </div>
+  <div class="foot">Leivotest Trainiversity · An academy of Leivotest Consultancy Services Ltd</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL="https://rhvoqrtrvtalnfovmlge.supabase.co";
+const SUPABASE_ANON="sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
+let sb=null; try{ if(window.supabase) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){}
+const $=id=>document.getElementById(id);
+
+// role selection + centre field toggle
+$("roles").addEventListener("change", ()=>{
+  const r=document.querySelector('input[name=role]:checked').value;
+  document.querySelectorAll('.role').forEach(l=>l.classList.toggle('sel', l.querySelector('input').checked));
+  $("centreWrap").classList.toggle("hide", r!=="centre");
+});
+
+function show(el,cls,txt){ el.className="msg "+cls; el.textContent=txt; }
+
+$("btn").onclick = async () => {
+  const role=document.querySelector('input[name=role]:checked').value;
+  const name=$("name").value.trim(), email=$("email").value.trim();
+  if(!name||!email){ show($("msg"),"err","Please enter your name and email."); return; }
+  if(!sb){ show($("msg"),"err","Still loading. Please refresh and try again."); return; }
+  $("btn").disabled=true; show($("msg"),"ok","Sending...");
+  const { data, error } = await sb.rpc("register_staff",{
+    p_role:role, p_full_name:name, p_email:email, p_phone:$("phone").value.trim(),
+    p_centre_name:$("centre").value.trim()||null, p_state:$("state").value.trim()||null,
+    p_country:$("country").value.trim()||"Nigeria", p_specialisations:$("spec").value.trim()||null,
+    p_bio:$("bio").value.trim()||null, p_credentials_url:$("cred").value.trim()||null, p_id_doc_url:null });
+  $("btn").disabled=false;
+  if(error){ show($("msg"),"err",error.message); return; }
+  $("form").classList.add("hide"); $("done").classList.remove("hide");
+  $("doneMsg").textContent = (data&&data.message? data.message+" " : "")
+    + "Your reference number is " + (data&&data.ref_code? data.ref_code : "—") + ".";
+};
+</script>
+</body>
+</html>
