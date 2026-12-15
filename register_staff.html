@@ -9,20 +9,22 @@
         --muted:#5C6B64;--light:#EFF4F1;--line:#D7E3DC;--bg:#f4f7f5;--rust:#B4552F;--ok:#1b5a3f;}
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);}
-  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px;}
+  .wrap{max-width:680px;margin:0 auto;padding:18px 16px 60px;}
   .brand{text-align:center;padding:16px 0 4px;}
   .brand h1{color:var(--deep);font-size:19px;} .brand .sub{color:var(--gold);font-style:italic;font-size:12px;}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:14px;}
-  h2{color:var(--deep);font-size:17px;margin-bottom:4px;}
+  h2{color:var(--deep);font-size:17px;margin-bottom:4px;} h3{color:var(--deep);font-size:14px;margin:14px 0 6px;}
   p.lead{color:var(--muted);font-size:13.5px;line-height:1.55;margin-bottom:12px;}
   label{display:block;font-size:13px;font-weight:600;color:var(--deep);margin:12px 0 5px;}
   label .opt{font-weight:400;color:var(--muted);}
-  input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit;}
-  textarea{min-height:76px;resize:vertical;}
+  input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit;background:#fff;}
+  textarea{min-height:70px;resize:vertical;}
+  input[type=file]{padding:8px;font-size:13px;}
   .roles{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;}
-  .role{flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;font-size:14px;}
-  .role.sel{border-color:var(--mid);background:var(--light);}
+  .role{flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;font-size:14px;text-align:center;}
+  .role.sel{border-color:var(--mid);background:var(--light);font-weight:700;}
   .role input{display:none;}
+  .two{display:flex;gap:10px;} .two>div{flex:1;}
   .btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:var(--gold);
        color:var(--deep);font-weight:700;font-size:15px;cursor:pointer;}
   .btn:hover{background:var(--gold2);} .btn:disabled{opacity:.6;cursor:default;}
@@ -30,8 +32,13 @@
   .msg.err{background:#fbeae4;color:#8a3517;border:1px solid #e9c3b4;display:block;}
   .msg.ok{background:#e7f3ec;color:var(--ok);border:1px solid #b6ddc6;display:block;}
   .hide{display:none;}
-  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:18px;}
+  .chks{display:grid;gap:6px;margin-top:4px;}
+  .chk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;font-weight:400;color:var(--ink);
+       border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;}
+  .chk input{width:auto;margin-top:2px;}
   .note{font-size:12px;color:var(--muted);margin-top:4px;}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:18px;}
+  .filehint{font-size:11.5px;color:var(--muted);margin-top:3px;}
 </style>
 </head>
 <body>
@@ -46,22 +53,50 @@
     <div class="roles" id="roles">
       <label class="role sel"><input type="radio" name="role" value="facilitator" checked> Facilitator</label>
       <label class="role"><input type="radio" name="role" value="trainer"> Trainer</label>
-      <label class="role"><input type="radio" name="role" value="centre"> Collaborating IT Centre</label>
+      <label class="role"><input type="radio" name="role" value="centre"> Collaborating Centre</label>
     </div>
 
     <label>Full name</label><input id="name" autocomplete="name">
-    <div id="centreWrap" class="hide"><label>Centre name</label><input id="centre"></div>
-    <label>Email</label><input id="email" type="email" autocomplete="email">
-    <label>Phone</label><input id="phone" autocomplete="tel">
-    <div style="display:flex;gap:10px"><div style="flex:1"><label>State / Region</label><input id="state"></div>
-      <div style="flex:1"><label>Country</label><input id="country" value="Nigeria"></div></div>
-    <label>Areas of practice <span class="opt">(what you can teach or deliver)</span></label>
-    <input id="spec" placeholder="e.g. Healthcare assistance, Caregiving, Phlebotomy">
-    <label>Short background <span class="opt">(experience, qualifications)</span></label>
-    <textarea id="bio"></textarea>
-    <label>Credentials link <span class="opt">(optional)</span></label>
-    <input id="cred" placeholder="A Google Drive link to your CV / certificates">
-    <div class="note">Upload your CV and certificates to Google Drive, set the link to "anyone with the link can view", and paste it here.</div>
+    <div id="centreNameWrap" class="hide"><label>Centre name</label><input id="centre"></div>
+    <div class="two">
+      <div><label>Email</label><input id="email" type="email" autocomplete="email"></div>
+      <div><label>Phone</label><input id="phone" autocomplete="tel"></div>
+    </div>
+    <div class="two">
+      <div><label>Country</label><select id="country"></select></div>
+      <div><label>State / Province</label><span id="stateWrap"></span></div>
+    </div>
+
+    <!-- Facilitator / Trainer -->
+    <div id="trainerFields">
+      <label>Areas of practice <span class="opt">(what you can teach or deliver)</span></label>
+      <input id="areas" placeholder="e.g. Healthcare assistance, Caregiving, Phlebotomy">
+      <label>Short background <span class="opt">(experience, qualifications)</span></label>
+      <textarea id="bio"></textarea>
+    </div>
+
+    <!-- Centre only -->
+    <div id="centreFields" class="hide">
+      <label>Industry</label>
+      <select id="industry"><option value="">Select your industry…</option></select>
+      <div id="subWrap" class="hide">
+        <h3>Areas of practice you can host <span class="opt" style="font-weight:400">(tick all that apply)</span></h3>
+        <div class="chks" id="subs"></div>
+      </div>
+      <div id="eligWrap" class="hide">
+        <h3>Readiness checklist <span class="opt" style="font-weight:400">(tick what you have in place)</span></h3>
+        <p class="note">This tells us what your centre can already do. Be honest; our team verifies on a short visit.</p>
+        <div class="chks" id="elig"></div>
+      </div>
+    </div>
+
+    <h3>Documents</h3>
+    <label>Recent Resume / CV <span class="opt">(PDF only)</span></label>
+    <input id="cv" type="file" accept="application/pdf,.pdf">
+    <div class="filehint">PDF, up to 8 MB.</div>
+    <label>Passport photograph <span class="opt">(JPG or PNG)</span></label>
+    <input id="photo" type="file" accept="image/*">
+    <div class="filehint">A clear head-and-shoulders photo. It is compressed automatically before upload.</div>
 
     <button class="btn" id="btn">Submit application</button>
     <div class="msg" id="msg"></div>
@@ -70,44 +105,114 @@
   <div class="card hide" id="done">
     <h2>Application received</h2>
     <p class="lead" id="doneMsg"></p>
-    <p class="lead">Please keep your reference number. We will email you an invitation to sign in once your
-      application is approved.</p>
+    <p class="lead">We will email you an invitation to sign in once your application is approved.</p>
   </div>
   <div class="foot">Leivotest Trainiversity · An academy of Leivotest Consultancy Services Ltd</div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const SUPABASE_URL="https://rhvoqrtrvtalnfovmlge.supabase.co";
-const SUPABASE_ANON="sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
-let sb=null; try{ if(window.supabase) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){}
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec";
+const COUNTRIES=["Nigeria", "Ghana", "Kenya", "South Africa", "Cameroon", "Benin", "Togo", "Niger", "Chad", "Côte d'Ivoire", "Senegal", "Mali", "Burkina Faso", "Sierra Leone", "Liberia", "Gambia", "Guinea", "Rwanda", "Uganda", "Tanzania", "Ethiopia", "Egypt", "Morocco", "Algeria", "Tunisia", "Zambia", "Zimbabwe", "Botswana", "Namibia", "Angola", "Mozambique", "Democratic Republic of the Congo", "Republic of the Congo", "Gabon", "Malawi", "Sudan", "South Sudan", "Somalia", "Burundi", "Mauritius", "United Kingdom", "United States", "Canada", "Ireland", "Germany", "France", "Netherlands", "Italy", "Spain", "Portugal", "Belgium", "Sweden", "Norway", "Denmark", "Switzerland", "United Arab Emirates", "Saudi Arabia", "Qatar", "Kuwait", "Oman", "India", "Pakistan", "Bangladesh", "China", "Japan", "South Korea", "Philippines", "Indonesia", "Malaysia", "Singapore", "Australia", "New Zealand", "Brazil", "Mexico", "Argentina", "Jamaica", "Trinidad and Tobago", "Other"];
+const NG_STATES=["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara", "Federal Capital Territory (Abuja)"];
+const OTHER_STATES={"Ghana": ["Greater Accra", "Ashanti", "Western", "Central", "Eastern", "Volta", "Northern", "Upper East", "Upper West", "Bono", "Ahafo", "Bono East", "Oti", "Savannah", "North East", "Western North"], "Kenya": ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Kiambu", "Machakos", "Uasin Gishu", "Kakamega", "Meru", "Other"], "South Africa": ["Gauteng", "Western Cape", "KwaZulu-Natal", "Eastern Cape", "Free State", "Limpopo", "Mpumalanga", "North West", "Northern Cape"], "United Kingdom": ["England", "Scotland", "Wales", "Northern Ireland"], "United States": ["Alabama", "Alaska", "Arizona", "California", "Florida", "Georgia", "Illinois", "Maryland", "Massachusetts", "Michigan", "New York", "North Carolina", "Ohio", "Pennsylvania", "Texas", "Virginia", "Other"], "Canada": ["Alberta", "British Columbia", "Manitoba", "Ontario", "Quebec", "Nova Scotia", "Saskatchewan", "Other"]};
+const IND_SUBS={"Transport, Mobility & Logistics":["Advanced","Beginner","Logistics & Delivery Enterprise","Motorcycle Transport Enterprise","Short Course","Taxi & Private Transport Enterprise","Tricycle (Keke) Transport Enterprise"],"Fashion, Footwear, Leather & Textiles":["Advanced","Beginner","Fashion & Garment Enterprise","Leather Goods Enterprise","Shoemaking Enterprise","Short Course","Single-Stage"],"Beauty, Wellness & Personal Care":["Barbering Enterprise","Hair & Salon Enterprise","Makeup & Aesthetics Enterprise","Nail Technology Enterprise"],"Construction & Built Environment":["Advanced","Beginner","Carpentry & Furniture Enterprise","Construction Finishing Enterprise","Plumbing Enterprise","Short Course","Welding & Fabrication Enterprise"],"Electrical, Energy & Power":["Advanced","Beginner","Electrical Enterprise","Masterclass","Short Course"],"Food, Catering & Hospitality":["Advanced","Bakery Enterprise","Beginner","Catering Enterprise","Food Vendor Enterprise","Hospitality Trade","Restaurant Enterprise","Short Course","Single-Stage"],"Agriculture & Agribusiness":["Advanced","Agricultural Processing Enterprise","Beginner","Crop Farming Enterprise","Fish Farming Enterprise","Livestock & Animal Husbandry Enterprise","Poultry Enterprise","Short Course"],"Automotive & Mechanical Services":["Advanced","Automotive Workshop Enterprise","Beginner","Short Course"],"Creative, Media & Design":["Graphic Design Enterprise","Music & Performance Enterprise","Photography Enterprise","Qualification for Young Learners","Videography & Film Enterprise"],"Home & Facility Services":["Cleaning Enterprise","Facility Maintenance Enterprise","Laundry Enterprise"],"Retail, Trade & Commerce":["Advanced","Beginner","E-Commerce Enterprise","Import & Export Trading Enterprise","Market Trading Enterprise","Short Course","Single-Stage"],"Professional & Business Services":["Advanced","Beginner","Consulting & Training Enterprise","Digital & Freelance Services Enterprise","Digital Marketing Enterprise","Event Management Enterprise","Qualification for Young Learners","Real Estate Services Enterprise","Recruitment Services Enterprise","Security Services Enterprise","Short Course","Single-Stage","Teacher Qualification Training","Travel & Tour Enterprise"],"Information Technology & AI":["Advanced","Beginner","Digital Literacy","Electronics & Appliance Repair Enterprise","Masterclass","Mobile Device Repair Enterprise","Qualification for Young Learners","Short Course"],"Cybersecurity & Digital Defence":["Advanced","Beginner","Masterclass","Short Course"],"Financial Technology":["Advanced","Beginner","Short Course","Single-Stage"],"Manufacturing, Robotics & Precision Engineering":["Advanced","Beginner","Masterclass","Short Course"],"Advanced Computing & Semiconductors":["Advanced","Beginner","Short Course"],"Life Sciences & Laboratory":["Advanced","Beginner","Short Course"],"Health & Social Care":["Advanced Practical Patient Care","Advocacy, Media & Public Health Communication","Care Business, Administration & Operations","Care Specialisms (Awareness)","Child & Neurodevelopment","Child Care & Learning Development","Clinical & Nursing Support Pathway","Clinical Awareness & CPD","Clinical Laboratory & Diagnostic Support","Clinical Skills (Online Theory)","Clinical Support","Clinical Support & Patient Safety Pathway","Clinical Support & Specialist Wound Care","Clinical, Rehabilitation & Allied Care","Core Caregiving","Crisis Response, Behavioral Safety & Protective Care","Dementia & Responsive-Behaviour Care Pathway","Digital Health, Data & Field Operations","Digital Health, Logistics & Field Operations","Elderly & Home Care","Elderly Care, Rehabilitation & Functional Support","Emergency, Safety & Crisis Response","Health Information","Health Systems, Data & Management","Healthcare Assistant Home Caregiver Pathway","Household & Lifestyle Care","Humanitarian, Emergency & Disaster Response","International Standards & Compliance","Leadership, Advocacy & Systems","Leadership, Governance & Community Health Systems","Maternal, Newborn & Family Support","Mental Health & Recovery","Neuro-Affirming & Disability Support","Nursing Licensing & Specialty Exam Prep (Africa)","Palliative, Hospice & End-of-Life Support","Patient & Nursing Care","Professional, Digital & Leadership","Programme, Research & NGO Skills","Public Health, Safety & Infection Prevention","Rehabilitation, Mobility & Functional Support","Social Care & Community Support","Spa & Wellness Enterprise","Specialist Clinical (Advanced Online)","Specialist Clinical Niches","Speech, Feeding & Swallowing Support","Telehealth, Remote Monitoring & Digital Care"],"International Licensing & Mobility":["Allied-Health Technician Licensing & Registration Exam Prep (Africa)","Global Licensing & Registration Exam Prep","Global Licensing Exam Prep","Global Readiness & Compliance","Licensing & Registration Exam Prep (Africa)"],"Languages & International Mobility":["Arabic","Dutch","English (Test Preparation)","French","German","Italian","Japanese","Korean","Mandarin Chinese","Portuguese","Russian","Spanish","Turkish"]};
+const CHK_GENERAL=["Registered business (CAC or equivalent) with a verifiable address", "A named owner or manager who can sign the MOU", "Any licences or permits required for the trade are current", "Clean, well-lit training space for the expected class size", "Safe layout with clear exits and a working fire extinguisher", "First-aid kit on site and someone trained to use it", "Accessible toilets and clean drinking water", "Reliable power with a generator or inverter backup", "Working internet adequate for CBT assessments", "Tools and equipment appropriate to the trade, in safe working order", "A qualified supervisor on site during practicum and assessment", "A safeguarding contact and basic protection policy", "Able to keep accurate attendance and assessment records"];
+const CHK_IND={"Health & Social Care": ["Hand-hygiene stations and clinical-waste handling", "Practice manikins or a clinical-skills area"], "Information Technology & AI": ["Enough working computers with required software", "Stable power and a ventilated computer room"], "Cybersecurity & Digital Defence": ["Networked lab computers for hands-on exercises", "Isolated practice network or sandbox"], "Construction & Built Environment": ["Outdoor or workshop space for practical builds", "Guarded tools and protective equipment"], "Automotive & Mechanical Services": ["Workshop bay and lifting/diagnostic equipment", "Correct protective equipment for the trade"], "Electrical, Energy & Power": ["Safe wiring bench and test equipment", "Protective equipment and lockout tools"], "Food, Catering & Hospitality": ["Hygienic kitchen with running water", "Food-safe storage and waste handling"], "Beauty, Wellness & Personal Care": ["Sanitised workstations and sterilised tools", "Proper waste disposal for consumables"], "Fashion, Footwear, Leather & Textiles": ["Machines and worktables for the class size", "Materials and consumables for real tasks"], "Agriculture & Agribusiness": ["Land, greenhouse or demo plot for practice", "Basic farm tools and inputs"], "Manufacturing, Robotics & Precision Engineering": ["Machinery with guards and safe power", "Workspace and materials for hands-on tasks"], "Life Sciences & Laboratory": ["Basic laboratory bench and safety equipment", "Sample handling and waste protocols"]};
 const $=id=>document.getElementById(id);
+const show=(el,cls,t)=>{el.className="msg "+cls;el.textContent=t;};
 
-// role selection + centre field toggle
+// countries
+$("country").innerHTML = COUNTRIES.map(c=>`<option ${c==="Nigeria"?"selected":""}>${c}</option>`).join("");
+function renderState(){
+  const c=$("country").value;
+  const list = c==="Nigeria"?NG_STATES : (OTHER_STATES[c]||null);
+  if(list){ $("stateWrap").innerHTML = `<select id="state">`+list.map(s=>`<option>${s}</option>`).join("")+`</select>`; }
+  else { $("stateWrap").innerHTML = `<input id="state" placeholder="Type your state / province">`; }
+}
+$("country").onchange=renderState; renderState();
+
+// industries
+$("industry").innerHTML += Object.keys(IND_SUBS).map(i=>`<option>${i}</option>`).join("");
+
+// role toggle
 $("roles").addEventListener("change", ()=>{
   const r=document.querySelector('input[name=role]:checked').value;
   document.querySelectorAll('.role').forEach(l=>l.classList.toggle('sel', l.querySelector('input').checked));
-  $("centreWrap").classList.toggle("hide", r!=="centre");
+  const centre = r==="centre";
+  $("centreNameWrap").classList.toggle("hide", !centre);
+  $("centreFields").classList.toggle("hide", !centre);
+  $("trainerFields").classList.toggle("hide", centre);
 });
 
-function show(el,cls,txt){ el.className="msg "+cls; el.textContent=txt; }
+// industry -> subcategories + checklist
+$("industry").onchange = ()=>{
+  const ind=$("industry").value;
+  if(!ind){ $("subWrap").classList.add("hide"); $("eligWrap").classList.add("hide"); return; }
+  const subs=IND_SUBS[ind]||[];
+  $("subs").innerHTML = subs.map(s=>`<label class="chk"><input type="checkbox" class="subchk" value="${s}"> ${s}</label>`).join("")
+     || '<span class="note">No sub-categories listed.</span>';
+  $("subWrap").classList.remove("hide");
+  const items = CHK_GENERAL.concat(CHK_IND[ind]||[]);
+  $("elig").innerHTML = items.map(s=>`<label class="chk"><input type="checkbox" class="eligchk" value="${s}"> ${s}</label>`).join("");
+  $("eligWrap").classList.remove("hide");
+};
+
+// compress an image file to a small JPEG (keeps it legible)
+function compressImage(file, maxDim=640, quality=0.82){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(); const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      let {width:w,height:h}=img;
+      if(w>h && w>maxDim){ h=Math.round(h*maxDim/w); w=maxDim; }
+      else if(h>maxDim){ w=Math.round(w*maxDim/h); h=maxDim; }
+      const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL("image/jpeg", quality));  // data:image/jpeg;base64,...
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error("Could not read the image.")); };
+    img.src=url;
+  });
+}
+function fileToB64(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(file);
+  });
+}
 
 $("btn").onclick = async () => {
   const role=document.querySelector('input[name=role]:checked').value;
   const name=$("name").value.trim(), email=$("email").value.trim();
   if(!name||!email){ show($("msg"),"err","Please enter your name and email."); return; }
-  if(!sb){ show($("msg"),"err","Still loading. Please refresh and try again."); return; }
-  $("btn").disabled=true; show($("msg"),"ok","Sending...");
-  const { data, error } = await sb.rpc("register_staff",{
-    p_role:role, p_full_name:name, p_email:email, p_phone:$("phone").value.trim(),
-    p_centre_name:$("centre").value.trim()||null, p_state:$("state").value.trim()||null,
-    p_country:$("country").value.trim()||"Nigeria", p_specialisations:$("spec").value.trim()||null,
-    p_bio:$("bio").value.trim()||null, p_credentials_url:$("cred").value.trim()||null, p_id_doc_url:null });
-  $("btn").disabled=false;
-  if(error){ show($("msg"),"err",error.message); return; }
-  $("form").classList.add("hide"); $("done").classList.remove("hide");
-  $("doneMsg").textContent = (data&&data.message? data.message+" " : "")
-    + "Your reference number is " + (data&&data.ref_code? data.ref_code : "—") + ".";
+  const cvFile=$("cv").files[0], photoFile=$("photo").files[0];
+  if(cvFile){ if(cvFile.type!=="application/pdf" && !cvFile.name.toLowerCase().endsWith(".pdf")){ show($("msg"),"err","Your CV must be a PDF file."); return; }
+    if(cvFile.size>8*1024*1024){ show($("msg"),"err","Your CV is larger than 8 MB. Please upload a smaller PDF."); return; } }
+  $("btn").disabled=true; show($("msg"),"ok","Preparing your application…");
+  try{
+    const payload={ action:"staff_register", role, full_name:name, email, phone:$("phone").value.trim(),
+      country:$("country").value, state:($("state")?$("state").value.trim():""),
+      centre_name: role==="centre"? $("centre").value.trim() : "",
+      industry: role==="centre"? $("industry").value : "",
+      areas: role==="centre"
+        ? [...document.querySelectorAll(".subchk:checked")].map(c=>c.value).join(", ")
+        : $("areas").value.trim(),
+      subcategories: [...document.querySelectorAll(".subchk:checked")].map(c=>c.value),
+      checklist: role==="centre"
+        ? Object.fromEntries([...document.querySelectorAll("#elig .chk")].map(l=>[l.querySelector("input").value, l.querySelector("input").checked]))
+        : {},
+      bio: role==="centre"? "" : $("bio").value.trim(),
+      submitted_at: new Date().toISOString()
+    };
+    if(cvFile){ show($("msg"),"ok","Attaching your CV…"); payload.cv={ name:cvFile.name, type:"application/pdf", data: await fileToB64(cvFile) }; }
+    if(photoFile){ show($("msg"),"ok","Compressing your photo…"); payload.passport={ name:(name+"-passport.jpg"), type:"image/jpeg", data: await compressImage(photoFile) }; }
+    show($("msg"),"ok","Sending…");
+    await fetch(ENDPOINT,{ method:"POST", mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload) });
+    $("form").classList.add("hide"); $("done").classList.remove("hide");
+    $("doneMsg").textContent = "Thank you, "+name+". Your application and documents have been received.";
+  }catch(e){
+    $("btn").disabled=false; show($("msg"),"err","Something went wrong preparing your files. Please try again.");
+  }
 };
 </script>
 </body>
