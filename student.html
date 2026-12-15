@@ -183,7 +183,7 @@ async function loadMe(){
 async function route(){
   if(!sb){ show("viewLogin"); msg($("loginMsg"),"Still loading. Please refresh the page in a moment."); return; }
   const me = await loadMe();
-  if(!me){ show("viewLogin"); return; }
+  if(!me){ show("viewLogin"); msg($("loginMsg"),"You are signed in, but no student profile is linked to this email yet. Please contact the Admin to be enrolled."); return; }
   if(!me.first_login_done){ show("viewPw"); return; }
   if(!me.details_updated){ prefillProfile(me); show("viewProfile"); return; }
   renderDash(me); show("viewDash");
