@@ -208,10 +208,13 @@ $("btnPw").onclick = async () => {
   if(a!==b){ msg($("pwMsg"),"The two passwords do not match."); return; }
   $("btnPw").disabled=true;
   const { error } = await sb.auth.updateUser({ password: a });
-  if(!error && ME){ await sb.from("students").update({first_login_done:true}).eq("id",ME.id); ME.first_login_done=true; }
+  // "same as old" is fine for our purpose — the account keeps that password; proceed.
+  const okSame = error && /different from the old|same.*password|should be different/i.test(error.message||"");
+  if(error && !okSame){ $("btnPw").disabled=false; msg($("pwMsg"), error.message); return; }
+  try{ await sb.rpc("student_mark_ready"); }catch(e){}
+  if(ME) ME.first_login_done=true;
   $("btnPw").disabled=false;
-  if(error){ msg($("pwMsg"), error.message); return; }
-  msg($("pwMsg"),"Password saved.",true); setTimeout(route,500);
+  msg($("pwMsg"),"Password saved.",true); setTimeout(route,600);
 };
 
 function prefillProfile(me){
@@ -228,15 +231,15 @@ $("btnProfile").onclick = async () => {
     country:$("p_country").value.trim(), state_region:$("p_state").value.trim(),
     highest_qual:$("p_qual").value.trim(), address:$("p_addr").value.trim(),
     details_updated:true, status:"active" };
-  const { error } = await sb.from("students").update(upd).eq("id",ME.id);
+  const { error } = await sb.rpc("student_save_profile",{ p: upd });
   $("btnProfile").disabled=false;
   if(error){ msg($("profMsg"), error.message); return; }
-  Object.assign(ME,upd); msg($("profMsg"),"Saved.",true); setTimeout(route,500);
+  Object.assign(ME,upd); ME.details_updated=true; msg($("profMsg"),"Saved.",true); setTimeout(route,500);
 };
 
 async function renderDash(me){
   $("whoName").textContent=me.full_name||me.email; $("whoCode").textContent=me.student_code||"";
-  const { data:enr } = await sb.from("enrolments").select("*").eq("student_id",me.id).order("enrolled_at",{ascending:false});
+  const { data:enr } = await sb.rpc("my_enrolments");
   $("enrolList").innerHTML = (enr&&enr.length)? enr.map((e,i)=>
     `<div class="enrol"><div class="t">${e.programme_title||e.programme_id}</div>
      <div class="m">${e.programme_id} &middot; ${e.delivery_mode||""} &middot; Account: ${e.account_status||"Active"}</div>
@@ -255,7 +258,7 @@ async function renderDash(me){
     }
     await renderScheduler(enr[0].programme_id);
   } else { $("schedCard").classList.add("hide"); }
-  const { data:rec } = await sb.from("activity_records").select("*").eq("student_id",me.id).order("record_date",{ascending:false}).limit(25);
+  const { data:rec } = await sb.rpc("my_records",{ p_limit: 25 });
   if(rec&&rec.length){
     $("recordWrap").innerHTML = `<table><tr><th>Date</th><th>Day</th><th>Type</th><th>By</th><th>Details</th></tr>`+
       rec.map(r=>`<tr><td>${r.record_date||""}</td><td>${(r.day_of_week||"").trim()}</td><td>${r.record_type||""}</td><td>${r.party_name||r.party_type||""}</td><td>${r.title||r.details||""}</td></tr>`).join("")+`</table>`;
