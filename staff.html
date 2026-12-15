@@ -9,7 +9,24 @@
         --muted:#5C6B64;--light:#EFF4F1;--line:#D7E3DC;--bg:#f4f7f5;--rust:#B4552F;--ok:#1b5a3f;}
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);}
-  .wrap{max-width:860px;margin:0 auto;padding:16px 16px 60px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 60px;}
+  .layout{display:flex;gap:14px;align-items:flex-start;margin-top:14px;}
+  .side{width:180px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;}
+  .sidebtn{text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:0;background:#fff;
+           color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;letter-spacing:.2px;}
+  .sidebtn:hover{background:var(--light);}
+  .sidebtn.on{background:var(--deep);color:#fff;border-color:var(--deep);}
+  .main{flex:1;min-width:0;}
+  .main .card{margin-top:0;}
+  .mymenu{position:relative;display:inline-block;}
+  .mymenu .pop{position:absolute;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:8px;
+    box-shadow:0 8px 20px rgba(0,0,0,.09);min-width:180px;z-index:30;display:none;overflow:hidden;}
+  .mymenu .pop.on{display:block;}
+  .mymenu .pop button{display:block;width:100%;text-align:left;padding:11px 13px;border:0;background:none;
+    font-size:13px;cursor:pointer;color:var(--ink);} .mymenu .pop button:hover{background:var(--light);}
+  .link{background:none;border:0;color:var(--mid);font-size:12.5px;font-weight:700;cursor:pointer;padding:0;margin-top:10px;}
+  @media (max-width:720px){ .layout{flex-direction:column;} .side{width:100%;flex-direction:row;flex-wrap:wrap;}
+    .sidebtn{flex:1;min-width:120px;text-align:center;} }
   .brand{text-align:center;padding:14px 0 2px;}
   .brand h1{color:var(--deep);font-size:18px;} .brand .sub{color:var(--gold);font-style:italic;font-size:12px;}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px;}
@@ -49,11 +66,51 @@
   <div class="card" id="login">
     <h2>Sign in</h2>
     <p class="lead">For facilitators, trainers and collaborating centres. Use the email you were invited with.</p>
+    <label>I sign in as</label>
+    <select id="loginRole">
+      <option value="facilitator">Facilitator</option>
+      <option value="trainer">Trainer</option>
+      <option value="centre">Collaborating Centre</option>
+    </select>
     <label>Email</label><input id="email" type="email" autocomplete="username">
     <label>Password</label>
     <div class="pwwrap"><input id="pw" type="password" autocomplete="current-password"><button class="pwtog" data-for="pw">Show</button></div>
     <button class="btn full" id="btnLogin">Sign in</button>
+    <button class="link" id="btnForgot">Forgot password?</button>
     <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- FORGOT PASSWORD -->
+  <div class="card hide" id="forgot">
+    <h2>Reset your password</h2>
+    <p class="lead">Enter your email and we will send you a link to set a new password.</p>
+    <label>Email</label><input id="fEmail" type="email">
+    <button class="btn full" id="btnSendReset">Send reset link</button>
+    <button class="link" id="btnForgotBack">Back to sign in</button>
+    <div class="msg" id="forgotMsg"></div>
+  </div>
+
+  <!-- SET NEW PASSWORD (from reset link, or My Menu > Change password) -->
+  <div class="card hide" id="newpw">
+    <h2 id="newpwTitle">Set a new password</h2>
+    <p class="lead">Choose a new password and confirm it.</p>
+    <label>New password</label>
+    <div class="pwwrap"><input id="rp" type="password"><button class="pwtog" data-for="rp">Show</button></div>
+    <label>Confirm new password</label>
+    <div class="pwwrap"><input id="rp2" type="password"><button class="pwtog" data-for="rp2">Show</button></div>
+    <button class="btn full" id="btnSaveNew">Save password</button>
+    <button class="link hide" id="btnNewpwBack">Back</button>
+    <div class="msg" id="newpwMsg"></div>
+  </div>
+
+  <!-- MY PROFILE (staff) -->
+  <div class="card hide" id="profile">
+    <h2>My profile</h2>
+    <label>Full name</label><input id="pfName">
+    <label>Phone</label><input id="pfPhone">
+    <button class="btn full" id="btnSaveProfile">Save profile</button>
+    <button class="link" id="btnProfileBack">Back</button>
+    <div class="msg" id="pfMsg"></div>
   </div>
 
   <!-- FIRST PASSWORD CHANGE -->
@@ -87,19 +144,31 @@
     <div class="card">
       <div class="topbar">
         <div><h2 id="hello" style="margin:0"></h2><div class="muted" id="role"></div></div>
-        <button class="btn sec sm" id="btnOut">Sign out</button>
+        <div class="row" style="gap:8px">
+          <div class="mymenu">
+            <button class="btn sec sm" id="btnMyMenu">My Menu ▾</button>
+            <div class="pop" id="myPop">
+              <button id="miProfile">Profile set up</button>
+              <button id="miPassword">Change password</button>
+            </div>
+          </div>
+          <button class="btn sec sm" id="btnOut">Sign out</button>
+        </div>
       </div>
       <div class="row" style="margin-top:12px">
         <label style="margin:0">Programme</label>
         <select id="prog" style="max-width:420px"></select>
       </div>
-      <div class="tabs" id="tabs">
-        <div class="tab on" data-t="att">Attendance</div>
-        <div class="tab" data-t="sch">Scheduler</div>
-        <div class="tab" data-t="exam">Group assessments</div>
-        <div class="tab" data-t="rec">Record entry</div>
-      </div>
     </div>
+
+    <div class="layout">
+      <div class="side" id="tabs">
+        <button class="sidebtn on" data-t="att">Attendance</button>
+        <button class="sidebtn" data-t="sch">Scheduler</button>
+        <button class="sidebtn" data-t="exam">Group assessments</button>
+        <button class="sidebtn" data-t="rec">Record entry</button>
+      </div>
+      <div class="main">
 
     <!-- Attendance -->
     <div class="card hide" id="pane-att">
@@ -157,6 +226,9 @@
       <button class="btn full" id="btnRec">Save record</button>
       <div class="msg" id="recMsg"></div>
     </div>
+
+      </div><!-- /main -->
+    </div><!-- /layout -->
   </div>
 
   <div class="foot">PROPERTY OF LEIVOTEST CONSULTANCY SERVICES LTD · Facilitator access</div>
@@ -187,10 +259,15 @@ document.addEventListener("click", e=>{
   }
 });
 
+let recovering=false;
 async function boot(){
   if(!sb){ show($("loginMsg"),"err","Still loading. Please refresh."); return; }
+  // if arriving from a password-reset link, show the set-new-password form
+  sb.auth.onAuthStateChange((event)=>{
+    if(event==="PASSWORD_RECOVERY"){ recovering=true; $("newpwTitle").textContent="Set a new password"; $("btnNewpwBack").classList.add("hide"); showOnly("newpw"); }
+  });
   const { data:{ user } } = await sb.auth.getUser();
-  if(user) afterLogin(user);
+  if(user && !recovering) afterLogin(user);
 }
 $("btnLogin").onclick = async () => {
   if(!sb){ show($("loginMsg"),"err","Still loading. Please refresh."); return; }
@@ -212,6 +289,12 @@ async function afterLogin(user){
     return;
   }
   me=data;
+  // reconcile the role they picked at sign-in with their actual profile
+  const picked=$("loginRole")?$("loginRole").value:null;
+  if(picked && me.party_type && picked!==me.party_type){
+    const nice={facilitator:"Facilitator",trainer:"Trainer",centre:"Collaborating Centre"};
+    show($("loginMsg"),"ok","You selected "+(nice[picked]||picked)+", but your profile is registered as "+(nice[me.party_type]||me.party_type)+". Continuing as "+(nice[me.party_type]||me.party_type)+".");
+  }
   if(!me.first_login_done){ hide($("login")); unhide($("pwchange")); return; }
   gate();
 }
@@ -252,7 +335,7 @@ $("btnPw").onclick = async () => {
 
 // ---- console ----
 async function startConsole(){
-  hide($("login")); hide($("pwchange")); unhide($("console"));
+  showOnly("console");
   $("hello").textContent = "Hello, "+(me.full_name||"")+".";
   $("role").textContent = (me.party_type||"staff")+(me.centre_name?(" · "+me.centre_name):"");
   const { data } = await sb.rpc("staff_programmes");
@@ -264,9 +347,46 @@ async function startConsole(){
 
 $("tabs").addEventListener("click", e=>{
   if(!e.target.dataset.t) return;
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t===e.target));
+  document.querySelectorAll(".sidebtn").forEach(t=>t.classList.toggle("on", t===e.target));
   ["att","sch","exam","rec"].forEach(p=> $("pane-"+p).classList.toggle("hide", p!==e.target.dataset.t));
 });
+
+// ---- My Menu dropdown ----
+$("btnMyMenu").onclick=(e)=>{ e.stopPropagation(); $("myPop").classList.toggle("on"); };
+document.addEventListener("click", ()=> $("myPop") && $("myPop").classList.remove("on"));
+function showOnly(id){ ["login","forgot","newpw","profile","pwchange","agree","console"].forEach(v=>{ const el=$(v); if(el) el.classList.toggle("hide", v!==id); }); }
+$("miPassword").onclick=()=>{ $("newpwTitle").textContent="Change password"; $("btnNewpwBack").classList.remove("hide"); showOnly("newpw"); };
+$("miProfile").onclick=()=>{ $("pfName").value=me.full_name||""; $("pfPhone").value=me.phone||""; showOnly("profile"); };
+$("btnProfileBack").onclick=()=>showOnly("console");
+$("btnNewpwBack").onclick=()=>showOnly("console");
+$("btnSaveProfile").onclick=async()=>{
+  const { error } = await sb.rpc("staff_save_profile",{ p:{ full_name:$("pfName").value.trim(), phone:$("pfPhone").value.trim() } });
+  if(error){ show($("pfMsg"),"err",error.message); return; }
+  me.full_name=$("pfName").value.trim(); me.phone=$("pfPhone").value.trim();
+  $("hello").textContent="Hello, "+(me.full_name||"")+"."; show($("pfMsg"),"ok","Saved.");
+};
+// ---- set new password (change password OR reset-link recovery) ----
+$("btnSaveNew").onclick=async()=>{
+  const a=$("rp").value, b=$("rp2").value;
+  if(a.length<8){ show($("newpwMsg"),"err","Use at least 8 characters."); return; }
+  if(a!==b){ show($("newpwMsg"),"err","The two passwords do not match."); return; }
+  $("btnSaveNew").disabled=true;
+  const { error } = await sb.auth.updateUser({password:a});
+  $("btnSaveNew").disabled=false;
+  if(error){ show($("newpwMsg"),"err",error.message); return; }
+  show($("newpwMsg"),"ok","Password updated.");
+  setTimeout(()=>{ if(me) startConsole(); else showOnly("login"); }, 900);
+};
+// ---- forgot password ----
+$("btnForgot").onclick=()=>{ $("fEmail").value=$("email").value.trim(); showOnly("forgot"); };
+$("btnForgotBack").onclick=()=>showOnly("login");
+$("btnSendReset").onclick=async()=>{
+  const em=$("fEmail").value.trim(); if(!em){ show($("forgotMsg"),"err","Enter your email."); return; }
+  $("btnSendReset").disabled=true;
+  const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin+location.pathname });
+  $("btnSendReset").disabled=false;
+  show($("forgotMsg"), error?"err":"ok", error?error.message:"If that email is registered, a reset link is on its way. Open it on this device.");
+};
 
 async function loadProgramme(){
   const prog=$("prog").value; if(!prog) return;
