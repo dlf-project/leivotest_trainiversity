@@ -68,6 +68,20 @@
     <div class="msg" id="pwMsg"></div>
   </div>
 
+  <!-- PARTNER AGREEMENT -->
+  <div class="card hide" id="agree">
+    <h2 id="agreeTitle">Partner agreement</h2>
+    <p class="lead" id="agreeLead"></p>
+    <p class="lead">Please read the agreement, then confirm you accept it. You may also download it, sign it,
+      and upload a link to your signed copy (optional, but recommended for your records).</p>
+    <a id="agreeLink" class="btn sec" href="#" target="_blank" style="display:inline-block;text-decoration:none;margin-bottom:6px">Read the agreement</a>
+    <label>Link to your signed copy <span class="muted">(optional — a Google Drive link)</span></label>
+    <input id="agreeSigned" placeholder="https://drive.google.com/...">
+    <label class="row" style="font-weight:400;margin-top:12px"><input type="checkbox" id="agreeChk" style="width:auto"> I have read and accept the agreement.</label>
+    <button class="btn full" id="btnAgree">Accept and continue</button>
+    <div class="msg" id="agreeMsg"></div>
+  </div>
+
   <!-- CONSOLE -->
   <div class="hide" id="console">
     <div class="card">
@@ -157,6 +171,12 @@ const $=id=>document.getElementById(id);
 const show=(el,cls,t)=>{el.className="msg "+cls;el.textContent=t;};
 const hide=el=>el.classList.add("hide"), unhide=el=>el.classList.remove("hide");
 let me=null, students=[];
+// Links to the hosted agreements (set these to your view-only PDF links).
+const TERMS = {
+  trainer:     "https://trainiversity.leivotest.com/agreements/trainer-terms",   // Facilitators & Trainers
+  facilitator: "https://trainiversity.leivotest.com/agreements/trainer-terms",
+  centre:      "https://trainiversity.leivotest.com/agreements/centre-mou"       // Collaborating Centres
+};
 
 // show/hide password (resilient, attaches regardless of CDN state)
 document.addEventListener("click", e=>{
@@ -192,8 +212,31 @@ async function afterLogin(user){
   }
   me=data;
   if(!me.first_login_done){ hide($("login")); unhide($("pwchange")); return; }
+  gate();
+}
+// After password set: show the agreement once, then the console.
+function gate(){
+  hide($("login")); hide($("pwchange"));
+  if(!me.agreement_accepted){ showAgreement(); return; }
   startConsole();
 }
+function showAgreement(){
+  unhide($("agree"));
+  const centre = me.party_type==="centre";
+  $("agreeTitle").textContent = centre ? "Collaborating Centre agreement (MOU)" : "Trainer agreement (Terms and Conditions)";
+  $("agreeLead").textContent = centre
+    ? "Before you begin, please review and accept the Memorandum of Understanding that governs our partnership, including how and when you are paid."
+    : "Before you begin, please review and accept the Trainer Terms and Conditions, including how and when you are paid.";
+  $("agreeLink").href = TERMS[me.party_type] || TERMS.trainer;
+}
+$("btnAgree").onclick = async () => {
+  if(!$("agreeChk").checked){ show($("agreeMsg"),"err","Please tick the box to confirm you accept the agreement."); return; }
+  $("btnAgree").disabled=true;
+  const { error } = await sb.rpc("accept_agreement",{p_signed_url:$("agreeSigned").value.trim()||null});
+  $("btnAgree").disabled=false;
+  if(error){ show($("agreeMsg"),"err",error.message); return; }
+  me.agreement_accepted=true; hide($("agree")); startConsole();
+};
 $("btnPw").onclick = async () => {
   const a=$("np").value, b=$("np2").value;
   if(a.length<8){ show($("pwMsg"),"err","Use at least 8 characters."); return; }
@@ -202,7 +245,7 @@ $("btnPw").onclick = async () => {
   const { error } = await sb.auth.updateUser({password:a});
   if(error){ $("btnPw").disabled=false; show($("pwMsg"),"err",error.message); return; }
   await sb.from("parties").update({first_login_done:true}).eq("id", me.id);
-  me.first_login_done=true; hide($("pwchange")); startConsole();
+  me.first_login_done=true; hide($("pwchange")); gate();
 };
 
 // ---- console ----
