@@ -244,9 +244,10 @@ $("btnPw").onclick = async () => {
   if(a!==b){ show($("pwMsg"),"err","The two passwords do not match."); return; }
   $("btnPw").disabled=true;
   const { error } = await sb.auth.updateUser({password:a});
-  if(error){ $("btnPw").disabled=false; show($("pwMsg"),"err",error.message); return; }
-  await sb.from("parties").update({first_login_done:true}).eq("id", me.id);
-  me.first_login_done=true; hide($("pwchange")); gate();
+  const okSame = error && /different from the old|same.*password|should be different/i.test(error.message||"");
+  if(error && !okSame){ $("btnPw").disabled=false; show($("pwMsg"),"err",error.message); return; }
+  try{ await sb.rpc("staff_mark_ready"); }catch(e){}
+  me.first_login_done=true; $("btnPw").disabled=false; hide($("pwchange")); gate();
 };
 
 // ---- console ----
