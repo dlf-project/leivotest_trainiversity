@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leivotest Trainiversity — Facilitator Console</title>
+<title>Leivotest Trainiversity — Facilitator / Trainer / Centre Console</title>
 <style>
   :root{--deep:#0E3B2E;--mid:#1B6B4C;--gold:#C9962B;--gold2:#E8BE5C;--ink:#17241f;
         --muted:#5C6B64;--light:#EFF4F1;--line:#D7E3DC;--bg:#f4f7f5;--rust:#B4552F;--ok:#1b5a3f;}
@@ -42,7 +42,7 @@
 </style>
 </head>
 <body>
-<div class="brand"><h1>Leivotest Trainiversity</h1><div class="sub">Facilitator Console</div></div>
+<div class="brand"><h1>Leivotest Trainiversity</h1><div class="sub">Facilitator / Trainer / Centre Console</div></div>
 <div class="wrap">
 
   <!-- LOGIN -->
@@ -203,12 +203,13 @@ $("btnLogin").onclick = async () => {
 $("btnOut").onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
 
 async function afterLogin(user){
-  // load my party row (RLS: self-select)
-  const { data, error } = await sb.from("parties").select("*").eq("auth_user_id", user.id).maybeSingle();
-  if(error || !data){
-    hide($("login"));
+  // Load my party row via a SECURITY DEFINER function (works regardless of grants/RLS).
+  let data=null;
+  try{ const r = await sb.rpc("my_staff"); data = r.data || null; }catch(e){}
+  if(!data){ const r2 = await sb.from("parties").select("*").eq("auth_user_id", user.id).maybeSingle(); data = r2.data || null; }
+  if(!data){
     show($("loginMsg"),"err","Your sign-in is not linked to a staff profile yet. Please contact the Admin.");
-    unhide($("login")); return;
+    return;
   }
   me=data;
   if(!me.first_login_done){ hide($("login")); unhide($("pwchange")); return; }
