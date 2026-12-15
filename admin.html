@@ -173,8 +173,15 @@ async function loadInvites(){
   const { data, error } = await sb.rpc("admin_pending_invites");
   if(error){ $("invList").innerHTML=`<p class="muted">${esc(error.message)}</p>`; return; }
   if(!data||!data.length){ $("invList").innerHTML=`<p class="muted">No candidates waiting.</p>`; return; }
-  $("invList").innerHTML = `<table><tr><th>Candidate</th><th>Programme</th><th>Payment</th><th>Approved</th><th></th></tr>`+
+  $("invList").innerHTML =
+    `<div class="row" style="margin-bottom:8px;gap:8px">
+       <button class="btn sm" id="btnPayAck">Send payment acknowledgement</button>
+       <button class="btn sm" id="btnAdmit">Send admission confirmation</button>
+       <span class="muted">tick candidates, then a button</span>
+     </div>`+
+    `<table><tr><th></th><th>Candidate</th><th>Programme</th><th>Payment</th><th>Approved</th><th></th></tr>`+
     data.map(r=>`<tr>
+      <td><input type="checkbox" class="pick" data-reg="${esc(r.registration_id||'')}" data-email="${esc(r.email||'')}"></td>
       <td><b>${esc(r.full_name)}</b><br><span class="muted">${esc(r.email)}</span></td>
       <td>${esc(r.programme_id)}</td>
       <td><span class="pill ${r.payment_ok?'y':'n'}">${r.payment_ok?'confirmed':'not yet'}</span></td>
@@ -183,6 +190,20 @@ async function loadInvites(){
          (r.payment_ok?`<button class="btn ok sm" data-approve="${r.enrolment_id}">Approve &amp; invite</button>`
                       :'<span class="muted">awaiting payment</span>')}</td>
     </tr>`).join("")+`</table>`;
+  $("btnPayAck").onclick = ()=>sendMail_("send_payment_ack","payment acknowledgement");
+  $("btnAdmit").onclick  = ()=>sendMail_("send_admission","admission confirmation");
+}
+// collect ticked registration IDs and fire the Apps Script endpoint
+const MAIL_ENDPOINT="https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec";
+async function sendMail_(action, label){
+  const regIds=[...document.querySelectorAll(".pick:checked")].map(c=>c.dataset.reg).filter(Boolean);
+  if(!regIds.length){ show($("invMsg"),"err","Tick at least one candidate first."); return; }
+  try{
+    await fetch(MAIL_ENDPOINT,{method:"POST",mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action, regIds})});
+    show($("invMsg"),"ok","Sent "+label+" to "+regIds.length+" candidate(s).");
+  }catch(e){ show($("invMsg"),"err","Could not reach the mail service."); }
 }
 $("pane-invites").addEventListener("click", async e=>{
   if(!e.target.dataset.approve) return;
