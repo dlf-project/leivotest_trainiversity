@@ -172,10 +172,12 @@ let ME = null;  // students row
 async function loadMe(){
   const { data:{ user } } = await sb.auth.getUser();
   if(!user) return null;
-  let { data } = await sb.from("students").select("*").eq("auth_user_id", user.id).maybeSingle();
-  if(!data){ // first login: link this auth user to the student row that shares the email
-    const { data:byEmail } = await sb.from("students").select("*").eq("email", user.email).maybeSingle();
-    if(byEmail){ await sb.from("students").update({auth_user_id:user.id}).eq("id",byEmail.id); byEmail.auth_user_id=user.id; data=byEmail; }
+  // Load via a SECURITY DEFINER function so it works regardless of table grants/RLS.
+  let data=null;
+  try{ const r = await sb.rpc("my_student"); data = r.data || null; }catch(e){}
+  if(!data){ // fallback: direct read (if the function is not deployed yet)
+    const r2 = await sb.from("students").select("*").eq("auth_user_id", user.id).maybeSingle();
+    data = r2.data || null;
   }
   ME = data; return data;
 }
