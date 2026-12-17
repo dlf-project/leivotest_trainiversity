@@ -19,6 +19,8 @@
   textarea{min-height:66px;resize:vertical;}
   input[type=file]{padding:8px;font-size:13px;}
   .two{display:flex;gap:10px;} .two>div{flex:1;}
+  .dobrow{display:flex;gap:8px;align-items:center;} .dobrow input{flex:1;}
+  .agebox{white-space:nowrap;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg,#f4f7f5);color:var(--mid);font-size:13.5px;font-weight:700;min-width:62px;text-align:center;}
   .btn{padding:12px 16px;border:0;border-radius:10px;background:var(--gold);color:var(--deep);font-weight:700;font-size:14.5px;cursor:pointer;}
   .btn:hover{background:var(--gold2);} .btn.sec{background:transparent;border:1px solid var(--line);color:var(--muted);}
   .btn:disabled{opacity:.6;cursor:default;}
@@ -38,6 +40,7 @@
   .decl{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;margin-top:10px;font-weight:400;}
   .decl input{width:auto;margin-top:3px;}
   .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:18px;}
+  @media(max-width:480px){ .two{flex-direction:column;gap:0;} .dobrow{flex-wrap:nowrap;} }
 </style></head>
 <body>
 <div class="brand"><h1>Leivotest Trainiversity</h1><div class="sub">Work with us</div></div>
@@ -60,14 +63,30 @@
     <!-- STEP 1: personal / business -->
     <div class="step hide" data-step="1">
       <h2 id="s1title">About you</h2>
-      <label>Full name</label><input id="name" autocomplete="name">
       <div id="centreNameWrap" class="hide"><label>Centre name</label><input id="centre"></div>
+      <div class="two">
+        <div><label>Firstname</label><input id="firstname" autocomplete="given-name"></div>
+        <div><label>Surname</label><input id="surname" autocomplete="family-name"></div>
+      </div>
+      <div class="two">
+        <div><label>Other name <span class="opt">(optional)</span></label><input id="othername"></div>
+        <div><label>Preferred name <span class="opt">(what we should call you)</span></label><input id="prefname"></div>
+      </div>
+      <div class="two">
+        <div><label>Gender</label>
+          <select id="gender"><option value="">Select…</option>
+            <option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
+        <div><label>Date of birth</label>
+          <div class="dobrow"><input id="dob" type="date"><span id="ageBox" class="agebox">Age —</span></div></div>
+      </div>
       <label>Industry</label>
       <select id="industry"><option value="">Select your industry…</option></select>
       <div id="subWrap" class="hide">
         <h3 id="subTitle">Areas of practice <span class="opt" style="font-weight:400">(tick all that apply)</span></h3>
         <div class="chks" id="subs"></div>
       </div>
+      <label id="addrLabel">Full address</label>
+      <textarea id="address" placeholder="Street, area, city, landmark, postal code"></textarea>
     </div>
 
     <!-- STEP 2: location -->
@@ -77,7 +96,6 @@
         <div><label>Country</label><select id="country"></select></div>
         <div><label>State / Province</label><span id="stateWrap"></span></div>
       </div>
-      <label>Full address</label><textarea id="address" placeholder="Street, area, city, landmark, postal code"></textarea>
     </div>
 
     <!-- STEP 3: credentials & about -->
@@ -171,9 +189,21 @@ function renderState(){
 }
 $("country").onchange=renderState; renderState();
 
-$("role").onchange=()=>{ const centre=$("role").value==="centre";
-  $("centreNameWrap").classList.toggle("hide",!centre);
-  $("s1title").textContent = centre?"About your centre":"About you"; };
+$("role").onchange=()=>{ const c=$("role").value==="centre";
+  $("centreNameWrap").classList.toggle("hide",!c);
+  $("s1title").textContent = c?"About your centre":"About you";
+  $("addrLabel").textContent = c?"Centre address":"Full address"; };
+
+// Full name = Firstname [Other name] Surname
+function fullName(){ return [$("firstname").value.trim(),$("othername").value.trim(),$("surname").value.trim()].filter(Boolean).join(" "); }
+// Age is worked out from the date of birth and shown beside it; the candidate never types it.
+function calcAge(){ const v=$("dob").value, box=$("ageBox");
+  if(!v){ box.textContent="Age —"; return; }
+  const d=new Date(v); if(isNaN(d.getTime())){ box.textContent="Age —"; return; }
+  const now=new Date(); let a=now.getFullYear()-d.getFullYear();
+  const m=now.getMonth()-d.getMonth(); if(m<0||(m===0&&now.getDate()<d.getDate())) a--;
+  box.textContent=(a>=0&&a<120)?("Age "+a):"Age —"; }
+$("dob").addEventListener("input",calcAge); $("dob").addEventListener("change",calcAge);
 $("industry").onchange=()=>{ const ind=$("industry").value;
   if(!ind){ $("subWrap").classList.add("hide"); return; }
   const subs=IND_SUBS[ind]||[];
@@ -200,8 +230,11 @@ function centre(){ return $("role").value==="centre"; }
 
 function validate(n){
   if(n===0){ if(!$("role").value){ alertMsg("Please choose a role."); return false; } }
-  if(n===1){ if(!$("name").value.trim()){ alertMsg("Enter your full name."); return false; }
+  if(n===1){ if(!$("firstname").value.trim()){ alertMsg("Enter your firstname."); return false; }
+    if(!$("surname").value.trim()){ alertMsg("Enter your surname."); return false; }
     if(centre() && !$("centre").value.trim()){ alertMsg("Enter your centre name."); return false; }
+    if(!$("gender").value){ alertMsg("Select your gender."); return false; }
+    if(!$("dob").value){ alertMsg("Enter your date of birth."); return false; }
     if(!$("industry").value){ alertMsg("Select your industry."); return false; } }
   if(n===3){ if(!$("email").value.trim()){ alertMsg("Enter your email."); return false; } }
   return true;
@@ -219,10 +252,14 @@ $("btnBack2").onclick=()=>showStep(4);
 function buildReview(){
   const subs=[...document.querySelectorAll(".subchk:checked")].map(c=>c.value);
   const rel = /other/i.test($("rel").value)? ($("relOther").value.trim()||"Other") : $("rel").value;
-  const rows=[["Role",$("role").value],["Full name",$("name").value]];
+  const age=$("ageBox").textContent.replace(/^Age\s*/,"").trim();
+  const rows=[["Role",$("role").value],["Full name",fullName()]];
+  if($("prefname").value.trim()) rows.push(["Preferred name",$("prefname").value.trim()]);
   if(centre()) rows.push(["Centre",$("centre").value]);
-  rows.push(["Industry",$("industry").value],["Areas of practice",subs.join(", ")||"—"],
-    ["Country",$("country").value],["State/Province",$("state")?$("state").value:""],["Address",$("address").value],
+  rows.push(["Gender",$("gender").value],["Date of birth",$("dob").value+(age&&age!=="—"?"  (age "+age+")":"")],
+    ["Industry",$("industry").value],["Areas of practice",subs.join(", ")||"—"],
+    ["Country",$("country").value],["State/Province",$("state")?$("state").value:""],
+    [centre()?"Centre address":"Address",$("address").value],
     ["Why join",$("why").value],["Expectations",$("expect").value],
     ["Referred by",$("referrer").value],["Relationship",rel],
     ["Phone",$("phone").value],["Email",$("email").value],
@@ -252,7 +289,11 @@ $("btnSubmit").onclick=async()=>{
   try{
     const subs=[...document.querySelectorAll(".subchk:checked")].map(c=>c.value);
     const rel=/other/i.test($("rel").value)?($("relOther").value.trim()||"Other"):$("rel").value;
-    const p={ action:"staff_register", role:$("role").value, full_name:$("name").value.trim(),
+    const ageTxt=$("ageBox").textContent.replace(/^Age\s*/,"").trim();
+    const p={ action:"staff_register", role:$("role").value, full_name:fullName(),
+      first_name:$("firstname").value.trim(), surname:$("surname").value.trim(),
+      other_name:$("othername").value.trim(), preferred_name:$("prefname").value.trim(),
+      gender:$("gender").value, dob:$("dob").value, age:(ageTxt&&ageTxt!=="—")?ageTxt:"",
       centre_name:centre()?$("centre").value.trim():"", industry:$("industry").value,
       areas:subs.join(", "), subcategories:subs,
       country:$("country").value, state:$("state")?$("state").value.trim():"", address:$("address").value.trim(),
@@ -263,11 +304,11 @@ $("btnSubmit").onclick=async()=>{
       id_type:$("idType").value, checklist:{}, submitted_at:new Date().toISOString() };
     if(idF){ show($("msg"),"ok","Attaching your ID…"); p.id_doc={name:idF.name,type:"application/pdf",data:await fileB64(idF)}; }
     if(cvF){ show($("msg"),"ok","Attaching your CV…"); p.cv={name:cvF.name,type:"application/pdf",data:await fileB64(cvF)}; }
-    if(phF){ show($("msg"),"ok","Compressing your photo…"); p.passport={name:($("name").value.trim()+"-passport.jpg"),type:"image/jpeg",data:await compressImage(phF)}; }
+    if(phF){ show($("msg"),"ok","Compressing your photo…"); p.passport={name:(fullName()+"-passport.jpg"),type:"image/jpeg",data:await compressImage(phF)}; }
     show($("msg"),"ok","Sending…");
     await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});
     $("form").classList.add("hide"); $("done").classList.remove("hide");
-    $("doneMsg").textContent="Thank you, "+$("name").value.trim()+". Your application and documents have been received.";
+    $("doneMsg").textContent="Thank you, "+($("prefname").value.trim()||$("firstname").value.trim())+". Your application and documents have been received.";
   }catch(e){ $("btnSubmit").disabled=false; show($("msg"),"err","Something went wrong preparing your files. Please try again."); }
 };
 
