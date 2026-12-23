@@ -93,7 +93,11 @@ header{background:var(--deep);border-bottom:1px solid var(--line);position:stick
 .popbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold2);background:transparent;color:var(--gold2);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 .popbtn:hover{background:rgba(232,190,92,.1)}
 .popbtn.on{background:var(--gold2);color:#1a1200;border-color:var(--gold2)}
+.popbtn.alt{border-color:var(--mid);color:var(--fg)}
+.popbtn.alt:hover{background:rgba(255,255,255,.05)}
 .popstar{font-size:14px}
+.apprfee{font-size:12.5px;color:var(--gold2);font-weight:600;margin-top:3px}
+:root[data-theme="light"] .apprfee{color:#8A6400}
 .pophint{font-size:12px;color:var(--fg2);max-width:430px}
 :root[data-theme="light"] .pophint{color:#374640}
 /* apprenticeship badge on programme cards */
@@ -347,6 +351,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
  </div>
  <div class="poprow">
   <button class="popbtn" id="pilotBtn" type="button"><span class="popstar">&#9733;</span> Most popular at our Centre</button>
+  <button class="popbtn alt" id="browseAllBtn" type="button">Browse all available programmes</button>
   <span class="pophint">Programmes we run now at our training centre, business and management included. Tap to see them first.</span>
  </div>
 </div></section>
@@ -375,6 +380,8 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
      <option value="ONL">Online only</option><option value="WKS">Workshop only</option></select></div>
    <div><label class="fl" for="fPay">Payment</label><select id="fPay"><option value="">Any</option>
      <option value="inst">Installments available</option><option value="full">Full payment only</option></select></div>
+   <div><label class="fl" for="fAppr">Apprenticeship</label><select id="fAppr"><option value="">Any</option>
+     <option value="yes">With apprenticeship</option><option value="no">Without apprenticeship</option></select></div>
    <div><label class="fl" for="fSort">Sort by</label><select id="fSort">
      <option value="">Best match</option>
      <option value="fee-asc">Fee: low to high</option>
@@ -641,7 +648,7 @@ function detectCountry(tz){
  return "your location";
 }
 const state={region:detectRegion().r,view:"grid",shown:24,sel:null,mode:null,pay:"full",installN:2,ind:"",sub:"",
- pilot:false,basket:[],active:-1};   // basket: [{id, route, upgradeId}]
+ pilot:false,showAll:false,basket:[],active:-1};   // basket: [{id, route, upgradeId}]
 state.country=detectCountry(detectRegion().tz);
 function cur(){return state.region==="NG"?"NGN":"USD";}
 function syncLoc(){ $("locChip").innerHTML="<b>"+esc(state.country)+"</b>"; }
@@ -716,15 +723,20 @@ $("fSub").onchange=()=>{
 /* ---- filters ---- */
 (function(){const add=(sel,arr)=>arr.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);});
  add($("fProvider"),META.providers);add($("fSeries"),META.series);add($("fLevel"),META.levels.filter(l=>!/^Level \d+$/.test(l)));})();
-["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
+["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fAppr","fSort"].forEach(id=>$(id).onchange=()=>{state.shown=24;render();});
 $("q").oninput=()=>{state.shown=24;render();};
-$("clearBtn").onclick=()=>{$("q").value="";state.ind="";state.sub="";state.pilot=false;state.shown=24;
+$("clearBtn").onclick=()=>{$("q").value="";state.ind="";state.sub="";state.pilot=false;state.showAll=false;state.shown=24;
  $("pilotBtn").classList.remove("on");
- ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fSort"].forEach(i=>$(i).value="");drawInds();drawSubs();fillSubSelect();render();};
-$("pilotBtn").onclick=()=>{state.pilot=!state.pilot;state.shown=24;
+ ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fAppr","fSort"].forEach(i=>{if($(i))$(i).value="";});drawInds();drawSubs();fillSubSelect();render();};
+$("pilotBtn").onclick=()=>{state.pilot=!state.pilot;if(state.pilot)state.showAll=false;state.shown=24;
  $("pilotBtn").classList.toggle("on",state.pilot);
  if(state.pilot){ $("browse").scrollIntoView({behavior:"smooth",block:"start"}); }
  render();};
+$("browseAllBtn").onclick=()=>{state.pilot=false;state.showAll=true;state.ind="";state.sub="";state.shown=24;
+ $("pilotBtn").classList.remove("on");$("q").value="";
+ ["fProvider","fSeries","fLevel","fQualFilter","fMode","fPay","fAppr","fSort"].forEach(i=>{if($(i))$(i).value="";});
+ drawInds();drawSubs();fillSubSelect();render();
+ $("browse").scrollIntoView({behavior:"smooth",block:"start"});};
 $("moreBtn").onclick=()=>{state.shown+=24;render();};
 $("allBtn").onclick=()=>{state.shown=1e9;render();};
 $("vGrid").onclick=()=>setView("grid");$("vList").onclick=()=>setView("list");
@@ -811,9 +823,12 @@ function similar(q,limit){
 function filtered(){
  const q=$("q").value.trim().toLowerCase();
  const pv=$("fProvider").value,se=$("fSeries").value,lv=$("fLevel").value,
-       md=$("fMode").value,py=$("fPay").value,ql=$("fQualFilter").value;
+       md=$("fMode").value,py=$("fPay").value,ql=$("fQualFilter").value,
+       ap=($("fAppr")?$("fAppr").value:"");
  const out=DATA.filter(e=>{
   if(state.pilot && !e.pt) return false;
+  if(ap==="yes" && !e.ap) return false;
+  if(ap==="no" && e.ap) return false;
   if(state.ind && e["in"]!==state.ind) return false;
   if(state.sub && e.sc!==state.sub) return false;
   if(pv && e.pv!==pv) return false;
@@ -842,9 +857,16 @@ function sortList(list,how){
 
 function instBadge(e){
  if(e.ni<2) return `<span class="tag">Full payment only</span>`;
- const c=cur(),tot=price(e,null)*(1+META.sur);
- const first=tot*e.pl[0][0];
- return `<span class="inst">${e.ni} installments &middot; from ${money(first,c)} today</span>`;
+ const c=cur(), p=price(e,null), ratio=(e.n?p/e.n:1);
+ const INST_INT={2:0.075,3:0.15,4:0.25}, n=e.ni;
+ const apf=e.ap?Math.round((e.apf||0)*ratio):0;      // apprenticeship fee in display currency
+ const opl=e.opf?Math.round((e.opf||0)*ratio):0;     // online platform fee
+ const appFee=(state.region==="NG"?e.af:e.au)||0;
+ const platform=(state.region==="NG"?META.pNGN:META.pUSD)||0;
+ const base=p+apf+opl, sur=base*(INST_INT[n]||META.sur||0);
+ const total=base+sur+appFee+platform;
+ const first=Math.round(total/n);                     // entire total split equally
+ return `<span class="inst">${n} installments &middot; from ${money(first,c)} today</span>`;
 }
 
 /* Stable qualification code for filtering: cert | nsq | ND | HND */
@@ -877,6 +899,7 @@ function card(e){
  const tags=(e.fl?`<span class="tag flag">&#9733; Flagship</span>`:"")+(e.st?`<span class="tag self">Self-taught</span>`:"")+e.ma.map(m=>`<span class="tag m-${m}">${esc(META.modes[m].n)}</span>`).join("");
  const qual=`<div class="qual"><span>Qualification</span> ${qualOf(e)}</div>`;
  const appr=e.ap?`<div class="apprbadge"><span class="apprdot"></span>Apprenticeship: ${e.apm} months supervised placement</div>`:"";
+ const apfDisp=e.ap?Math.round((e.apf||0)*(e.n?price(e,null)/e.n:1)):0;   // folded into the tuition shown; split kept in backend only
  const soonLabel=`<div class="price closed">Admissions opening soon</div>`;
  const act=noEnrol
    ? `<div class="cact"><button class="btn ghost" data-more="${esc(e.i)}" type="button">Learn more</button></div>`
@@ -893,7 +916,7 @@ function card(e){
     <span class="tag">${e.tr?"Transcript eligible":"Certificate only"}</span></div>
    ${appr}
    ${noEnrol?"":`<div style="margin-top:7px">${instBadge(e)}</div>`}</div>
-   <div class="cs">${noEnrol?soonLabel:`<div class="price">${money(p,c)}<small>tuition</small></div>`}${act}</div></article>`;
+   <div class="cs">${noEnrol?soonLabel:`<div class="price">${money(p+apfDisp,c)}<small>tuition</small></div>`}${act}</div></article>`;
  }
  return `<article class="card${sel?" sel":""}${noEnrol?" closedcard":""}">
   <div class="cid">${esc(e.i)} <span class="${pvc}">${pvlabel}</span></div>
@@ -911,13 +934,13 @@ function card(e){
     : `<div class="meta"><div><span>Duration</span><b>${e.w} wks</b></div>
    <div><span>Total hrs</span><b>${e.h}</b></div><div><span>Practicum</span><b>${e.p} hrs</b></div></div>
   ${appr}
-  <div class="price">${money(p,c)}<small>tuition before fees</small></div>
+  <div class="price">${money(p+apfDisp,c)}<small>tuition before fees</small></div>
   ${instBadge(e)}`}${act}</article>`;
 }
 
 function render(){
  const L=filtered(),S=L.slice(0,state.shown),box=$("results");
- $("browse").style.display=(state.pilot||state.ind||$("q").value.trim()||$("fProvider").value||$("fSeries").value||$("fLevel").value||$("fMode").value||$("fPay").value)?"":"none";
+ $("browse").style.display=(state.pilot||state.showAll||state.ind||$("q").value.trim()||$("fProvider").value||$("fSeries").value||$("fLevel").value||$("fMode").value||$("fPay").value||($("fAppr")&&$("fAppr").value))?"":"none";
  box.className=state.view==="grid"?"grid":"list";
  if(S.length){ box.innerHTML=S.map(card).join(""); }
  else {
@@ -1425,11 +1448,10 @@ function calc(){
  r.items.forEach(x=>{
   const sub=x.route==="standard"?"Tuition":x.route==="compl"?"Evaluation (10%)":"Assessment (10%)";
   h+=`<div class="selp"><b>${esc(x.e.t)}</b><small>${esc(x.e.i)} · ${RL[x.route]} · ${x.e.w} wks</small></div>`;
-  h+=row(sub,x.tuition);
+  h+=row(sub,x.tuition+(x.appr||0));   // apprenticeship folded into tuition for the candidate; split stays in backend
   if(x.route==="recert") h+= x.upgrade?row("Compulsory upgrade course",x.upgrade)
      :`<div class="fr"><span>Compulsory upgrade course</span><b style="color:var(--gold2)">select one</b></div>`;
  });
- if(r.apprSum>0) h+=row("Industry Practical & Apprenticeship",r.apprSum);
  if(r.oplatSum>0) h+=row("Online platform & assessment fee",r.oplatSum);
  if(r.useInst && r.sur>0) h+=row("Instalment plan adjustment",r.sur);
  h+=row(r.items.length>1?"Application fee (one per application)":"Application fee",r.appFee);
