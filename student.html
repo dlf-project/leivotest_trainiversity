@@ -424,11 +424,16 @@ $("btnPw").onclick = async () => {
   const okSame = error && /different from the old|same.*password|should be different/i.test(error.message||"");
   if(error && !okSame){ $("btnPw").disabled=false; msg($("pwMsg"), error.message); return; }
   try{ await sb.rpc("student_mark_ready"); }catch(e){}
-  // Sign out and return to sign in, so they log in cleanly with the new password.
-  msg($("pwMsg"),"Password set. Please sign in with your new password.",true);
-  try{ await sb.auth.signOut(); }catch(e){}
-  ME=null; $("btnPw").disabled=false; $("pw1").value=""; $("pw2").value="";
-  setTimeout(()=>{ show("viewLogin"); $("pw").value=""; msg($("loginMsg"),"Your new password is set. Please sign in.",true); }, 900);
+  // Proceed straight in using the local flag — do NOT re-read from the DB here,
+  // so a slow or missed flag write can never bounce us back to this screen.
+  if(ME) ME.first_login_done=true;
+  $("btnPw").disabled=false; $("pw1").value=""; $("pw2").value="";
+  msg($("pwMsg"),"Password saved.",true);
+  setTimeout(()=>{
+    if(ME && !ME.details_updated){ prefillProfile(ME); show("viewProfile"); }
+    else if(ME){ renderDash(ME); show("viewDash"); }
+    else route();
+  }, 500);
 };
 $("pwToLogin").onclick = async (e)=>{ e.preventDefault(); try{ await sb.auth.signOut(); }catch(_){} ME=null; show("viewLogin"); };
 
