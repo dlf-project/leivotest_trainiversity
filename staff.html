@@ -123,6 +123,7 @@
     <div class="pwwrap"><input id="np2" type="password"><button class="pwtog" data-for="np2">Show</button></div>
     <button class="btn full" id="btnPw">Save new password</button>
     <div class="msg" id="pwMsg"></div>
+    <p class="lead" style="margin-top:12px"><a href="#" id="pwToLogin">Back to sign in</a></p>
   </div>
 
   <!-- PARTNER AGREEMENT -->
@@ -330,8 +331,12 @@ $("btnPw").onclick = async () => {
   const okSame = error && /different from the old|same.*password|should be different/i.test(error.message||"");
   if(error && !okSame){ $("btnPw").disabled=false; show($("pwMsg"),"err",error.message); return; }
   try{ await sb.rpc("staff_mark_ready"); }catch(e){}
-  me.first_login_done=true; $("btnPw").disabled=false; hide($("pwchange")); gate();
+  // Sign out and return to sign in, so they log in cleanly with the new password.
+  show($("pwMsg"),"ok","Password set. Please sign in with your new password.");
+  try{ await sb.auth.signOut(); }catch(e){}
+  setTimeout(()=>location.reload(), 1000);
 };
+$("pwToLogin").onclick = async (e)=>{ e.preventDefault(); try{ await sb.auth.signOut(); }catch(_){} location.reload(); };
 
 // ---- console ----
 async function startConsole(){
