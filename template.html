@@ -88,6 +88,30 @@ header{background:var(--deep);border-bottom:1px solid var(--line);position:stick
 body.hero-collapsed .heroBody,body.hero-collapsed .heroFx{display:none}
 body.enrol-focus #searchSec,body.enrol-focus #indsSec,body.enrol-focus #browse{display:none}
 #focusToggle{margin-top:6px}
+.careerbtn{background:#138a4e;color:#fff;font-weight:800;border:none;border-radius:22px;padding:8px 16px;
+  cursor:pointer;font-size:13px;box-shadow:0 2px 8px rgba(19,138,78,.35);white-space:nowrap}
+.careerbtn:hover{background:#0f7442}
+.eoiov{position:fixed;inset:0;background:rgba(8,20,15,.72);display:flex;align-items:flex-start;justify-content:center;
+  padding:18px;overflow:auto;z-index:70}
+.eoiov.hide{display:none}
+.eoibox{background:var(--card,#fff);color:var(--ink,#102a20);border-radius:16px;max-width:620px;width:100%;margin:auto;
+  padding:22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.eoibox h2{margin:0 0 4px}
+.eoibox .note{font-size:13.5px;line-height:1.5;color:var(--muted,#55665e);margin-bottom:14px}
+.eoibox label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+.eoibox input,.eoibox select,.eoibox textarea{width:100%;padding:9px 11px;border:1px solid var(--line,#d6e3db);
+  border-radius:9px;font-size:14px;background:var(--card,#fff);color:inherit;box-sizing:border-box}
+.eoibox textarea{resize:vertical;min-height:70px}
+.eoisec{border:1px solid var(--line,#d6e3db);border-radius:10px;padding:4px 12px 12px;margin-top:12px}
+.eoisec>.lg{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#138a4e;margin-top:10px}
+.eoi2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eoi3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.eoifoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.eoibtn{background:#138a4e;color:#fff;font-weight:800;border:none;border-radius:10px;padding:11px 18px;cursor:pointer}
+.eoibtn:disabled{opacity:.6}
+.eoix{background:none;border:1px solid var(--line,#d6e3db);border-radius:10px;padding:11px 16px;cursor:pointer;color:inherit}
+.eoicount{font-size:12px;color:var(--muted,#55665e);text-align:right;margin-top:3px}
+@media(max-width:560px){.eoi3{grid-template-columns:1fr}.eoi2{grid-template-columns:1fr}}
 body.hero-collapsed .hero{padding-top:14px;padding-bottom:6px}
 /* NBTE NSQ standards badge */
 .nsqbadge{display:inline-flex;align-items:center;gap:9px;margin:14px 0 2px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);background:rgba(201,150,43,.12);color:#fff;font-size:13px}
@@ -331,9 +355,54 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
  <div class="brand"><b>Trainiversity</b><span>Catalogue &amp; Enrolment</span></div>
  <div class="hsp"></div>
  <span class="chip" id="locChip">Detecting location…</span>
+ <button class="careerbtn" id="careerBtn" type="button">Start Career with us</button>
  <button class="chip" id="heroToggle" type="button">Hide intro</button>
  <button class="chip" id="themeBtn" type="button">Light mode</button>
 </div></header>
+<div class="eoiov hide" id="eoiOverlay"><div class="eoibox">
+  <h2>Start a career with us</h2>
+  <p class="note">Want to join our network of trainers and partners? Tell us about yourself below. If a role space opens that fits you, we will email you an invitation to apply formally. There is no obligation, and your details are kept for our review only.</p>
+  <label for="eoiRole">I want to apply as</label>
+  <select id="eoiRole"><option value="">Select…</option>
+    <option value="Facilitator / Instructor">Facilitator / Instructor</option>
+    <option value="Cohort Centre / Industry Partner">Cohort Centre / Industry Partner</option></select>
+  <div id="eoiOrgWrap" style="display:none">
+    <div class="eoi2">
+      <div><label for="eoiOrg">Organization name</label><input id="eoiOrg" type="text" placeholder="Your centre or company"></div>
+      <div><label for="eoiIndustry">Industry</label><select id="eoiIndustry"><option value="">Select industry…</option><option value="Advanced Computing & Semiconductors">Advanced Computing & Semiconductors</option><option value="Agriculture & Agribusiness">Agriculture & Agribusiness</option><option value="Automotive & Mechanical Services">Automotive & Mechanical Services</option><option value="Beauty, Wellness & Personal Care">Beauty, Wellness & Personal Care</option><option value="Construction & Built Environment">Construction & Built Environment</option><option value="Creative, Media & Design">Creative, Media & Design</option><option value="Cybersecurity & Digital Defence">Cybersecurity & Digital Defence</option><option value="Electrical, Energy & Power">Electrical, Energy & Power</option><option value="Fashion, Footwear, Leather & Textiles">Fashion, Footwear, Leather & Textiles</option><option value="Financial Technology">Financial Technology</option><option value="Food, Catering & Hospitality">Food, Catering & Hospitality</option><option value="Health & Social Care">Health & Social Care</option><option value="Home & Facility Services">Home & Facility Services</option><option value="Information Technology & AI">Information Technology & AI</option><option value="International Licensing & Mobility">International Licensing & Mobility</option><option value="Languages & International Mobility">Languages & International Mobility</option><option value="Life Sciences & Laboratory">Life Sciences & Laboratory</option><option value="Manufacturing, Robotics & Precision Engineering">Manufacturing, Robotics & Precision Engineering</option><option value="Professional & Business Services">Professional & Business Services</option><option value="Retail, Trade & Commerce">Retail, Trade & Commerce</option><option value="Transport, Mobility & Logistics">Transport, Mobility & Logistics</option></select></div>
+    </div>
+  </div>
+  <div class="eoi2">
+    <div><label for="eoiName">Full name</label><input id="eoiName" type="text"></div>
+    <div><label for="eoiGender">Gender</label><select id="eoiGender"><option value="">Select…</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
+  </div>
+  <div class="eoisec"><div class="lg">Location</div>
+    <div class="eoi2">
+      <div><label for="eoiCountry">Country</label><select id="eoiCountry"></select></div>
+      <div><label for="eoiState">State / Province</label><select id="eoiState"><option value="">Select…</option></select></div>
+    </div>
+    <div class="eoi2">
+      <div><label for="eoiCity">City</label><input id="eoiCity" type="text"></div>
+      <div><label for="eoiCommunity">Community</label><input id="eoiCommunity" type="text"></div>
+    </div>
+  </div>
+  <div class="eoisec"><div class="lg">Contact</div>
+    <div class="eoi3">
+      <div><label for="eoiCall">Phone (Call)</label><input id="eoiCall" type="tel"></div>
+      <div><label for="eoiWa">WhatsApp</label><input id="eoiWa" type="tel"></div>
+      <div><label for="eoiTg">Telegram</label><input id="eoiTg" type="text"></div>
+    </div>
+    <label for="eoiEmail">Email address</label><input id="eoiEmail" type="email">
+  </div>
+  <label for="eoiInterest">Areas of Interest, Reasons of joining &amp; Expectations</label>
+  <textarea id="eoiInterest" maxlength="650" rows="4" placeholder="Tell us what you would like to do with us and why (up to 650 characters)."></textarea>
+  <div class="eoicount"><span id="eoiCount">0</span>/650</div>
+  <div class="msg" id="eoiMsg"></div>
+  <div class="eoifoot">
+    <button class="eoix" id="eoiCancel" type="button">Close</button>
+    <button class="eoibtn" id="eoiSubmit" type="button">Submit</button>
+  </div>
+</div></div>
 
 <div class="hero"><div class="wrap">
  <div class="heroFx" aria-hidden="true">
@@ -1799,6 +1868,44 @@ function syncState(){
  }
 }
 const stateValue=()=> $("fStateSel").style.display!=="none" ? $("fStateSel").value : $("fState").value.trim();
+
+// ===== Start Career (Expression of Interest) =====
+(function(){
+ const ov=$("eoiOverlay"); if(!ov) return;
+ function syncEoiState(){ const sts=STATES[$("eoiCountry").value]||[];
+   $("eoiState").innerHTML='<option value="">Select…</option>'+sts.map(s=>`<option>${esc(s)}</option>`).join(""); }
+ function openEoi(){ fillCountry($("eoiCountry"),"Select…");
+   if(state.region==="NG") $("eoiCountry").value="Nigeria"; syncEoiState(); ov.classList.remove("hide"); }
+ function closeEoi(){ ov.classList.add("hide"); }
+ $("careerBtn").onclick=openEoi;
+ $("eoiCancel").onclick=closeEoi;
+ ov.addEventListener("click",e=>{ if(e.target===ov) closeEoi(); });
+ $("eoiCountry").onchange=syncEoiState;
+ $("eoiRole").onchange=function(){ $("eoiOrgWrap").style.display = this.value==="Cohort Centre / Industry Partner" ? "" : "none"; };
+ $("eoiInterest").addEventListener("input",function(){ $("eoiCount").textContent=this.value.length; });
+ $("eoiSubmit").onclick=async function(){
+  const role=$("eoiRole").value, name=$("eoiName").value.trim(), email=$("eoiEmail").value.trim();
+  if(!role){ toast("Please choose what you want to apply as."); return; }
+  if(!name){ toast("Please enter your full name."); return; }
+  if(!email||!/.+@.+\..+/.test(email)){ toast("Please enter a valid email address."); return; }
+  const isPartner = role==="Cohort Centre / Industry Partner";
+  if(isPartner && !$("eoiOrg").value.trim()){ toast("Please enter your organization name."); return; }
+  $("eoiSubmit").disabled=true;
+  const payload={ action:"eoi",
+    "Role":role, "Organization":isPartner?$("eoiOrg").value.trim():"", "Industry":isPartner?$("eoiIndustry").value:"",
+    "Full name":name, "Gender":$("eoiGender").value,
+    "Country":$("eoiCountry").value, "State":$("eoiState").value, "City":$("eoiCity").value.trim(), "Community":$("eoiCommunity").value.trim(),
+    "Phone":$("eoiCall").value.trim(), "WhatsApp":$("eoiWa").value.trim(), "Telegram":$("eoiTg").value.trim(),
+    "Email":email, "Interest":$("eoiInterest").value.trim() };
+  const okSent=await post(payload);
+  $("eoiSubmit").disabled=false;
+  if(okSent){ closeEoi();
+   toast("Thank you. Your interest is received. We will email you an invitation if a matching role opens.");
+   ["eoiRole","eoiOrg","eoiIndustry","eoiName","eoiGender","eoiCity","eoiCommunity","eoiCall","eoiWa","eoiTg","eoiEmail","eoiInterest"].forEach(id=>{const el=$(id); if(el) el.value="";});
+   $("eoiCount").textContent="0"; $("eoiOrgWrap").style.display="none";
+  } else { toast("Could not submit right now. Please check your connection and try again."); }
+ };
+})();
 
 /* boot */
 drawInds();
