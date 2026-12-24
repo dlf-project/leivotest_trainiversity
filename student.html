@@ -55,6 +55,15 @@
   .topbar .who{font-size:13px;color:var(--muted);}
   .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;
         background:var(--light);color:var(--deep);border:1px solid var(--line);}
+  .pill-ready,.pill-active,.pill-completed{background:#e4f3ea;color:#176a3a;border-color:#bfe3cd;}
+  .pill-declined,.pill-ended{background:#fdeaea;color:#a12626;border-color:#f3c9c9;}
+  .pill-in_review,.pill-proposed{background:#fff4e0;color:#8a5a00;border-color:#f3dcad;}
+  .rowitem{display:flex;justify-content:space-between;align-items:center;gap:10px;
+        border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-top:10px;}
+  .rowitem .lead{margin:2px 0 0;font-size:12px;}
+  .ptable{width:100%;border-collapse:collapse;margin-top:0;font-size:13.5px;}
+  .ptable td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top;}
+  .ptable .pk{width:38%;color:var(--muted);font-weight:600;}
   .enrol{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;}
   .enrol .t{font-weight:700;color:var(--deep);}
   .enrol .m{font-size:12.5px;color:var(--muted);margin-top:3px;}
@@ -184,6 +193,9 @@
       <button class="sidebtn on" data-d="overview">My programmes</button>
       <button class="sidebtn" data-d="sched">Scheduler</button>
       <button class="sidebtn" data-d="record">Training record</button>
+      <button class="sidebtn" data-d="service">Request service</button>
+      <button class="sidebtn" data-d="board">Practicum board</button>
+      <button class="sidebtn" data-d="appreport">Apprenticeship report</button>
     </div>
     <div class="main">
       <div class="card" id="dpane-overview">
@@ -200,6 +212,50 @@
         <h2>Recent training record</h2>
         <p class="lead">Entries logged by your facilitators, trainers and centre.</p>
         <div id="recordWrap"><p class="lead">No entries yet.</p></div>
+      </div>
+
+      <div class="card hide" id="dpane-service">
+        <h2>Request a service</h2>
+        <p class="lead">Ask for an introduction letter for your apprenticeship, a reference, a transcript, a result slip or your certificate. We review each request and get back to you.</p>
+        <label>What do you need</label>
+        <select id="svcKind">
+          <option value="intro_letter">Apprenticeship introduction letter</option>
+          <option value="reference">Reference letter</option>
+          <option value="transcript">Transcript</option>
+          <option value="result_slip">Result slip</option>
+          <option value="certificate">Certificate (reprint / collection)</option>
+          <option value="other">Something else</option>
+        </select>
+        <label>Establishment or recipient (if any)</label>
+        <input id="svcTarget" type="text" placeholder="e.g. the workshop, company or office it should address">
+        <label>Details</label>
+        <textarea id="svcDetails" rows="3" placeholder="Anything we should know to get it right"></textarea>
+        <button class="btn" id="btnSvc">Send request</button>
+        <div class="msg" id="svcMsg"></div>
+        <h3 style="margin-top:18px">Your requests</h3>
+        <div id="svcList"><p class="lead">No requests yet.</p></div>
+      </div>
+
+      <div class="card hide" id="dpane-board">
+        <h2>Practicum board</h2>
+        <p class="lead">Your apprenticeship placement: where you serve, who your master is, and how long it runs.</p>
+        <div id="boardWrap"><p class="lead">No placement on record yet. When your centre sets your placement, it shows here.</p></div>
+      </div>
+
+      <div class="card hide" id="dpane-appreport">
+        <h2>Apprenticeship report</h2>
+        <p class="lead">Send a short report from time to time so your facilitator knows how you are getting on with your master.</p>
+        <div class="row2">
+          <div><label>Period</label><input id="arPeriod" type="text" placeholder="e.g. Week 4, or January 2027"></div>
+          <div><label>Hours this period</label><input id="arHours" type="number" min="0" placeholder="e.g. 40"></div>
+        </div>
+        <label>Skills you practised</label><textarea id="arSkills" rows="2"></textarea>
+        <label>Tasks you did</label><textarea id="arTasks" rows="2"></textarea>
+        <label>How it is going</label><textarea id="arConduct" rows="2"></textarea>
+        <button class="btn" id="btnAr">Submit report</button>
+        <div class="msg" id="arMsg"></div>
+        <h3 style="margin-top:18px">Your reports</h3>
+        <div id="arList"><p class="lead">No reports yet.</p></div>
       </div>
     </div>
   </div>
@@ -341,11 +397,73 @@ async function renderScheduler(programme){
 }
 $("btnLogout").onclick = async () => { await sb.auth.signOut(); ME=null; show("viewLogin"); };
 
+// ---- apprenticeship: shared helpers ----
+function escH(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function dShort(v){ if(!v) return ""; const d=new Date(v); return isNaN(d)?escH(v):d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}); }
+const SVC_LABEL={intro_letter:"Apprenticeship introduction letter",reference:"Reference letter",transcript:"Transcript",result_slip:"Result slip",certificate:"Certificate",other:"Other request"};
+const STATUS_LABEL={requested:"Requested",in_review:"In review",ready:"Ready",declined:"Declined"};
+
+// ---- Request service ----
+async function loadServiceRequests(){
+  const wrap=$("svcList"); if(!sb){ wrap.innerHTML='<p class="lead">Offline.</p>'; return; }
+  const { data, error }=await sb.rpc("my_service_requests");
+  if(error||!data||!data.length){ wrap.innerHTML='<p class="lead">No requests yet.</p>'; return; }
+  wrap.innerHTML=data.map(r=>`<div class="rowitem"><div><strong>${escH(SVC_LABEL[r.kind]||r.kind)}</strong>${r.target?' &middot; '+escH(r.target):''}<br><span class="lead">${dShort(r.created_at)}</span></div><span class="pill pill-${escH(r.status)}">${escH(STATUS_LABEL[r.status]||r.status)}</span></div>`).join("");
+}
+async function submitService(){
+  const m=$("svcMsg"); if(!sb) return;
+  $("btnSvc").disabled=true;
+  const { error }=await sb.rpc("request_service",{ p_kind:$("svcKind").value, p_target:$("svcTarget").value.trim(), p_details:$("svcDetails").value.trim() });
+  $("btnSvc").disabled=false;
+  if(error){ msg(m,error.message||"Could not send. Try again."); return; }
+  msg(m,"Request sent. We will get back to you.",true);
+  $("svcTarget").value=""; $("svcDetails").value="";
+  loadServiceRequests();
+}
+
+// ---- Practicum board ----
+async function loadPlacement(){
+  const wrap=$("boardWrap"); if(!sb){ wrap.innerHTML='<p class="lead">Offline.</p>'; return; }
+  const { data, error }=await sb.rpc("my_placement");
+  if(error||!data||!data.length){ wrap.innerHTML='<p class="lead">No placement on record yet. When your centre sets your placement, it shows here.</p>'; return; }
+  const p=data[0];
+  const rows=[["Trade",p.trade],["Host / centre",p.host_name],["Master",p.master_name],["Address",p.host_address],["Starts",dShort(p.start_date)],["Ends",dShort(p.end_date)],["Duration",p.months?p.months+" months":""]].filter(r=>r[1]);
+  wrap.innerHTML=`<div class="pill pill-${escH(p.status)}" style="margin-bottom:10px">${escH((p.status||'').replace(/^\w/,c=>c.toUpperCase()))}</div>`+
+    '<table class="ptable">'+rows.map(r=>`<tr><td class="pk">${escH(r[0])}</td><td>${escH(r[1])}</td></tr>`).join("")+'</table>'+
+    (data.length>1?`<p class="lead" style="margin-top:10px">${data.length-1} earlier placement(s) on record.</p>`:"");
+}
+
+// ---- Apprenticeship report ----
+async function loadReports(){
+  const wrap=$("arList"); if(!sb){ wrap.innerHTML='<p class="lead">Offline.</p>'; return; }
+  const { data, error }=await sb.rpc("my_placement_reports");
+  if(error||!data||!data.length){ wrap.innerHTML='<p class="lead">No reports yet.</p>'; return; }
+  wrap.innerHTML=data.map(r=>`<div class="rowitem"><div><strong>${escH(r.period||dShort(r.created_at))}</strong>${r.hours?' &middot; '+escH(r.hours)+' hrs':''}<br><span class="lead">${escH(r.skills||r.tasks||"")}</span></div><span class="lead">${dShort(r.created_at)}</span></div>`).join("");
+}
+async function submitReport(){
+  const m=$("arMsg"); if(!sb) return;
+  if(!$("arPeriod").value.trim()){ msg(m,"Add the period (e.g. Week 4)."); return; }
+  $("btnAr").disabled=true;
+  const p={ period:$("arPeriod").value.trim(), hours:$("arHours").value.trim(), skills:$("arSkills").value.trim(), tasks:$("arTasks").value.trim(), conduct:$("arConduct").value.trim() };
+  const { error }=await sb.rpc("log_placement_report",{ p });
+  $("btnAr").disabled=false;
+  if(error){ msg(m,error.message||"Could not submit. Try again."); return; }
+  msg(m,"Report submitted. Thank you.",true);
+  ["arSkills","arTasks","arConduct","arHours"].forEach(id=>$(id).value="");
+  loadReports();
+}
+$("btnSvc") && ($("btnSvc").onclick=submitService);
+$("btnAr") && ($("btnAr").onclick=submitReport);
+
 // ---- dashboard sidebar ----
 $("dtabs").addEventListener("click", e=>{
   if(!e.target.dataset.d) return;
+  const d=e.target.dataset.d;
   document.querySelectorAll(".sidebtn").forEach(t=>t.classList.toggle("on", t===e.target));
-  ["overview","sched","record"].forEach(p=> $("dpane-"+p).classList.toggle("hide", p!==e.target.dataset.d));
+  ["overview","sched","record","service","board","appreport"].forEach(p=> $("dpane-"+p).classList.toggle("hide", p!==d));
+  if(d==="service") loadServiceRequests();
+  if(d==="board") loadPlacement();
+  if(d==="appreport") loadReports();
 });
 // ---- My Menu ----
 $("btnMyMenu").onclick=(e)=>{ e.stopPropagation(); $("myPop").classList.toggle("on"); };
