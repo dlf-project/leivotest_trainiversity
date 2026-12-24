@@ -84,6 +84,9 @@ header{background:var(--deep);border-bottom:1px solid var(--line);position:stick
 .hfspark.s1{top:24%;left:18%;animation-delay:.4s}.hfspark.s2{top:60%;left:80%;animation-delay:2s}.hfspark.s3{top:40%;left:50%;animation-delay:3.4s}
 @keyframes hfspk{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:.85;transform:scale(1.3)}}
 @media(prefers-reduced-motion:reduce){.hfw,.hfspark{animation:none;opacity:.1}}
+/* hero collapse toggle: free up the top of the screen */
+body.hero-collapsed .heroBody,body.hero-collapsed .heroFx{display:none}
+body.hero-collapsed .hero{padding-top:14px;padding-bottom:6px}
 /* NBTE NSQ standards badge */
 .nsqbadge{display:inline-flex;align-items:center;gap:9px;margin:14px 0 2px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);background:rgba(201,150,43,.12);color:#fff;font-size:13px}
 .nsqbadge b{color:var(--gold2);font-weight:700}
@@ -241,9 +244,13 @@ select,input,textarea{width:100%;background:var(--input);color:var(--fg);border:
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .f3{display:grid;grid-template-columns:auto 1fr;gap:11px}
 @media(max-width:560px){.f2,.f3{grid-template-columns:1fr}}
+/* prevent grid blowout on mobile: let columns and fields shrink below content width */
+.ebody>*,.f2>*,.f3>*{min-width:0}
+.eform,.fees,.basket,.bitem{min-width:0}
+.bitem b,.selp b,.si small{overflow-wrap:anywhere}
 .opt{font-weight:400;color:var(--fg2);font-size:12px;text-transform:none;letter-spacing:0}
 .titleSel{min-width:90px}
-fieldset{border:1px solid var(--line);border-radius:10px;padding:13px;margin:0 0 15px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:13px;margin:0 0 15px;min-width:0}
 legend{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--gold2);font-weight:700;padding:0 6px}
 .radios{display:flex;flex-direction:column;gap:8px}
 .radio{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:11px;cursor:pointer}
@@ -322,6 +329,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
  <div class="brand"><b>Trainiversity</b><span>Catalogue &amp; Enrolment</span></div>
  <div class="hsp"></div>
  <span class="chip" id="locChip">Detecting location…</span>
+ <button class="chip" id="heroToggle" type="button">Hide intro</button>
  <button class="chip" id="themeBtn" type="button">Light mode</button>
 </div></header>
 
@@ -332,15 +340,19 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
   <span class="hfw" style="--d:6.4s">Apprenticeship</span><span class="hfw" style="--d:8s">Management</span>
   <i class="hfspark s1"></i><i class="hfspark s2"></i><i class="hfspark s3"></i>
  </div>
- <h1>Find your programme. Enrol. Get your schedule.</h1>
- <p><span id="heroCount">Loading</span> programmes across <span id="heroInd">21</span> industries, from Leivotest Trainiversity and the Foundation for Health and Social Care Professionals Initiative. See exactly what it costs before you commit.</p>
- <div class="nsqbadge"><span class="nsqdot"></span><b>All programmes are built to NBTE NSQ Framework standards</b></div>
+ <div class="heroBody">
+  <h1>Find your programme. Enrol. Get your schedule.</h1>
+  <p><span id="heroCount">Loading</span> programmes across <span id="heroInd">21</span> industries, from Leivotest Trainiversity and the Foundation for Health and Social Care Professionals Initiative. See exactly what it costs before you commit.</p>
+  <div class="nsqbadge"><span class="nsqdot"></span><b>All programmes are built to NBTE NSQ Framework standards</b></div>
+ </div>
  <div id="intakeBanner" class="intakeBanner"></div>
- <div class="steps">
-  <div class="step"><b>1</b> Choose an industry</div>
-  <div class="step"><b>2</b> Pick your programme and mode</div>
-  <div class="step"><b>3</b> Complete your details</div>
-  <div class="step"><b>4</b> Pay and receive your schedule</div>
+ <div class="heroBody">
+  <div class="steps">
+   <div class="step"><b>1</b> Choose an industry</div>
+   <div class="step"><b>2</b> Pick your programme and mode</div>
+   <div class="step"><b>3</b> Complete your details</div>
+   <div class="step"><b>4</b> Pay and receive your schedule</div>
+  </div>
  </div>
 </div></div>
 
@@ -506,6 +518,8 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
     </fieldset>
 
     <fieldset><legend>Sponsor's details <span class="opt">(if someone is paying for you)</span></legend>
+     <label class="chk" style="margin-bottom:12px"><input type="checkbox" id="fSelfSponsor"> I am my own sponsor (I am paying for myself)</label>
+     <div id="sponsorFields">
      <div class="f3">
       <div class="fg"><label class="fl" for="fSpTitle">Title</label><select id="fSpTitle" class="titleSel"></select></div>
       <div class="fg" style="grid-column:span 2"><label class="fl" for="fSpName">Full name</label><input id="fSpName"></div></div>
@@ -519,6 +533,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
      <div class="f2">
       <div class="fg"><label class="fl" for="fSpTg">Telegram</label><input id="fSpTg" type="tel"></div>
       <div class="fg"><label class="fl" for="fSpEmail">Email</label><input id="fSpEmail" type="email"></div></div>
+     </div>
     </fieldset>
 
     <fieldset><legend>Emergency contact</legend>
@@ -619,6 +634,15 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");cle
  const b=$("themeBtn"),sy=()=>b.textContent=document.documentElement.getAttribute("data-theme")==="light"?"Dark mode":"Light mode";sy();
  b.onclick=()=>{const n=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";
   document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("lt-theme",n)}catch(e){};sy();};})();
+
+/* ---- hero collapse toggle: free up the top of the screen (collapsed by default on phones) ---- */
+(function(){
+ const t=$("heroToggle"); if(!t)return;
+ const set=c=>{document.body.classList.toggle("hero-collapsed",c);t.textContent=c?"Show intro":"Hide intro";};
+ let saved=null; try{saved=localStorage.getItem("lt-hero");}catch(e){}
+ set(saved!==null ? saved==="1" : (window.innerWidth<=560));
+ t.onclick=()=>{const c=!document.body.classList.contains("hero-collapsed");set(c);try{localStorage.setItem("lt-hero",c?"1":"0");}catch(e){}};
+})();
 
 /* ---- location: detected from the browser's own time zone, no third party ---- */
 const AFRICA_NG=["Africa/Lagos"];
@@ -1075,6 +1099,7 @@ function firstTeachingDay(y,m){
 function closeDate(start){
  const c=new Date(start.getFullYear(), start.getMonth(), 0); // last day of month M-1
  c.setDate(c.getDate()-7);
+ c.setHours(23,59,59,999);   // the deadline day stays fully open; it closes at midnight into the next day
  return c;
 }
 /* Intake month M: classes begin on its first teaching day. Registration opens
@@ -1215,6 +1240,11 @@ function updateGate(){
 $("enrolNowBtn").onclick=()=>{
  $("enrolFields").style.display=""; $("feeAside").style.display=""; $("enrolGate").style.display="none";
  $("enrolFields").scrollIntoView({behavior:"smooth",block:"start"});
+};
+$("fSelfSponsor").onchange=function(){
+ const on=this.checked, box=$("sponsorFields");
+ box.style.opacity=on?".45":"1"; box.style.pointerEvents=on?"none":"";
+ box.querySelectorAll("input,select").forEach(el=>{ el.disabled=on; if(on) el.value=""; });
 };
 /* Delivery mode is shown, not chosen. Every format the programme runs in is
    listed; those with a practicum say so. */
@@ -1463,7 +1493,7 @@ function calc(){
   h+=`<p class="note">Paying in full today would be ${money(full,r.c)}, ${money(r.total-full,r.c)} less. You can switch above at any time.</p>`;
   h+=`<div class="sched"><h4>Payment schedule</h4>`+r.sched.map(s=>
    `<div class="si${s.now?" now":""}"><div>Installment ${s.n}<small>${s.label}</small></div><b>${money(s.amount,r.c)}</b></div>`).join("")+`</div>`;
-  h+=`<p class="note">Your full cost, including any apprenticeship fee and the one-off fees, is shared equally across the ${r.installN} installments. Reminders go out 14, 7 and 2 days before each due date.</p>`;
+  h+=`<p class="note">Your full cost, including the one-off fees, is shared equally across the ${r.installN} installments. Reminders go out 14, 7 and 2 days before each due date.</p>`;
  } else if(r.allStandard && r.items.some(x=>x.ni>1)){
   // installments exist but not chosen
  } else if(!r.allStandard){
