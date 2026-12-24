@@ -113,6 +113,7 @@
         <button class="sidebtn" data-t="staff">Staff applications</button>
         <button class="sidebtn" data-t="gen">Materials generator</button>
         <button class="sidebtn" data-t="results">Assessment results</button>
+        <button class="sidebtn" data-t="appr">Apprenticeship</button>
       </div>
       <div class="main">
 
@@ -160,6 +161,33 @@
       <label>Session ID</label><input id="resSid" placeholder="paste a session id">
       <button class="btn sm" id="btnRes" style="margin-top:8px">Show scoreboard</button>
       <div id="resBox"></div>
+    </div>
+
+    <!-- Apprenticeship -->
+    <div class="card hide" id="pane-appr">
+      <h3>Apprenticeship &amp; services</h3>
+      <p class="muted">Candidate service requests, their placements, and the reports they send in. Amounts tied to apprenticeship stay in the backend, never shown to candidates.</p>
+
+      <h4>Service requests</h4>
+      <div id="svcAdmin"><p class="muted">Loading…</p></div>
+
+      <h4 style="margin-top:18px">Recent apprenticeship reports</h4>
+      <div id="repAdmin"><p class="muted">Loading…</p></div>
+
+      <h4 style="margin-top:18px">Set or update a placement</h4>
+      <p class="muted">Paste a candidate's student ID, fill in where they serve, and save. The candidate then sees it on their Practicum board.</p>
+      <label>Student ID</label><input id="plStu" placeholder="student uuid">
+      <label>Trade</label><input id="plTrade" placeholder="e.g. Solar &amp; Inverter Installation">
+      <label>Host / centre</label><input id="plHost">
+      <label>Master</label><input id="plMaster">
+      <label>Host address</label><input id="plAddr">
+      <label>Start date</label><input id="plStart" type="date">
+      <label>End date</label><input id="plEnd" type="date">
+      <label>Months</label><input id="plMonths" type="number" min="0">
+      <label>Status</label>
+      <select id="plStatus"><option value="proposed">Proposed</option><option value="active">Active</option><option value="completed">Completed</option><option value="ended">Ended</option></select>
+      <button class="btn full" id="btnPl" style="margin-top:10px">Save placement</button>
+      <div class="msg" id="plMsg"></div>
     </div>
 
       </div><!-- /main -->
@@ -240,8 +268,52 @@ async function afterLogin(){
 $("tabs").addEventListener("click", e=>{
   if(!e.target.dataset.t) return;
   document.querySelectorAll(".sidebtn").forEach(t=>t.classList.toggle("on", t===e.target));
-  ["invites","staff","gen","results"].forEach(p=> $("pane-"+p).classList.toggle("hide", p!==e.target.dataset.t));
+  ["invites","staff","gen","results","appr"].forEach(p=> $("pane-"+p).classList.toggle("hide", p!==e.target.dataset.t));
+  if(e.target.dataset.t==="appr") loadApprAdmin();
 });
+
+// ---- Apprenticeship admin ----
+function loadApprAdmin(){ if(!sb) return; loadSvcAdmin(); loadRepAdmin(); }
+async function loadSvcAdmin(){
+  const w=$("svcAdmin"); const { data, error }=await sb.rpc("admin_service_requests",{p_status:null});
+  if(error){ w.innerHTML=`<p class="muted">${esc(error.message)}</p>`; return; }
+  if(!data||!data.length){ w.innerHTML='<p class="muted">No requests.</p>'; return; }
+  w.innerHTML=data.map(r=>`<div class="row" style="justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:9px 0">
+    <div><strong>${esc(r.student_name)}</strong> — ${esc(r.kind)}${r.target?' · '+esc(r.target):''}<br>
+    <span class="muted">${esc(r.status)} · ${new Date(r.created_at).toLocaleDateString()}</span></div>
+    <div class="row" style="gap:4px">
+      <button class="btn sm" data-sid="${r.id}" data-st="in_review">Reviewing</button>
+      <button class="btn sm" data-sid="${r.id}" data-st="ready">Ready</button>
+      <button class="btn sm" data-sid="${r.id}" data-st="declined">Decline</button>
+    </div></div>`).join("");
+}
+async function loadRepAdmin(){
+  const w=$("repAdmin"); const { data, error }=await sb.rpc("admin_placement_reports",{p_student:null});
+  if(error){ w.innerHTML=`<p class="muted">${esc(error.message)}</p>`; return; }
+  if(!data||!data.length){ w.innerHTML='<p class="muted">No reports yet.</p>'; return; }
+  w.innerHTML=data.slice(0,20).map(r=>`<div style="border-bottom:1px solid var(--line);padding:9px 0">
+    <strong>${esc(r.student_name)}</strong> · ${esc(r.period||"")} · ${r.hours||0} hrs<br>
+    <span class="muted">${esc(r.skills||r.tasks||"")}</span></div>`).join("");
+}
+$("svcAdmin").addEventListener("click", async e=>{
+  const id=e.target.dataset.sid; if(!id) return;
+  e.target.disabled=true;
+  const { error }=await sb.rpc("admin_set_service_status",{p_id:id,p_status:e.target.dataset.st});
+  if(error){ e.target.disabled=false; return; }
+  loadSvcAdmin();
+});
+$("btnPl").onclick=async()=>{
+  const p={ student_id:$("plStu").value.trim(), trade:$("plTrade").value.trim(), months:$("plMonths").value.trim(),
+    host_name:$("plHost").value.trim(), master_name:$("plMaster").value.trim(), host_address:$("plAddr").value.trim(),
+    start_date:$("plStart").value, end_date:$("plEnd").value, status:$("plStatus").value };
+  if(!p.student_id){ show($("plMsg"),"err","Student ID is required."); return; }
+  $("btnPl").disabled=true;
+  const { error }=await sb.rpc("admin_upsert_placement",{p});
+  $("btnPl").disabled=false;
+  if(error){ show($("plMsg"),"err",error.message); return; }
+  show($("plMsg"),"ok","Placement saved. The candidate will see it on their Practicum board.");
+  ["plStu","plTrade","plHost","plMaster","plAddr","plMonths"].forEach(id=>$(id).value="");
+};
 
 // ---- Candidate invitations ----
 async function loadInvites(){
