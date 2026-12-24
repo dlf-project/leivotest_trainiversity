@@ -86,6 +86,8 @@ header{background:var(--deep);border-bottom:1px solid var(--line);position:stick
 @media(prefers-reduced-motion:reduce){.hfw,.hfspark{animation:none;opacity:.1}}
 /* hero collapse toggle: free up the top of the screen */
 body.hero-collapsed .heroBody,body.hero-collapsed .heroFx{display:none}
+body.enrol-focus #searchSec,body.enrol-focus #indsSec,body.enrol-focus #browse{display:none}
+#focusToggle{margin-top:6px}
 body.hero-collapsed .hero{padding-top:14px;padding-bottom:6px}
 /* NBTE NSQ standards badge */
 .nsqbadge{display:inline-flex;align-items:center;gap:9px;margin:14px 0 2px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);background:rgba(201,150,43,.12);color:#fff;font-size:13px}
@@ -368,7 +370,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
  </div>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap">
+<section id="indsSec" style="padding-top:0"><div class="wrap">
  <div class="sechead"><div><div class="eyebrow">Step 1</div><h2>Select from industry</h2></div>
   <p id="indHint">Pick an industry to see its programmes, or search above to look across all of them.</p>
   <button class="collapsebtn" id="indToggle" type="button" aria-expanded="true">Hide</button></div>
@@ -421,7 +423,8 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
 <section id="enrolSec"><div class="wrap">
  <div class="enrol">
   <div class="ehead"><h2>Application &amp; Enrolment</h2>
-   <p>Fields marked <span class="req">*</span> are required. Your fees update live.</p></div>
+   <p>Fields marked <span class="req">*</span> are required. Your fees update live.</p>
+   <button class="collapsebtn" id="focusToggle" type="button">Hide catalogue, focus on form</button></div>
   <div class="ebody">
    <form class="eform" id="form" novalidate>
     <fieldset><legend>Your programmes</legend>
@@ -1196,8 +1199,10 @@ function select(id){
             toast("Added: "+e.t); }
  else toast("Already in your list: "+e.t);
  activate(idx);
+ if(window.innerWidth<=760){ document.body.classList.add("enrol-focus"); setFocusLabel(); }
  $("enrolSec").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function setFocusLabel(){ const b=$("focusToggle"); if(b) b.textContent=document.body.classList.contains("enrol-focus")?"Show catalogue to add another":"Hide catalogue, focus on form"; }
 function activeItem(){ return state.basket[state.active]||null; }
 function activate(idx){
  state.active=idx;
@@ -1253,6 +1258,11 @@ function updateGate(){
 $("enrolNowBtn").onclick=()=>{
  $("enrolFields").style.display=""; $("feeAside").style.display=""; $("enrolGate").style.display="none";
  $("enrolFields").scrollIntoView({behavior:"smooth",block:"start"});
+};
+$("focusToggle").onclick=()=>{
+ document.body.classList.toggle("enrol-focus"); setFocusLabel();
+ if(document.body.classList.contains("enrol-focus")) $("enrolSec").scrollIntoView({behavior:"smooth",block:"start"});
+ else $("searchSec").scrollIntoView({behavior:"smooth",block:"start"});
 };
 $("fSelfSponsor").onchange=function(){
  const on=this.checked, box=$("sponsorFields");
@@ -1752,16 +1762,21 @@ function fillCountry(sel,blank){
  sel.innerHTML=`<option value="">${blank}</option>`+
   COUNTRIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
 }
+const NATIONALITIES=["Afghan","Ålandish","Albanian","Algerian","American","American Islander","American Samoan","Andorran","Angolan","Anguillian","Antarctican","Antiguan, Barbudan","Argentine","Armenian","Aruban","Australian","Austrian","Azerbaijani","Bahamian","Bahraini","Bangladeshi","Barbadian","Belarusian","Belgian","Belizean","Beninese","Bermudian","Bhutanese","Bolivian","Bosnian, Herzegovinian","Brazilian","British","Bruneian","Bulgarian","Burkinabe","Burmese","Burundian","Cambodian","Cameroonian","Canadian","Cape Verdian","Caymanian","Central African","Chadian","Channel Islander","Chilean","Chinese","Christmas Islander","Cocos Islander","Colombian","Comoran","Congolese","Cook Islander","Costa Rican","Croatian","Cuban","Curaçaoan","Cypriot","Czech","Danish","Djibouti","Dominican","Dutch","East Timorese","Ecuadorean","Egyptian","Emirati","Equatorial Guinean","Eritrean","Estonian","Ethiopian","Falkland Islander","Faroese","Fijian","Filipino","Finnish","French","French Polynesian","Gabonese","Gambian","Georgian","German","Ghanaian","Gibraltar","Greek","Greenlandic","Grenadian","Guadeloupian","Guamanian","Guatemalan","Guianan","Guinea-Bissauan","Guinean","Guyanese","Haitian","Heard and McDonald Islander","Honduran","Hong Konger","Hungarian","I-Kiribati","Icelander","Indian","Indonesian","Iranian","Iraqi","Irish","Israeli","Italian","Ivorian","Jamaican","Japanese","Jordanian","Kazakhstani","Kenyan","Kirghiz","Kittitian or Nevisian","Kosovar","Kuwaiti","Laotian","Latvian","Lebanese","Liberian","Libyan","Liechtensteiner","Lithuanian","Luxembourger","Macanese","Macedonian","Mahoran","Malagasy","Malawian","Malaysian","Maldivan","Malian","Maltese","Manx","Marshallese","Martinican","Mauritanian","Mauritian","Mexican","Micronesian","Moldovan","Monegasque","Mongolian","Montenegrin","Montserratian","Moroccan","Mosotho","Motswana","Mozambican","Namibian","Nauruan","Nepalese","New Caledonian","New Zealander","Ni-Vanuatu","Nicaraguan","Nigerian","Nigerien","Niuean","Norfolk Islander","North Korean","Norwegian","Omani","Pakistani","Palauan","Palestinian","Panamanian","Papua New Guinean","Paraguayan","Peruvian","Pitcairn Islander","Polish","Portuguese","Puerto Rican","Qatari","Réunionese","Romanian","Russian","Rwandan","Sahrawi","Saint Barthélemy Islander","Saint Helenian","Saint Lucian","Saint Martin Islander","Saint Vincentian","Saint-Pierrais, Miquelonnais","Salvadoran","Sammarinese","Samoan","Sao Tomean","Saudi Arabian","Senegalese","Serbian","Seychellois","Sierra Leonean","Singaporean","Slovak","Slovene","Solomon Islander","Somali","South African","South Georgian South Sandwich Islander","South Korean","South Sudanese","Spanish","Sri Lankan","St. Maartener","Sudanese","Surinamer","Swazi","Swedish","Swiss","Syrian","Tadzhik","Taiwanese","Tanzanian","Thai","Togolese","Tokelauan","Tongan","Trinidadian","Tunisian","Turkish","Turkmen","Turks and Caicos Islander","Tuvaluan","Ugandan","Ukrainian","Uruguayan","Uzbekistani","Vatican","Venezuelan","Vietnamese","Virgin Islander","Wallis and Futuna Islander","Yemeni","Zambian","Zimbabwean"];
+function fillNationality(sel,blank){
+ sel.innerHTML=`<option value="">${blank}</option>`+
+  NATIONALITIES.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+}
 function initGeo(){
  fillCountry($("fCountry"),"Select your country…");
- fillCountry($("fNat"),"Select your nationality…");
+ fillNationality($("fNat"),"Select your nationality…");
  fillCountry($("fSpCountry"),"Select…");
  fillCountry($("fEmCountry"),"Select…");
  document.querySelectorAll(".titleSel").forEach(sel=>{
   sel.innerHTML=TITLES.map(t=>`<option value="${t}">${t||"Title"}</option>`).join("");
  });
  // pre-select the detected country where we can
- if(state.region==="NG"){ $("fCountry").value="Nigeria"; $("fNat").value="Nigeria"; }
+ if(state.region==="NG"){ $("fCountry").value="Nigeria"; $("fNat").value="Nigerian"; }
  $("fCountry").onchange=syncState;
  syncState();
 }
