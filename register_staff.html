@@ -94,6 +94,7 @@
       <h2>Location</h2>
       <div class="two">
         <div><label>Country</label><select id="country"></select></div>
+        <div><label>Nationality</label><select id="nationality"></select></div>
         <div><label>State / Province</label><span id="stateWrap"></span></div>
       </div>
     </div>
@@ -178,6 +179,7 @@ let step=0; const LAST=5;
 
 // populate static selects
 $("country").innerHTML = Object.keys(WORLD).sort().map(c=>`<option ${c==="Nigeria"?"selected":""}>${c}</option>`).join("");
+$("nationality").innerHTML = '<option value="">Select your nationality…</option>'+Object.keys(WORLD).sort().map(c=>`<option ${c==="Nigeria"?"selected":""}>${c}</option>`).join("");
 $("industry").innerHTML += Object.keys(IND_SUBS).map(i=>`<option>${i}</option>`).join("");
 $("idType").innerHTML = ID_TYPES.map(t=>`<option>${t}</option>`).join("");
 $("rel").innerHTML = RELATIONSHIPS.map(r=>`<option>${r}</option>`).join("");
@@ -259,6 +261,7 @@ function buildReview(){
   rows.push(["Gender",$("gender").value],["Date of birth",$("dob").value+(age&&age!=="—"?"  (age "+age+")":"")],
     ["Industry",$("industry").value],["Areas of practice",subs.join(", ")||"—"],
     ["Country",$("country").value],["State/Province",$("state")?$("state").value:""],
+    ["Nationality",$("nationality").value],
     [centre()?"Centre address":"Address",$("address").value],
     ["Why join",$("why").value],["Expectations",$("expect").value],
     ["Referred by",$("referrer").value],["Relationship",rel],
@@ -296,7 +299,7 @@ $("btnSubmit").onclick=async()=>{
       gender:$("gender").value, dob:$("dob").value, age:(ageTxt&&ageTxt!=="—")?ageTxt:"",
       centre_name:centre()?$("centre").value.trim():"", industry:$("industry").value,
       areas:subs.join(", "), subcategories:subs,
-      country:$("country").value, state:$("state")?$("state").value.trim():"", address:$("address").value.trim(),
+      country:$("country").value, state:$("state")?$("state").value.trim():"", nationality:$("nationality").value, address:$("address").value.trim(),
       bio:$("bio").value.trim(), why_join:$("why").value.trim(), expectations:$("expect").value.trim(),
       referrer:$("referrer").value.trim(), relationship:rel,
       phone:$("phone").value.trim(), email:$("email").value.trim(),
