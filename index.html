@@ -1579,6 +1579,7 @@ function payload(r){
  const shared={
   "Timestamp":now,"Full name":$("fName").value.trim(),
   "Additional Information":$("fExtra").value.trim(),
+  "Self Sponsor":($("fSelfSponsor")&&$("fSelfSponsor").checked)?"Yes":"No",
   "Sponsor Title":$("fSpTitle").value,"Sponsor Name":$("fSpName").value.trim(),
   "Sponsor Relationship":$("fSpRel").value.trim(),"Sponsor Address":$("fSpAddr").value.trim(),
   "Sponsor Country":$("fSpCountry").value,"Sponsor Tel":$("fSpTel").value.trim(),
@@ -1716,10 +1717,17 @@ async function submit(){
  const r=compute(),rows=payload(r),lead=rows[0];
  const amt=r.useInst?r.sched[0].amount:r.total;
  const b=$("payBtn");b.disabled=true;b.textContent="Please wait…";
- try{ lead._files=await collectFiles(); }catch(e){ console.warn("file read failed",e); }
- // Save every programme row (lead carries the files) before any money moves.
+ // Save the enrolment row(s) first: small and reliable.
  await postAll(rows);
- delete lead._files;
+ // Then send the uploaded files in their OWN request, tied to the lead by
+ // Registration ID. Decoupling means a big or flaky upload never costs the row.
+ try{
+  const _files=await collectFiles();
+  if(_files.photo||_files.id||_files.creds.length||_files.workrefs.length){
+   await post({action:"files","Registration ID":lead["Registration ID"],
+     "Full name":lead["Full name"],"ID Document Type":lead["ID Document Type"],_files:_files});
+  }
+ }catch(e){ console.warn("file read/send failed",e); }
  if(typeof PaystackPop==="undefined"){b.disabled=false;calc();
   toast("Your application is saved, but the payment library did not load. Check your connection and try again.");return;}
  const progList=rows.map(x=>x["Programme ID"]).join(", ");
