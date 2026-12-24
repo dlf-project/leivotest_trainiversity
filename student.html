@@ -302,6 +302,7 @@
   .ab-overdue,.ab-retake_required,.ab-retake_declined{background:#fdeaea;color:#a12626}
   .ab-overdue_paid,.ab-awaiting_retake{background:#fff4e0;color:#8a5a00}
   .ab-passed{background:#e4f3ea;color:#176a3a}
+  .ab-upcoming{background:#eef2f7;color:#445}
   .awarn{font-size:12.5px;color:#a12626;margin-top:6px}
   .ameta{font-size:12.5px;color:var(--muted);margin-top:4px}
 </style>
@@ -556,6 +557,7 @@ $("btnAr") && ($("btnAr").onclick=submitReport);
 // ---- dashboard sidebar ----
 // ================= Assessments =================
 const CONSEQUENCE = {
+  upcoming:"Opens on the class date. You then have five days to sit and pass it. Prepare ahead.",
   due:"Sit this within the window. Missing it makes it overdue and adds a penalty fee before it will open.",
   overdue:"Overdue. A penalty fee applies before this assessment will open. Unsat assessments count against your completion and can affect your eligibility for the final examination.",
   overdue_paid:"Penalty paid. You can sit this now.",
@@ -565,6 +567,7 @@ const CONSEQUENCE = {
   passed:"Passed. Nothing more to do here."
 };
 function assessAction(a){
+  if(a.state==="upcoming"){ const open=new Date(new Date(a.due_at).getTime()-5*86400000); return `<span class="ameta">Opens ${dShort(open)}</span>`; }
   if(a.state==="passed") return '<span class="abadge ab-passed">Passed</span>';
   if(a.state==="awaiting_retake") return '<button class="btn ghost" disabled>Awaiting approval</button>';
   if(a.state==="retake_required"||a.state==="retake_declined")
