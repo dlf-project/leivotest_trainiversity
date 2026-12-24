@@ -56,6 +56,14 @@
   .chip.future{background:#e7f3ec;color:var(--ok);} .chip.past{background:#eef1ef;color:var(--muted);}
   .hide{display:none;} .muted{color:var(--muted);font-size:12.5px;}
   .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:18px;}
+  .help{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;
+    background:#0E3B2E;color:#fff;font-size:11px;font-weight:700;cursor:help;margin-left:5px;position:relative;
+    vertical-align:middle;user-select:none}
+  .help:hover::after,.help.on::after{content:attr(data-tip);position:absolute;left:50%;top:150%;transform:translateX(-50%);
+    width:250px;max-width:70vw;background:#1a2b24;color:#fff;font-size:12px;font-weight:400;line-height:1.45;
+    padding:9px 11px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:60;white-space:normal;text-align:left}
+  .help:hover::before,.help.on::before{content:"";position:absolute;left:50%;top:138%;transform:translateX(-50%);
+    border:6px solid transparent;border-bottom-color:#1a2b24;z-index:60}
 </style>
 </head>
 <body>
@@ -181,7 +189,7 @@
 
     <!-- Scheduler -->
     <div class="card hide" id="pane-sch">
-      <h3>Scheduler</h3>
+      <h3>Scheduler <span class="help" tabindex="0" data-tip="Set when each class holds. The schedule drives your students' quizzes: a course quiz opens on the class date and is due 5 days later. Keep dates accurate so due dates and overdue penalties are fair.">?</span></h3>
       <p class="muted">Course codes with their dates. Green = upcoming, grey = delivered or past. Adjust any time.</p>
       <div id="schList"></div>
       <h3 style="margin-top:16px">Auto-build a schedule</h3>
@@ -241,6 +249,14 @@ const SUPABASE_URL="https://rhvoqrtrvtalnfovmlge.supabase.co";
 const SUPABASE_ANON="sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
 let sb=null; try{ if(window.supabase) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){}
 const $=id=>document.getElementById(id);
+// Help tooltips (the in-app manual): hlp("explanation") renders a ? that shows the text on hover or tap.
+function hlp(t){ return `<span class="help" tabindex="0" data-tip="${String(t).replace(/"/g,'&quot;')}">?</span>`; }
+function fmtDMY(x){ try{ return new Date(x).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return x; } }
+function fmtDMYd(x){ try{ return new Date(x).toLocaleDateString('en-GB'); }catch(e){ return x; } }
+document.addEventListener("click", e=>{
+  document.querySelectorAll(".help.on").forEach(h=>{ if(h!==e.target) h.classList.remove("on"); });
+  if(e.target.classList && e.target.classList.contains("help")) e.target.classList.toggle("on");
+});
 const show=(el,cls,t)=>{el.className="msg "+cls;el.textContent=t;};
 const hide=el=>el.classList.add("hide"), unhide=el=>el.classList.remove("hide");
 let me=null, students=[];
@@ -331,10 +347,10 @@ $("btnPw").onclick = async () => {
   const okSame = error && /different from the old|same.*password|should be different/i.test(error.message||"");
   if(error && !okSame){ $("btnPw").disabled=false; show($("pwMsg"),"err",error.message); return; }
   try{ await sb.rpc("staff_mark_ready"); }catch(e){}
-  // Sign out and return to sign in, so they log in cleanly with the new password.
-  show($("pwMsg"),"ok","Password set. Please sign in with your new password.");
-  try{ await sb.auth.signOut(); }catch(e){}
-  setTimeout(()=>location.reload(), 1000);
+  // Proceed straight in using the local flag — no DB re-read, so a missed flag
+  // write can never bounce back to this screen.
+  me.first_login_done=true; $("btnPw").disabled=false;
+  show($("pwMsg"),"ok","Password saved."); hide($("pwchange")); gate();
 };
 $("pwToLogin").onclick = async (e)=>{ e.preventDefault(); try{ await sb.auth.signOut(); }catch(_){} location.reload(); };
 
@@ -410,17 +426,21 @@ async function loadProgramme(){
 async function loadCourses(prog){
   const { data } = await sb.rpc("staff_courses",{p_programme:prog});
   const courses=data||[];
-  $("attCourse").innerHTML = courses.map(c=>`<option value="${c.id}">${c.course_code} — ${new Date(c.scheduled_at).toLocaleDateString()}</option>`).join("")
+  $("attCourse").innerHTML = courses.map(c=>`<option value="${c.id}">${c.course_code} — ${fmtDMYd(c.scheduled_at)}</option>`).join("")
      || '<option value="">No courses scheduled</option>';
   $("attCourse").onchange = loadAttendance;
   if(courses.length) loadAttendance();
   // scheduler list
-  $("schList").innerHTML = courses.length ? `<table><tr><th>Code</th><th>Date / time</th><th></th><th></th></tr>`+
+  $("schList").innerHTML = courses.length ? `<table><tr>
+      <th>Code ${hlp("The unit code for this class. Course quizzes are tied to this code, and a quiz falls due 5 days after the class date below.")}</th>
+      <th>Date / time ${hlp("When this class is scheduled to hold (dd/mm/yyyy). This date drives the quiz: it opens on the class date and is due 5 days later, after which it is overdue and carries a penalty for the student.")}</th>
+      <th>New date ${hlp("To move a class, pick a new date and time here, then press Reschedule. Moving the class also shifts its quiz due date by the same amount.")}</th>
+      <th>Status ${hlp("Press Mark delivered once the class has been taught. Delivered classes turn grey. This is a record of what has actually been held.")}</th></tr>`+
     courses.map(c=>`<tr><td><b>${c.course_code}</b></td>
-      <td><span class="chip ${c.state}">${new Date(c.scheduled_at).toLocaleString()}</span></td>
+      <td><span class="chip ${c.state}">${fmtDMY(c.scheduled_at)}</span></td>
       <td><input type="datetime-local" data-rs="${c.id}" style="padding:5px;font-size:12px;max-width:190px"></td>
       <td class="row">
-        <button class="btn sm" data-save="${c.id}">Move</button>
+        <button class="btn sm" data-save="${c.id}">Reschedule</button>
         ${c.delivered?'<span class="muted">delivered</span>':`<button class="btn sec sm" data-deliv="${c.id}">Mark delivered</button>`}
       </td></tr>`).join("")+`</table>` : '<p class="muted">Nothing scheduled yet. Use the auto-build below.</p>';
 }
@@ -449,7 +469,7 @@ $("pane-sch").addEventListener("click", async e=>{
     const inp=document.querySelector(`[data-rs="${e.target.dataset.save}"]`);
     if(!inp.value){ show($("schMsg"),"err","Pick a new date and time first."); return; }
     const { error } = await sb.rpc("reschedule_course",{p_id:e.target.dataset.save, p_when:new Date(inp.value).toISOString()});
-    show($("schMsg"), error?"err":"ok", error?error.message:"Moved."); if(!error) loadCourses($("prog").value);
+    show($("schMsg"), error?"err":"ok", error?error.message:"Rescheduled."); if(!error) loadCourses($("prog").value);
   }
   if(e.target.dataset.deliv){
     const { error } = await sb.rpc("mark_delivered",{p_id:e.target.dataset.deliv});
@@ -469,7 +489,7 @@ $("btnAuto").onclick = async () => {
 async function loadExams(prog){
   const { data } = await sb.rpc("staff_exams",{p_programme:prog});
   $("examList").innerHTML = (data&&data.length) ? `<table><tr><th>Title</th><th>Starts</th><th>Status</th><th>Roster</th><th></th></tr>`+
-    data.map(x=>`<tr><td>${x.title||"(untitled)"}</td><td>${new Date(x.scheduled_start).toLocaleString()}</td>
+    data.map(x=>`<tr><td>${x.title||"(untitled)"}</td><td>${fmtDMY(x.scheduled_start)}</td>
       <td>${x.status}</td><td>${x.roster}</td>
       <td class="row"><button class="btn sec sm" data-board="${x.id}">Scoreboard</button>
       ${x.status!=="closed"?`<button class="btn sm" data-close="${x.id}">Close</button>`:""}</td></tr>`).join("")
