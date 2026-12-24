@@ -142,6 +142,7 @@
     <div class="pwwrap"><input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat it"><button type="button" class="pwtog" data-for="pw2">Show</button></div>
     <button class="btn" id="btnPw">Save password</button>
     <div class="msg" id="pwMsg"></div>
+    <p class="lead" style="margin-top:12px"><a href="#" id="pwToLogin">Back to sign in</a></p>
   </div>
 </div>
 
@@ -423,10 +424,13 @@ $("btnPw").onclick = async () => {
   const okSame = error && /different from the old|same.*password|should be different/i.test(error.message||"");
   if(error && !okSame){ $("btnPw").disabled=false; msg($("pwMsg"), error.message); return; }
   try{ await sb.rpc("student_mark_ready"); }catch(e){}
-  if(ME) ME.first_login_done=true;
-  $("btnPw").disabled=false;
-  msg($("pwMsg"),"Password saved.",true); setTimeout(route,600);
+  // Sign out and return to sign in, so they log in cleanly with the new password.
+  msg($("pwMsg"),"Password set. Please sign in with your new password.",true);
+  try{ await sb.auth.signOut(); }catch(e){}
+  ME=null; $("btnPw").disabled=false; $("pw1").value=""; $("pw2").value="";
+  setTimeout(()=>{ show("viewLogin"); $("pw").value=""; msg($("loginMsg"),"Your new password is set. Please sign in.",true); }, 900);
 };
+$("pwToLogin").onclick = async (e)=>{ e.preventDefault(); try{ await sb.auth.signOut(); }catch(_){} ME=null; show("viewLogin"); };
 
 function prefillProfile(me){
   $("p_name").value=me.full_name||""; $("p_phone").value=me.phone||"";
