@@ -1104,6 +1104,7 @@ function closeDate(start){
 }
 /* Intake month M: classes begin on its first teaching day. Registration opens
    on the 1st of (M-1) and closes about ten days before classes. */
+var LATE_FEE_PER_DAY=10000;   // late enrollment fee added per day once a deadline has passed
 function intakeWindows(now){
  for(let k=0;k<14;k++){
   const y=now.getFullYear(),mo=now.getMonth()+k;
@@ -1111,15 +1112,24 @@ function intakeWindows(now){
   const open=new Date(start.getFullYear(),start.getMonth()-1,1);
   const close=closeDate(start);
   if(now>=open && now<=close) return {openNow:true,start,open,close};
+  // Late window: deadline passed but classes have not begun. Enrolment stays open with a daily late fee.
+  if(now>close && now<start){
+   const daysLate=Math.max(1,Math.ceil((now-close)/86400000));
+   return {openNow:true,late:true,daysLate,lateFee:daysLate*LATE_FEE_PER_DAY,start,open,close};
+  }
   if(now<open) return {openNow:false,nextStart:start,nextOpen:open,close};
  }
  return {openNow:false};
 }
+function currentLate(){ const w=intakeWindows(new Date()); return w.late?w:null; }
 function renderIntakeBanner(){
  const el=$("intakeBanner");if(!el)return;
  const w=intakeWindows(new Date());
  const act=`<span class="ib-sp"></span><div class="ib-act"><button class="ib-btn solid" id="subOpen" type="button">Subscribe</button></div>`;
- if(w.openNow){
+ if(w.late){
+  el.className="intakeBanner open";
+  el.innerHTML=`<span class="ib-main ib-red">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Late registration</span><span>The deadline has passed, but you can still enrol with a late fee of ${money(LATE_FEE_PER_DAY,cur())} per day (currently ${money(w.lateFee,cur())}). Classes begin ${dLong(w.start)} · Weekend classes</span>${act}`;
+ }else if(w.openNow){
   el.className="intakeBanner open";
   el.innerHTML=`<span class="ib-main ib-green">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Registration open</span><span>Registration closes ${dLong(w.close)} · Orientation and scheduling, then classes begin ${dLong(w.start)} · Weekend classes</span>${act}`;
  }else{
@@ -1450,7 +1460,10 @@ function compute(){
  const rate=useInst?(INST_INT[installN]||0):0;
  const financed=tuitionSum+upgradeSum+apprSum+oplatSum;   // all programme costs, before interest and one-off fees
  const sur=financed*rate;
- const oneOff=appFee+platFee;
+ const late=currentLate();
+ const lateFee=late?late.lateFee:0;
+ const lateLabel=late?`Late enrollment fee (${MON[late.start.getMonth()]} ${late.start.getFullYear()})`:"";
+ const oneOff=appFee+platFee+lateFee;
  const total=financed+sur+oneOff;                         // the entire payable
  // The ENTIRE total (tuition, apprenticeship, upgrades, fees and any plan adjustment)
  // is shared equally across the installments. First due today, then monthly.
@@ -1464,7 +1477,7 @@ function compute(){
     amount:(i===0)?(total-each*(installN-1)):each, now:i===0});   // first absorbs any rounding remainder
   }
  }
- return {c,items,tuitionSum,upgradeSum,apprSum,oplatSum,financed,appFee,platFee,sur,rate,installN,maxN,oneOff,total,sched,useInst,ceiling,instEligible,allStandard,
+ return {c,items,tuitionSum,upgradeSum,apprSum,oplatSum,financed,appFee,platFee,lateFee,lateLabel,sur,rate,installN,maxN,oneOff,total,sched,useInst,ceiling,instEligible,allStandard,
   // single-item convenience aliases (back-compat with older callers)
   tuition:tuitionSum,app:appFee,plat:platFee,r:items[0].route,upgrade:upgradeSum};
 }
@@ -1486,6 +1499,7 @@ function calc(){
  if(r.useInst && r.sur>0) h+=row("Instalment plan adjustment",r.sur);
  h+=row(r.items.length>1?"Application fee (one per application)":"Application fee",r.appFee);
  h+=row("Platform fee",r.platFee);
+ if(r.lateFee>0) h+=row(r.lateLabel,r.lateFee);
  h+=`<div class="fr tot"><span>${r.useInst?"Total payable":"Total due today"}</span><b>${money(r.total,r.c)}</b></div>`;
  if(r.items.length>1) h+=`<p class="note" style="margin-top:9px">${r.items.length} programmes in one payment. The application and platform fees are charged once for the whole application.</p>`;
  if(r.useInst){
@@ -1602,6 +1616,7 @@ function payload(r){
    "Passport Photo Link":"","ID Document Link":"","Credential Files Link":"","Work References Link":"","Candidate Folder":"",
    // transaction fields: on the lead row only, so the sheet never double-counts
    "Application Fee":lead?r.appFee:0,"Platform Fee":lead?r.platFee:0,"Installment Surcharge":lead?r.sur:0,
+   "Late Enrollment Fee":lead?r.lateFee:0,"Late Enrollment Note":lead?r.lateLabel:"",
    "Industry Practical & Apprenticeship":lead?r.apprSum:0,"Online Platform Fee":lead?r.oplatSum:0,
    "Basic Tuition":lead?r.tuitionSum:0,
    "Nature of payment":lead?(r.useInst?`Installment (${r.installN})`:"Full payment"):("Within basket "+basketId),
