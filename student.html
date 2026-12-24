@@ -166,7 +166,10 @@
       <div><label>State / Region</label><select id="p_state"><option value="">Select state / region</option></select></div>
     </div>
     <div class="row2">
-      <div><label>Highest qualification</label><input id="p_qual" type="text"></div>
+      <div><label>Highest qualification</label>
+        <select id="p_qual"><option value="">Select…</option><option>No formal qualification</option><option>Primary</option>
+          <option>SSCE / WAEC / NECO / NABTEB</option><option>Trade test / City &amp; Guilds</option>
+          <option>NCE / OND</option><option>HND / Bachelor's degree</option><option>Master's degree or higher</option></select></div>
       <div><label>Address</label><input id="p_addr" type="text"></div>
     </div>
     <label class="chk" style="display:flex;align-items:flex-start;gap:8px;margin:14px 0 4px;font-size:13.5px">
@@ -380,6 +383,7 @@ const views = ["viewLogin","viewForgot","viewNewpw","viewPw","viewProfile","view
 function show(v){ views.forEach(x=>$(x).classList.toggle("hide", x!==v)); }
 function msg(el,text,ok){ el.textContent=text; el.className="msg "+(ok?"ok":"err"); }
 let ME = null;  // students row
+let pwJustSet = false;  // once the password is set this session, never bounce back to the change-password screen
 
 async function loadMe(){
   const { data:{ user } } = await sb.auth.getUser();
@@ -398,7 +402,7 @@ async function route(){
   if(!sb){ show("viewLogin"); msg($("loginMsg"),"Still loading. Please refresh the page in a moment."); return; }
   const me = await loadMe();
   if(!me){ show("viewLogin"); msg($("loginMsg"),"You are signed in, but no student profile is linked to this email yet. Please contact the Admin to be enrolled."); return; }
-  if(!me.first_login_done){ show("viewPw"); return; }
+  if(!me.first_login_done && !pwJustSet){ show("viewPw"); return; }
   if(!me.details_updated){ prefillProfile(me); show("viewProfile"); return; }
   renderDash(me); show("viewDash");
 }
@@ -423,7 +427,9 @@ $("btnPw").onclick = async () => {
   // "same as old" is fine for our purpose — the account keeps that password; proceed.
   const okSame = error && /different from the old|same.*password|should be different/i.test(error.message||"");
   if(error && !okSame){ $("btnPw").disabled=false; msg($("pwMsg"), error.message); return; }
+  pwJustSet = true;  // this session is past first-login no matter what the DB says
   try{ await sb.rpc("student_mark_ready"); }catch(e){}
+  try{ const {data:{user}}=await sb.auth.getUser(); if(user) await sb.from("students").update({first_login_done:true}).eq("auth_user_id",user.id); }catch(e){}
   // Proceed straight in using the local flag — do NOT re-read from the DB here,
   // so a slow or missed flag write can never bounce us back to this screen.
   if(ME) ME.first_login_done=true;
@@ -728,6 +734,8 @@ $("btnSaveNew").onclick=async()=>{
   if(a!==b){ msg($("newpwMsg"),"The two passwords do not match."); return; }
   $("btnSaveNew").disabled=true; const { error }=await sb.auth.updateUser({password:a}); $("btnSaveNew").disabled=false;
   if(error){ msg($("newpwMsg"), error.message); return; }
+  pwJustSet = true;  // a recovery/change counts as past first-login for this session
+  try{ await sb.rpc("student_mark_ready"); }catch(e){}
   msg($("newpwMsg"),"Password updated.",true); setTimeout(route,900);
 };
 // ---- forgot password ----
