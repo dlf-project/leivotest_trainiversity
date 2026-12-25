@@ -827,6 +827,13 @@ async function enSubmit(ref){
       "Account Status":"Active", "Profile Created":"Yes",
       "Facilitation Site":"To be assigned", "Program Start date":"To be advised", "Self Sponsor":"No" }; });
   for(const row of rows){ try{ await fetch(SHEET_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)}); }catch(e){} }
+  // One combined receipt for the whole basket (the per-row acks are suppressed by Basket ID).
+  try{
+    const items=ids.map(id=>{ const e=enSel[id]; return { title:(e.cl||e.c||e.t||"Programme"), programme_id:e.i, total:enPrice(e) }; });
+    const grand=items.reduce((s,x)=>s+(+x.total||0),0);
+    await fetch(SHEET_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({ action:"enrol_receipt", email:ME.email||"", full_name:ME.full_name||"", reference:ref, currency:"NGN", grand_total:grand, items })});
+  }catch(e){}
   $("enrollOverlay").classList.add("hide");
   alert("Thank you. Your payment is received and your new programme"+(ids.length>1?"s have":" has")+" been submitted for review. You will get a confirmation email shortly.");
 }
