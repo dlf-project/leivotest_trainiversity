@@ -208,6 +208,7 @@
       <button class="sidebtn" data-d="service">Request service</button>
       <button class="sidebtn" data-d="board">Practicum board</button>
       <button class="sidebtn" data-d="appreport">Apprenticeship report</button>
+      <button class="enrollnew" id="enrollNewBtn" type="button">+ ENROLL NEW PROGRAM</button>
     </div>
     <div class="main">
       <div class="card" id="dpane-overview">
@@ -309,7 +310,49 @@
   .ab-upcoming{background:#eef2f7;color:#445}
   .awarn{font-size:12.5px;color:#a12626;margin-top:6px}
   .ameta{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .enrollnew{margin-top:auto;background:#138a4e;color:#fff;font-weight:800;border:none;border-radius:10px;
+    padding:13px 10px;cursor:pointer;font-size:13px;letter-spacing:.3px;box-shadow:0 3px 10px rgba(19,138,78,.35)}
+  .enrollnew:hover{background:#0f7442}
+  @media(max-width:720px){ .enrollnew{margin-top:8px;width:100%;flex-basis:100%} }
+  .enov{position:fixed;inset:0;background:rgba(8,20,15,.72);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto;z-index:80}
+  .enov.hide{display:none}
+  .enbox{background:#fff;color:#13241d;border-radius:14px;max-width:760px;width:100%;margin:auto;padding:0;box-shadow:0 24px 70px rgba(0,0,0,.45);display:flex;flex-direction:column;max-height:92vh}
+  .enhd{padding:18px 22px 12px;border-bottom:1px solid #e3ebe6}
+  .enhd h3{margin:0 0 8px;color:#0E3B2E}
+  .ensearch{width:100%;padding:10px 12px;border:1px solid #c4d2ca;border-radius:9px;font-size:15px;box-sizing:border-box}
+  .enlist{overflow:auto;padding:8px 22px;flex:1}
+  .enitem{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid #e3ebe6;border-radius:10px;padding:12px 14px;margin:10px 0}
+  .enitem.sel{border-color:#138a4e;background:#eefaf2}
+  .enitem .t{font-weight:700;font-size:14px}
+  .enitem .m{font-size:12.5px;color:#55665e;margin-top:3px}
+  .enitem .pr{font-weight:800;color:#0E3B2E;white-space:nowrap;text-align:right}
+  .enitem .add{margin-top:6px;background:#138a4e;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:12.5px}
+  .enitem.sel .add{background:#a12626}
+  .enft{padding:14px 22px;border-top:1px solid #e3ebe6;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .enft .tot{font-weight:800;font-size:16px;color:#0E3B2E}
+  .enpay{background:#138a4e;color:#fff;font-weight:800;border:none;border-radius:10px;padding:12px 20px;cursor:pointer;font-size:15px}
+  .enpay:disabled{opacity:.55}
+  .enx{background:#fff;border:1px solid #c4d2ca;border-radius:10px;padding:12px 16px;cursor:pointer}
+  @media(max-width:560px){ .enov{padding:0} .enbox{border-radius:0;max-height:100vh;height:100vh} }
 </style>
+<div id="enrollOverlay" class="enov hide">
+  <div class="enbox">
+    <div class="enhd">
+      <h3>Enroll in a new programme</h3>
+      <input class="ensearch" id="enSearch" type="text" placeholder="Search programmes by name or industry…">
+      <div id="enHint" class="ameta" style="margin-top:8px">Type to search, then add one or more programmes.</div>
+    </div>
+    <div class="enlist" id="enList"></div>
+    <div class="enft">
+      <div><div class="ameta" id="enCount">No programmes selected</div><div class="tot" id="enTotal"></div></div>
+      <div style="display:flex;gap:8px">
+        <button class="enx" id="enCancel" type="button">Close</button>
+        <button class="enpay" id="enPay" type="button" disabled>Pay &amp; enroll</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="quizOverlay" class="qoverlay hide">
   <div class="qpanel">
     <div class="qhead"><div><h3 id="qTitle">Assessment</h3><div class="lead" id="qMeta"></div></div>
@@ -365,6 +408,12 @@ const SUPABASE_URL = "https://rhvoqrtrvtalnfovmlge.supabase.co";
 const SUPABASE_ANON = "sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
 // Paystack public (test or live) key for overdue-assessment penalty payments.
 const PAYSTACK_PUBLIC = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
+// Enroll New Program: the enrolment backend (same Apps Script the catalogue uses)
+// and the catalogue data (served alongside the LMS, same origin).
+const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec";
+const CATALOGUE_URL = "catalogue.json";
+const IND_NAMES = {TRN:"Transport, Mobility & Logistics",FSH:"Fashion, Footwear, Leather & Textiles",BTY:"Beauty, Wellness & Personal Care",CON:"Construction & Built Environment",ENR:"Electrical, Energy & Power",FDB:"Food, Catering & Hospitality",AGR:"Agriculture & Agribusiness",AUT:"Automotive & Mechanical Services",CRE:"Creative, Media & Design",HOM:"Home & Facility Services",RET:"Retail, Trade & Commerce",BUS:"Professional & Business Services",ICT:"Information Technology & AI",CYB:"Cybersecurity & Digital Defence",FIN:"Financial Technology",MFG:"Manufacturing, Robotics & Precision Engineering",ADV:"Advanced Computing & Semiconductors",LAB:"Life Sciences & Laboratory",HSC:"Health & Social Care",LIC:"International Licensing & Mobility",LNG:"Languages & International Mobility"};
+const MODE_NAMES = {HYB:"Hybrid",ONL:"Online",CLN:"Clinical hybrid"};
 let sb = null;
 try { if (window.supabase) sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON); } catch(e) { sb = null; }
 
@@ -711,6 +760,76 @@ async function submitQuiz(auto){
 }
 $("qSubmit").onclick=()=>submitQuiz(false);
 $("qCancel").onclick=()=>{ clearInterval(QUIZ.timer); $("quizOverlay").classList.add("hide"); };
+
+// ================= Enroll New Program =================
+let CAT=null, enSel={};
+function enMoney(n){ return "₦"+Number(n||0).toLocaleString(); }
+function enPrice(e){ return (+e.n||0)+(+e.af||0)+(+e.pf||0)+(+e.vf||0); }
+async function loadCatalogue(){ if(CAT) return CAT;
+  try{ const r=await fetch(CATALOGUE_URL,{cache:"no-store"}); CAT=await r.json(); }catch(e){ CAT=[]; }
+  return CAT; }
+function enRender(){
+  const q=($("enSearch").value||"").trim().toLowerCase(), list=$("enList");
+  if(!CAT||!CAT.length){ list.innerHTML='<p class="lead" style="padding:12px 0">Could not load the programme catalogue right now. Please try again.</p>'; return; }
+  if(!q){ list.innerHTML=""; return; }
+  const hits=CAT.filter(e=>(e.t||"").toLowerCase().includes(q)||(IND_NAMES[e.in]||"").toLowerCase().includes(q)).slice(0,40);
+  if(!hits.length){ list.innerHTML='<p class="lead" style="padding:12px 0">No programmes match that search.</p>'; return; }
+  list.innerHTML=hits.map(e=>{ const sel=!!enSel[e.i];
+    return `<div class="enitem ${sel?'sel':''}"><div>
+      <div class="t">${escH(e.t)}</div>
+      <div class="m">${escH(IND_NAMES[e.in]||e.in||"")} &middot; ${escH(MODE_NAMES[e.m]||e.m||"")} &middot; ${escH(e.q||"")} &middot; ${escH(e.w||"")} weeks</div>
+      <button class="add" data-i="${escH(e.i)}">${sel?"Remove":"Add"}</button>
+    </div><div class="pr">${enMoney(enPrice(e))}</div></div>`; }).join("");
+}
+function enUpdateTotal(){
+  const ids=Object.keys(enSel); let tot=0; ids.forEach(id=>tot+=enPrice(enSel[id]));
+  $("enCount").textContent = ids.length?(ids.length+" programme"+(ids.length>1?"s":"")+" selected"):"No programmes selected";
+  $("enTotal").textContent = ids.length?("Total: "+enMoney(tot)):"";
+  $("enPay").disabled = !ids.length;
+}
+$("enrollNewBtn").onclick=async()=>{ enSel={}; $("enSearch").value=""; $("enList").innerHTML=""; enUpdateTotal();
+  $("enrollOverlay").classList.remove("hide"); await loadCatalogue(); };
+$("enCancel").onclick=()=>$("enrollOverlay").classList.add("hide");
+$("enSearch").addEventListener("input", enRender);
+$("enList").addEventListener("click", e=>{ const b=e.target.closest("[data-i]"); if(!b) return;
+  const id=b.dataset.i, item=b.closest(".enitem");
+  if(enSel[id]){ delete enSel[id]; item.classList.remove("sel"); b.textContent="Add"; }
+  else { const e2=CAT.find(x=>x.i===id); if(e2){ enSel[id]=e2; item.classList.add("sel"); b.textContent="Remove"; } }
+  enUpdateTotal(); });
+$("enPay").onclick=()=>{
+  const ids=Object.keys(enSel); if(!ids.length) return;
+  if(!window.PaystackPop || /REPLACE_WITH/.test(PAYSTACK_PUBLIC)){ alert("Online payment is not set up yet (Paystack public key missing). Please contact the office."); return; }
+  let total=0; ids.forEach(id=>total+=enPrice(enSel[id]));
+  $("enPay").disabled=true;
+  const handler=PaystackPop.setup({ key:PAYSTACK_PUBLIC, email:(ME&&ME.email)||"", amount:Math.round(total*100), currency:"NGN",
+    metadata:{ custom_fields:[{display_name:"Purpose",variable_name:"purpose",value:"New programme enrolment ("+ids.length+")"}] },
+    callback:function(resp){ enSubmit(resp.reference); }, onClose:function(){ $("enPay").disabled=false; } });
+  handler.openIframe();
+};
+async function enSubmit(ref){
+  const ids=Object.keys(enSel);
+  const basketId="LVT-TV-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  const multi=ids.length>1, now=new Date();
+  const rows=ids.map((id,i)=>{ const e=enSel[id], total=enPrice(e), regId=multi?basketId+"-"+(i+1):basketId;
+    return { "Timestamp":now.toISOString(), "Registration ID":regId, "Basket ID":basketId, "Basket Size":ids.length,
+      "Full name":ME.full_name||"", "Email":ME.email||"", "Phone":ME.phone||"",
+      "Country":ME.country||"", "State / Region":ME.state_region||"", "Nationality":ME.nationality||"",
+      "Your Address":ME.address||"", "Date of Birth":ME.date_of_birth||"", "Gender":ME.gender||"", "Highest Qualification":ME.highest_qual||"",
+      "Training category":IND_NAMES[e.in]||e.in||"", "Industry":IND_NAMES[e.in]||e.in||"",
+      "Programme ID":e.i, "Program Certificate Name":e.cl||e.c||e.t, "Program Duration":(e.w||"")+" weeks",
+      "Delivery Mode":MODE_NAMES[e.m]||e.m||"", "Qualification Level":e.q||"", "Enrolment Route":"Standard Enrolment",
+      "Awarding Body":e.pv||"", "Series":e.se||"",
+      "Tuition":(+e.n||0), "Application Fee":(+e.af||0), "Platform Fee":(+e.pf||0), "VAT":(+e.vf||0), "Currency":"NGN",
+      "Nature of payment":"Full payment", "TOTAL REQUIRED AMOUNT":total, "FIRST PAID AMOUNT":total, "BALANCE AMOUNT":0,
+      "Installment Count":1, "Installments Paid":1, "Date of payment":now.toISOString().slice(0,10),
+      "Paystack Reference":ref, "Payment Status":"Paid in full",
+      "Consent — Data Processing":"Yes", "Consent — Marketing":"Yes", "Consent Timestamp":now.toISOString(),
+      "Account Status":"Active", "Profile Created":"Yes",
+      "Facilitation Site":"To be assigned", "Program Start date":"To be advised", "Self Sponsor":"No" }; });
+  for(const row of rows){ try{ await fetch(SHEET_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)}); }catch(e){} }
+  $("enrollOverlay").classList.add("hide");
+  alert("Thank you. Your payment is received and your new programme"+(ids.length>1?"s have":" has")+" been submitted for review. You will get a confirmation email shortly.");
+}
 
 $("dtabs").addEventListener("click", e=>{
   if(!e.target.dataset.d) return;
