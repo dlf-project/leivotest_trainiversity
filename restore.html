@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restore Your Record — Leivotest Lifetime Network</title>
+<style>
+  :root{--deep:#0E3B2E;--green:#138a4e;--gold:#C9962B;--ink:#18211d;--muted:#5c6b64;--line:#d6e3db;--bg:#f4f8f6;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:var(--deep);color:#fff;padding:18px 20px}
+  header .t{font-size:13px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;font-weight:700}
+  header .h{font-size:22px;font-weight:800;margin-top:2px}
+  .wrap{max-width:620px;margin:0 auto;padding:18px 16px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 6px 20px rgba(14,59,46,.05)}
+  .welcome h2{margin:0 0 8px;color:var(--deep);font-size:20px}
+  .welcome p{margin:0 0 10px;font-size:15px}
+  .recall{background:#eff4f1;border-left:4px solid var(--gold);padding:12px 14px;border-radius:8px;font-size:14.5px;margin:4px 0 2px}
+  .scorewrap{margin:14px 0 2px}
+  .scoretop{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--deep);margin-bottom:5px}
+  .bar{height:12px;background:#e4ece8;border-radius:7px;overflow:hidden}
+  .bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--deep));transition:width .3s ease}
+  .miss{font-size:12.5px;color:var(--muted);margin-top:7px}
+  label{display:block;font-size:13px;font-weight:700;color:var(--deep);margin:13px 0 4px}
+  input,select{width:100%;padding:11px 12px;border:1px solid #cdd8d2;border-radius:9px;font-size:15px;font-family:inherit;background:#fff}
+  input:focus,select:focus{outline:none;border-color:var(--green)}
+  .file{display:flex;align-items:center;gap:10px}
+  .file .btn{white-space:nowrap}
+  .fname{font-size:12.5px;color:var(--muted)}
+  .btn{background:var(--deep);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn.sec{background:#eef3f0;color:var(--deep);border:1px solid var(--line)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .submit{width:100%;padding:14px;font-size:16px;margin-top:18px}
+  .msg{font-size:13.5px;margin-top:10px}
+  .msg.err{color:#a12626}
+  .ok{display:none;text-align:center;padding:10px 0}
+  .ok h2{color:var(--green)}
+  .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
+  @media (max-width:520px){ .card{padding:16px} header .h{font-size:19px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="t">Leivotest Lifetime Network</div>
+  <div class="h">Restore Your Record</div>
+</header>
+<div class="wrap">
+
+  <div class="card welcome" id="welcomeCard">
+    <h2 id="wTitle">Welcome back</h2>
+    <p id="wLead">Your training with Leivotest is part of our history, and your place here was reserved for you. Restoring your record takes only a few minutes, and it opens verification, transcripts, mentorship, referrals and more.</p>
+    <div class="recall" id="recall" style="display:none"></div>
+  </div>
+
+  <div class="card" id="formCard">
+    <div class="scorewrap">
+      <div class="scoretop"><span>Your record</span><span id="scorePct">0%</span></div>
+      <div class="bar"><span id="scoreBar"></span></div>
+      <div class="miss" id="miss"></div>
+    </div>
+
+    <label for="fPref">Preferred name</label>
+    <input id="fPref" type="text" placeholder="How we should address you">
+    <label for="fName">Full name</label>
+    <input id="fName" type="text" placeholder="Your full name">
+    <label for="fProg">Previous programme</label>
+    <input id="fProg" type="text" placeholder="The programme you trained in">
+    <label for="fPhone">Phone number</label>
+    <input id="fPhone" type="tel" placeholder="Your phone number">
+    <label for="fEmail">Email</label>
+    <input id="fEmail" type="email" placeholder="Your email">
+    <label for="fCert">Your certificate</label>
+    <select id="fCert">
+      <option value="">Select…</option>
+      <option value="certified">I completed and I have my certificate</option>
+      <option value="not-collected">I completed but did not collect my certificate</option>
+      <option value="not-finished">I did not finish my programme</option>
+      <option value="skill-no-cert">I have the skill but never got a certificate</option>
+    </select>
+
+    <label>Upload your ID document</label>
+    <div class="file">
+      <button type="button" class="btn sec" id="idBtn">Choose file</button>
+      <span class="fname" id="idName">No file chosen</span>
+      <input id="fId" type="file" accept="image/*,application/pdf" style="display:none">
+    </div>
+    <label>Upload a passport photograph</label>
+    <div class="file">
+      <button type="button" class="btn sec" id="passBtn">Choose file</button>
+      <span class="fname" id="passName">No file chosen</span>
+      <input id="fPass" type="file" accept="image/*" style="display:none">
+    </div>
+
+    <button class="btn submit" id="submitBtn" type="button">Restore my record</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card ok" id="okCard">
+    <h2>Your request is in</h2>
+    <p>Thank you. We have your request to restore your record. Our team will review it and send your member invitation shortly. Check your email.</p>
+  </div>
+
+  <div class="foot">Leivotest Trainiversity &middot; trainiversity.leivotest.com</div>
+</div>
+
+<script>
+const SHEET_ENDPOINT="https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec";
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const TOKEN=params.get("m")||"";
+let idFile=null, passFile=null;
+
+function jsonp(url){ return new Promise((res)=>{ const cb="cb"+Math.random().toString(36).slice(2);
+  window[cb]=d=>{ res(d); delete window[cb]; const s=$(cb); if(s) s.remove(); };
+  const s=document.createElement("script"); s.id=cb; s.src=url+"&callback="+cb; s.onerror=()=>res(null);
+  document.body.appendChild(s); setTimeout(()=>res(null),8000); }); }
+
+async function loadRecord(){
+  if(!TOKEN) return;
+  const m=await jsonp(SHEET_ENDPOINT+"?action=member&t="+encodeURIComponent(TOKEN));
+  if(!m||!m.email) return;
+  const first=m.preferred||(m.name||"").split(/\s+/)[0]||"";
+  if(first) $("wTitle").textContent="Welcome back, "+first;
+  const bits=[];
+  if(m.programme) bits.push("the "+m.programme);
+  if(m.centre) bits.push("at "+m.centre);
+  if(m.intake) bits.push("during the "+m.intake+" intake");
+  if(bits.length){ $("recall").style.display="block";
+    $("recall").textContent="According to our records, you were with us for "+bits.join(" ")+". Whether you finished, paused, or moved into work afterwards, your record remains part of our history."; }
+  if(m.preferred) $("fPref").value=m.preferred;
+  if(m.name) $("fName").value=m.name;
+  if(m.programme) $("fProg").value=m.programme;
+  if(m.email) $("fEmail").value=m.email;
+  score();
+}
+
+function score(){
+  const items=[
+    ["preferred name",$("fPref").value.trim()],
+    ["full name",$("fName").value.trim()],
+    ["programme",$("fProg").value.trim()],
+    ["phone",$("fPhone").value.trim()],
+    ["email",$("fEmail").value.trim()],
+    ["certificate status",$("fCert").value],
+    ["ID document",idFile?"x":""],
+    ["passport photo",passFile?"x":""]
+  ];
+  const done=items.filter(i=>i[1]).length, pct=Math.round(done/items.length*100);
+  $("scoreBar").style.width=pct+"%"; $("scorePct").textContent=pct+"%";
+  const missing=items.filter(i=>!i[1]).map(i=>i[0]);
+  $("miss").textContent=missing.length?("Still to add: "+missing.join(", ")+"."):"Your record is complete. Thank you.";
+}
+
+["fPref","fName","fProg","fPhone","fEmail","fCert"].forEach(id=>$(id).addEventListener("input",score));
+$("fCert").addEventListener("change",score);
+$("idBtn").onclick=()=>$("fId").click();
+$("passBtn").onclick=()=>$("fPass").click();
+$("fId").onchange=function(){ idFile=this.files[0]||null; $("idName").textContent=idFile?idFile.name:"No file chosen"; score(); };
+$("fPass").onchange=function(){ passFile=this.files[0]||null; $("passName").textContent=passFile?passFile.name:"No file chosen"; score(); };
+
+function b64(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]||""); r.onerror=rej; r.readAsDataURL(f); }); }
+
+$("submitBtn").onclick=async function(){
+  const email=$("fEmail").value.trim(), name=$("fName").value.trim();
+  if(!name){ $("msg").className="msg err"; $("msg").textContent="Please enter your full name."; return; }
+  if(!email||email.indexOf("@")<0){ $("msg").className="msg err"; $("msg").textContent="Please enter a valid email."; return; }
+  this.disabled=true; $("msg").className="msg"; $("msg").textContent="Sending…";
+  const payload={ action:"restore", token:TOKEN, email:email, full_name:name,
+    preferred_name:$("fPref").value.trim(), programme:$("fProg").value.trim(),
+    phone:$("fPhone").value.trim(), certificate_status:$("fCert").value };
+  try{ if(idFile && idFile.size<8*1024*1024) payload._id={name:idFile.name,mime:idFile.type,data:await b64(idFile)}; }catch(e){}
+  try{ if(passFile && passFile.size<8*1024*1024) payload._passport={name:passFile.name,mime:passFile.type,data:await b64(passFile)}; }catch(e){}
+  try{
+    await fetch(SHEET_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    $("formCard").style.display="none"; $("welcomeCard").style.display="none"; $("okCard").style.display="block";
+    window.scrollTo(0,0);
+  }catch(e){ this.disabled=false; $("msg").className="msg err"; $("msg").textContent="Something went wrong. Please try again."; }
+};
+
+loadRecord(); score();
+</script>
+</body>
+</html>
