@@ -1011,7 +1011,7 @@ function sortList(list,how){
 function instBadge(e){
  if(e.ni<2) return `<span class="tag">Full payment only</span>`;
  const c=cur(), p=price(e,null), ratio=(e.n?p/e.n:1);
- const INST_INT={2:0.075,3:0.15,4:0.25}, n=e.ni;
+ const INST_INT=INST_INT_G, n=e.ni;
  const apf=e.ap?Math.round((e.apf||0)*ratio):0;      // apprenticeship fee in display currency
  const opl=e.opf?Math.round((e.opf||0)*ratio):0;     // online platform fee
  const appFee=(state.region==="NG"?e.af:e.au)||0;
@@ -1234,6 +1234,7 @@ function closeDate(start){
 /* Intake month M: classes begin on its first teaching day. Registration opens
    on the 1st of (M-1) and closes about ten days before classes. */
 var LATE_FEE_RATE_PER_DAY=0.01;   // late registration fee: 1% per day, per programme selected, once the deadline has passed
+var INST_INT_G={2:0.075,3:0.15,4:0.25};   // installment surcharge tiers (overridable from the backend Settings sheet)
 function intakeWindows(now){
  for(let k=0;k<14;k++){
   const y=now.getFullYear(),mo=now.getMonth()+k;
@@ -1585,7 +1586,7 @@ function compute(){
  const ceiling=instEligible?Math.min.apply(null,items.map(x=>x.ni)):1;
  // Candidate chooses 2, 3 or 4 installments (up to the programme's ceiling).
  // Plan fee (interest) rises with the count and belongs entirely to the platform.
- const INST_INT={2:0.075,3:0.15,4:0.25};
+ const INST_INT=INST_INT_G;
  // Max installments scale with the money involved (total NGN tuition in the basket):
  //   under 150k -> 2,  150k-349k -> 3,  350k and above -> 4.
  const nTuitionSum=items.reduce((s,x)=>s+(x.nTuition||0),0)+apprSum+oplatSum;
@@ -2001,6 +2002,30 @@ function refreshLive(haveLocal){
 getJSON(CONFIG.CATALOGUE_URL)
  .then(rows=>{applyCatalogue(rows);refreshLive(true);})
  .catch(e=>{console.warn("local catalogue unavailable",e);refreshLive(false);});
+
+/* Live fees from the backend Settings sheet. Any value left blank keeps the built-in
+   default, so the page is safe even if the sheet or endpoint is unreachable. */
+function feeJsonp(url){ return new Promise(function(res){ var cb="fcb"+Math.random().toString(36).slice(2);
+  window[cb]=function(d){ res(d); delete window[cb]; var s=document.getElementById(cb); if(s) s.remove(); };
+  var s=document.createElement("script"); s.id=cb; s.src=url+"&callback="+cb; s.onerror=function(){res(null);};
+  document.body.appendChild(s); setTimeout(function(){res(null);},8000); }); }
+function applyFeeSettings(){
+  feeJsonp(CONFIG.SHEET_ENDPOINT+"?action=settings").then(function(s){
+    if(!s) return;
+    var num=function(v){ return (v!==null && v!=="" && !isNaN(v)) ? Number(v) : null; };
+    var v;
+    if((v=num(s.late_fee_rate_per_day))!==null) LATE_FEE_RATE_PER_DAY=v;
+    if((v=num(s.platform_fee_ngn))!==null) META.pNGN=v;
+    if((v=num(s.platform_fee_usd))!==null) META.pUSD=v;
+    if((v=num(s.surcharge_rate))!==null) META.sur=v;
+    if((v=num(s.fx_rate))!==null) META.fx=v;
+    if((v=num(s.inst_int_2))!==null) INST_INT_G[2]=v;
+    if((v=num(s.inst_int_3))!==null) INST_INT_G[3]=v;
+    if((v=num(s.inst_int_4))!==null) INST_INT_G[4]=v;
+    try{ render(); }catch(e){} try{ calc(); }catch(e){}
+  });
+}
+applyFeeSettings();
 </script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 </body></html>
