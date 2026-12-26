@@ -410,7 +410,8 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
   <label for="eoiRole">I want to apply as</label>
   <select id="eoiRole"><option value="">Select…</option>
     <option value="Facilitator / Instructor">Facilitator / Instructor</option>
-    <option value="Cohort Centre / Industry Partner">Cohort Centre / Industry Partner</option></select>
+    <option value="Cohort Centre / Industry Partner">Cohort Centre / Industry Partner</option>
+    <option value="Freelance Services">Freelance Services</option></select>
   <div id="eoiOrgWrap" style="display:none">
     <div class="eoi2">
       <div><label for="eoiOrg">Organization name</label><input id="eoiOrg" type="text" placeholder="Your centre or company"></div>
@@ -1225,7 +1226,7 @@ function closeDate(start){
 }
 /* Intake month M: classes begin on its first teaching day. Registration opens
    on the 1st of (M-1) and closes about ten days before classes. */
-var LATE_FEE_PER_DAY=10000;   // late enrollment fee added per day once a deadline has passed
+var LATE_FEE_RATE_PER_DAY=0.01;   // late registration fee: 1% per day, per programme selected, once the deadline has passed
 function intakeWindows(now){
  for(let k=0;k<14;k++){
   const y=now.getFullYear(),mo=now.getMonth()+k;
@@ -1236,7 +1237,7 @@ function intakeWindows(now){
   // Late window: deadline passed but classes have not begun. Enrolment stays open with a daily late fee.
   if(now>close && now<start){
    const daysLate=Math.max(1,Math.ceil((now-close)/86400000));
-   return {openNow:true,late:true,daysLate,lateFee:daysLate*LATE_FEE_PER_DAY,start,open,close};
+   return {openNow:true,late:true,daysLate,start,open,close};
   }
   if(now<open) return {openNow:false,nextStart:start,nextOpen:open,close};
  }
@@ -1249,7 +1250,7 @@ function renderIntakeBanner(){
  const act=`<span class="ib-sp"></span><div class="ib-act"><button class="ib-btn solid" id="subOpen" type="button">Subscribe</button></div>`;
  if(w.late){
   el.className="intakeBanner open";
-  el.innerHTML=`<span class="ib-main ib-red">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Late registration</span><span>The deadline has passed, but you can still enrol with a late fee of ${money(LATE_FEE_PER_DAY,cur())} per day (currently ${money(w.lateFee,cur())}). Classes begin ${dLong(w.start)} · Weekend classes</span>${act}`;
+  el.innerHTML=`<span class="ib-main ib-red">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Late registration</span><span>The deadline has passed, but you can still enrol with a late fee of 1% per day, per programme, for the ${w.daysLate} day${w.daysLate>1?"s":""} so far. Your exact fee shows once you pick your programmes. Classes begin ${dLong(w.start)} · Weekend classes</span>${act}`;
  }else if(w.openNow){
   el.className="intakeBanner open";
   el.innerHTML=`<span class="ib-main ib-green">${MON[w.start.getMonth()]} ${w.start.getFullYear()} intake — Registration open</span><span>Registration closes ${dLong(w.close)} · Orientation and scheduling, then classes begin ${dLong(w.start)} · Weekend classes</span>${act}`;
@@ -1589,8 +1590,8 @@ function compute(){
  const financed=tuitionSum+upgradeSum+apprSum+oplatSum;   // all programme costs, before interest and one-off fees
  const sur=financed*rate;
  const late=currentLate();
- const lateFee=late?late.lateFee:0;
- const lateLabel=late?`Late enrollment fee (${MON[late.start.getMonth()]} ${late.start.getFullYear()})`:"";
+ const lateFee=late?Math.round(late.daysLate*LATE_FEE_RATE_PER_DAY*tuitionSum):0;  // 1% per day of programme tuition, per day late
+ const lateLabel=late?`Late registration fee (${late.daysLate} day${late.daysLate>1?"s":""} \u00d7 1% per programme)`:"";
  const oneOff=appFee+platFee+lateFee;
  const total=financed+sur+oneOff;                         // the entire payable
  // The ENTIRE total (tuition, apprenticeship, upgrades, fees and any plan adjustment)
