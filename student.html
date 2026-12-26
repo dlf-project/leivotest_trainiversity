@@ -411,6 +411,10 @@
       <li>payment and fee notices,</li>
       <li>class, workshop and exam reminders.</li>
     </ul>
+    <label style="display:block;font-size:12.5px;font-weight:700;color:#0E3B2E;margin:4px 0 3px">Preferred name (how we address you)</label>
+    <input id="tgPref" type="text" placeholder="e.g. Jane" style="width:100%;padding:9px 11px;border:1px solid #cdd8d2;border-radius:8px;font-size:14px;margin-bottom:9px;box-sizing:border-box;">
+    <label style="display:block;font-size:12.5px;font-weight:700;color:#0E3B2E;margin:0 0 3px">Telegram username</label>
+    <input id="tgUser" type="text" placeholder="@yourusername" style="width:100%;padding:9px 11px;border:1px solid #cdd8d2;border-radius:8px;font-size:14px;margin-bottom:12px;box-sizing:border-box;">
     <button class="tgbtn" id="tgConnect" type="button">Connect Telegram</button>
     <div class="tgid" id="tgStatus"></div>
     <div class="tgid" id="tgWho"></div>
@@ -895,16 +899,22 @@ async function enSubmit(ref){
 // ---- Link Telegram ----
 const TG_BOT="leivotesttrainiversity_bot";
 let _tgLinked=false, _tgPoll=null;
-function openTgModal(){ if($("tgOverlay")){ $("tgWho").textContent=(ME&&ME.student_code)?("Your ID: "+ME.student_code):""; $("tgStatus").textContent=""; $("tgOverlay").classList.add("on"); } }
+let _tgPref="";
+function openTgModal(){ if($("tgOverlay")){
+    if($("tgPref") && !$("tgPref").value) $("tgPref").value = _tgPref || (ME&&ME.full_name? ME.full_name.split(/\s+/)[0] : "");
+    $("tgWho").textContent=(ME&&ME.student_code)?("Your ID: "+ME.student_code):""; $("tgStatus").textContent=""; $("tgOverlay").classList.add("on"); } }
 function closeTgModal(){ if($("tgOverlay")) $("tgOverlay").classList.remove("on"); if(_tgPoll){ clearInterval(_tgPoll); _tgPoll=null; } }
 async function tgCheckAndPrompt(){
   try{ const r=await sb.rpc("my_telegram"); _tgLinked=!!(r&&r.data&&r.data.linked);
+    if(r&&r.data&&r.data.preferred_name) _tgPref=r.data.preferred_name;
     if($("btnTg")) $("btnTg").textContent=_tgLinked?"Telegram \u2713":"Link Telegram";
     if(!_tgLinked) openTgModal();
   }catch(_){}
 }
 async function tgConnect(){
-  let code=""; try{ const r=await sb.rpc("my_link_code"); code=(r&&r.data)||""; }catch(_){}
+  const pref=($("tgPref").value||"").trim(), user=($("tgUser").value||"").trim();
+  if(!pref){ $("tgStatus").textContent="Please enter your preferred name first."; $("tgPref").focus(); return; }
+  let code=""; try{ const r=await sb.rpc("my_link_code",{p_preferred_name:pref,p_tg_username:user}); code=(r&&r.data)||""; }catch(_){}
   if(!code){ $("tgStatus").textContent="Could not start linking right now. Please try again."; return; }
   window.open("https://t.me/"+TG_BOT+"?start="+encodeURIComponent(code),"_blank");
   $("tgStatus").textContent="Waiting for you to press Start in Telegram…";
