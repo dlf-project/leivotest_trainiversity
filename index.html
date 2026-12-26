@@ -117,6 +117,15 @@ body.enrol-focus #searchSec,body.enrol-focus #indsSec,body.enrol-focus #browse{d
 .eoix{background:#fff;border:1px solid #c4d2ca;border-radius:10px;padding:12px 18px;cursor:pointer;color:#13241d;font-size:15px}
 .eoicount{font-size:12px;color:#55665e;text-align:right;margin-top:3px}
 .eoibox .msg{color:#a12626;font-size:13px}
+.welcomenote{font-size:14px;line-height:1.62;color:#2a3a33}
+.welcomenote p{margin:0 0 11px}
+.eoimore.hide{display:none}
+.eoiqs{margin:2px 0 11px;padding-left:20px}
+.eoiqs li{margin:0 0 7px;color:#2a3a33}
+.eoisign{font-weight:700;color:#0E3B2E;margin-top:16px;line-height:1.4}
+.eoisign span{display:block;font-weight:400;color:#55665e;font-size:13px;margin-top:1px}
+.rdmore{background:none;border:none;color:#138a4e;font-weight:700;cursor:pointer;padding:0;font-size:13.5px;text-decoration:underline}
+.rdmore:hover{color:#0f7442}
 @media(max-width:560px){
   .eoiov{padding:0}
   .eoibox{border-radius:0;min-height:100vh;padding:18px 16px}
@@ -370,8 +379,34 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
  <button class="chip" id="themeBtn" type="button">Light mode</button>
 </div></header>
 <div class="eoiov hide" id="eoiOverlay"><div class="eoibox">
-  <h2>Start a career with us</h2>
-  <p class="note">Want to join our network of trainers and partners? Tell us about yourself below. If a role space opens that fits you, we will email you an invitation to apply formally. There is no obligation, and your details are kept for our review only.</p>
+  <div id="eoiWelcome">
+    <h2>Start a career with us</h2>
+    <div class="welcomenote">
+      <p>A short note from Dr. Lawson O. Usiemwanta, before you fill in anything.</p>
+      <p>Please pause for a moment and ask yourself a few honest questions. Do you love to teach? Do you want the skill in your hands to carry on in the hands of the people you train? If that already feels true, you may well be one of us.</p>
+      <div id="eoiMore" class="eoimore hide">
+        <p>Leivotest Trainiversity is building something Africa has waited far too long for. A trade and skills ecosystem where everyday people learn real work, prove it to a national standard, and get placed where that work is actually needed. We are not chasing the biggest names. We are looking for people and centres who truly care.</p>
+        <p>So ask yourself, plainly:</p>
+        <ul class="eoiqs">
+          <li>Do you want to be part of something larger than one classroom?</li>
+          <li>Are you passionate about training others, and not only about handing out certificates?</li>
+          <li>Do you want to make a difference you can still point to years from now?</li>
+          <li>Are you open to contributing to our African trade communities?</li>
+          <li>Do you want to help shape our Skills, Trade and Business Management ecosystem?</li>
+        </ul>
+        <p>If your answer is yes, then please do not waste another day. Take the first step. Tell us who you are, and let us talk. Whether you are one passionate trainer or a full training centre, there is a place for you here, and there is work that only you can do.</p>
+        <p>Welcome. I look forward to meeting you.</p>
+        <p class="eoisign">Dr. Lawson O. Usiemwanta<span>Leivotest Trainiversity</span></p>
+      </div>
+      <button type="button" class="rdmore" id="eoiReadMore">Read more</button>
+    </div>
+    <div class="eoifoot">
+      <button class="eoix" id="eoiWelcomeClose" type="button">Close</button>
+      <button class="eoibtn" id="eoiGetStarted" type="button">Get started</button>
+    </div>
+  </div>
+  <div id="eoiForm" style="display:none">
+  <p class="note">Tell us about yourself below. If a role space opens that fits you, we will email you an invitation to apply formally. There is no obligation, and your details are kept for our review only.</p>
   <label for="eoiRole">I want to apply as</label>
   <select id="eoiRole"><option value="">Select…</option>
     <option value="Facilitator / Instructor">Facilitator / Instructor</option>
@@ -411,6 +446,7 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
   <div class="eoifoot">
     <button class="eoix" id="eoiCancel" type="button">Close</button>
     <button class="eoibtn" id="eoiSubmit" type="button">Submit</button>
+  </div>
   </div>
 </div></div>
 
@@ -1884,10 +1920,16 @@ const stateValue=()=> $("fStateSel").style.display!=="none" ? $("fStateSel").val
  const ov=$("eoiOverlay"); if(!ov) return;
  function syncEoiState(){ const sts=STATES[$("eoiCountry").value]||[];
    $("eoiState").innerHTML='<option value="">Select…</option>'+sts.map(s=>`<option>${esc(s)}</option>`).join(""); }
- function openEoi(){ fillCountry($("eoiCountry"),"Select…");
+ function resetEoiView(){ $("eoiWelcome").style.display="block"; $("eoiForm").style.display="none";
+   $("eoiMore").classList.add("hide"); $("eoiReadMore").textContent="Read more"; }
+ function openEoi(){ resetEoiView(); fillCountry($("eoiCountry"),"Select…");
    if(state.region==="NG") $("eoiCountry").value="Nigeria"; syncEoiState(); ov.classList.remove("hide"); }
  function closeEoi(){ ov.classList.add("hide"); }
  $("careerBtn").onclick=openEoi;
+ $("eoiReadMore").onclick=function(){ const m=$("eoiMore"); const closed=m.classList.contains("hide");
+   m.classList.toggle("hide"); this.textContent=closed?"Read less":"Read more"; };
+ $("eoiGetStarted").onclick=function(){ $("eoiWelcome").style.display="none"; $("eoiForm").style.display="block"; };
+ $("eoiWelcomeClose").onclick=closeEoi;
  $("eoiCancel").onclick=closeEoi;
  ov.addEventListener("click",e=>{ if(e.target===ov) closeEoi(); });
  $("eoiCountry").onchange=syncEoiState;
