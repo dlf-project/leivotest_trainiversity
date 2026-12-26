@@ -21,6 +21,18 @@
   .profmeta .pn{font-weight:800;font-size:12.5px;color:#13241d;line-height:1.18;word-break:break-word;}
   .profmeta .pi{font-size:11px;font-weight:700;color:#138a4e;margin-top:3px;}
   .profmeta .px{font-size:11px;color:var(--muted);margin-top:2px;}
+  .tgov{position:fixed;inset:0;background:rgba(8,20,15,.72);display:none;align-items:center;justify-content:center;z-index:200;padding:16px;}
+  .tgov.on{display:flex;}
+  .tgbox{background:#fff;color:#13241d;border-radius:14px;max-width:440px;width:100%;padding:22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+  .tgbox h3{margin:0 0 6px;color:#0E3B2E;}
+  .tgbox p{font-size:13.5px;line-height:1.5;color:#33433b;margin:0 0 10px;}
+  .tgbox ul{margin:0 0 14px;padding-left:18px;font-size:13px;color:#33433b;}
+  .tgbox li{margin:0 0 5px;}
+  .tgx{position:absolute;top:8px;right:12px;border:none;background:none;font-size:24px;line-height:1;color:#7a8a81;cursor:pointer;}
+  .tgbtn{background:#2AABEE;color:#fff;font-weight:800;border:none;border-radius:10px;padding:12px 18px;cursor:pointer;font-size:15px;width:100%;}
+  .tgbtn:hover{background:#1f95d3;}
+  .tgid{font-size:12px;color:#55665e;margin-top:10px;}
+  .tgok{color:#138a4e;font-weight:700;}
   .sidebtn{text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:0;background:#fff;
            color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;}
   .sidebtn:hover{background:#eef4f0;} .sidebtn.on{background:var(--deep);color:#fff;border-color:var(--deep);}
@@ -195,6 +207,7 @@
     <div class="topbar">
       <div class="who">Signed in as <b id="whoName"></b> <span class="pill" id="whoCode"></span></div>
       <div class="row2" style="display:flex;gap:8px">
+        <button class="btn sec" id="btnTg" style="width:auto;margin:0;padding:8px 14px;">Link Telegram</button>
         <div class="mymenu">
           <button class="btn sec" id="btnMyMenu" style="width:auto;margin:0;padding:8px 14px;">My Menu ▾</button>
           <div class="pop" id="myPop">
@@ -387,6 +400,23 @@
   </div>
 </div>
 
+<div class="tgov" id="tgOverlay">
+  <div class="tgbox">
+    <button class="tgx" id="tgClose" type="button">&times;</button>
+    <h3>Link your Telegram</h3>
+    <p>Connect Telegram so Leivotest Trainiversity can reach you the moment things happen:</p>
+    <ul>
+      <li>your assessment results as soon as they are recorded,</li>
+      <li>an alert when an assessor has assessed you,</li>
+      <li>payment and fee notices,</li>
+      <li>class, workshop and exam reminders.</li>
+    </ul>
+    <button class="tgbtn" id="tgConnect" type="button">Connect Telegram</button>
+    <div class="tgid" id="tgStatus"></div>
+    <div class="tgid" id="tgWho"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
@@ -544,6 +574,7 @@ async function renderDash(me){
   $("whoName").textContent=me.full_name||me.email; $("whoCode").textContent=me.student_code||"";
   renderProfile(me);
   if(!me.photo_url){ try{ const r=await sb.rpc("my_photo"); if(r&&r.data){ me.photo_url=r.data; renderProfile(me); } }catch(_){} }
+  tgCheckAndPrompt();
   const { data:enr } = await sb.rpc("my_enrolments");
   $("enrolList").innerHTML = (enr&&enr.length)? enr.map((e,i)=>
     `<div class="enrol"><div class="t">${e.programme_title||e.programme_id}</div>
@@ -860,6 +891,36 @@ async function enSubmit(ref){
   $("enrollOverlay").classList.add("hide");
   alert("Thank you. Your payment is received and your new programme"+(ids.length>1?"s have":" has")+" been submitted for review. You will get a confirmation email shortly.");
 }
+
+// ---- Link Telegram ----
+const TG_BOT="leivotesttrainiversity_bot";
+let _tgLinked=false, _tgPoll=null;
+function openTgModal(){ if($("tgOverlay")){ $("tgWho").textContent=(ME&&ME.student_code)?("Your ID: "+ME.student_code):""; $("tgStatus").textContent=""; $("tgOverlay").classList.add("on"); } }
+function closeTgModal(){ if($("tgOverlay")) $("tgOverlay").classList.remove("on"); if(_tgPoll){ clearInterval(_tgPoll); _tgPoll=null; } }
+async function tgCheckAndPrompt(){
+  try{ const r=await sb.rpc("my_telegram"); _tgLinked=!!(r&&r.data&&r.data.linked);
+    if($("btnTg")) $("btnTg").textContent=_tgLinked?"Telegram \u2713":"Link Telegram";
+    if(!_tgLinked) openTgModal();
+  }catch(_){}
+}
+async function tgConnect(){
+  let code=""; try{ const r=await sb.rpc("my_link_code"); code=(r&&r.data)||""; }catch(_){}
+  if(!code){ $("tgStatus").textContent="Could not start linking right now. Please try again."; return; }
+  window.open("https://t.me/"+TG_BOT+"?start="+encodeURIComponent(code),"_blank");
+  $("tgStatus").textContent="Waiting for you to press Start in Telegram…";
+  if(_tgPoll) clearInterval(_tgPoll);
+  let tries=0;
+  _tgPoll=setInterval(async()=>{ tries++;
+    try{ const r=await sb.rpc("my_telegram"); if(r&&r.data&&r.data.linked){ clearInterval(_tgPoll); _tgPoll=null;
+      _tgLinked=true; if($("btnTg")) $("btnTg").textContent="Telegram \u2713";
+      $("tgStatus").innerHTML='<span class="tgok">Connected. You are all set.</span>'; setTimeout(closeTgModal,1600); } }catch(_){}
+    if(tries>40){ clearInterval(_tgPoll); _tgPoll=null; }
+  },3000);
+}
+if($("btnTg")) $("btnTg").onclick=openTgModal;
+if($("tgClose")) $("tgClose").onclick=closeTgModal;
+if($("tgConnect")) $("tgConnect").onclick=tgConnect;
+if($("tgOverlay")) $("tgOverlay").addEventListener("click",e=>{ if(e.target===$("tgOverlay")) closeTgModal(); });
 
 // ---- profile header (passport box, name, unique ID) + photo upload ----
 function pInitials(s){ s=(s||"").trim(); if(!s) return "?"; const p=s.split(/\s+/); return (((p[0]||"")[0]||"")+((p[1]||"")[0]||"")).toUpperCase(); }
