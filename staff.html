@@ -210,6 +210,7 @@
         <button class="sidebtn" data-t="sch">Scheduler</button>
         <button class="sidebtn" data-t="exam">Group assessments</button>
         <button class="sidebtn" data-t="rec">Record entry</button>
+        <button class="sidebtn" data-t="asmt">Submit for assessment</button>
       </div>
       <div class="main">
 
@@ -268,6 +269,23 @@
       <label>Details</label><textarea id="recDetails"></textarea>
       <button class="btn full" id="btnRec">Save record</button>
       <div class="msg" id="recMsg"></div>
+    </div>
+
+    <div class="card hide" id="pane-asmt">
+      <h3>Submit a student for assessment</h3>
+      <p class="muted">This puts the student in front of the assessor (QAA) for this unit. It then moves through internal and external verification. Your name and phone go on it so the assessor can reach you.</p>
+      <label>Student email</label><input id="asEmail" type="email">
+      <label>Student name</label><input id="asName">
+      <label>Programme</label><input id="asProg">
+      <label>Unit</label><input id="asUnit" placeholder="e.g. HCA-02">
+      <label>Assessment type</label>
+      <select id="asType">
+        <option>Direct Observation</option><option>Oral Question &amp; Answer</option><option>Work Product</option>
+        <option>Witness Testimony</option><option>Written Assignment</option><option>Workshop</option><option>Examination</option>
+      </select>
+      <label>Score out of</label><input id="asMax" type="number" value="100">
+      <button class="btn full" id="btnAsmt">Send to assessor</button>
+      <div class="msg" id="asMsg"></div>
     </div>
 
       </div><!-- /main -->
@@ -498,8 +516,25 @@ if($("tgOverlay")) $("tgOverlay").addEventListener("click",e=>{ if(e.target===$(
 $("tabs").addEventListener("click", e=>{
   if(!e.target.dataset.t) return;
   document.querySelectorAll(".sidebtn").forEach(t=>t.classList.toggle("on", t===e.target));
-  ["att","sch","exam","rec"].forEach(p=> $("pane-"+p).classList.toggle("hide", p!==e.target.dataset.t));
+  ["att","sch","exam","rec","asmt"].forEach(p=> $("pane-"+p).classList.toggle("hide", p!==e.target.dataset.t));
 });
+
+// ---- Submit a student for assessment (creates an item in the QAA queue) ----
+if($("btnAsmt")) $("btnAsmt").onclick=async function(){
+  const email=($("asEmail").value||"").trim(), name=($("asName").value||"").trim(), unit=($("asUnit").value||"").trim();
+  if(!email||email.indexOf("@")<0){ $("asMsg").className="msg err"; $("asMsg").textContent="Enter the student's email."; return; }
+  if(!name){ $("asMsg").className="msg err"; $("asMsg").textContent="Enter the student's name."; return; }
+  if(!unit){ $("asMsg").className="msg err"; $("asMsg").textContent="Enter the unit."; return; }
+  this.disabled=true; $("asMsg").className="msg"; $("asMsg").textContent="Sending…";
+  const p={ student_email:email, student_name:name, programme:($("asProg").value||"").trim(),
+    unit:unit, assess_type:$("asType").value, max_score:Number($("asMax").value)||100,
+    facilitator_email:(me&&me.email)||"", facilitator_phone:(me&&me.phone)||"" };
+  let ok=false; try{ const r=await sb.rpc("create_assessment",{p:p}); ok=!!(r&&r.data&&!r.error); }catch(e){}
+  this.disabled=false;
+  if(ok){ $("asMsg").className="msg"; $("asMsg").textContent="Sent to the assessor. It is now in their queue.";
+    ["asEmail","asName","asProg","asUnit"].forEach(id=>$(id).value=""); }
+  else { $("asMsg").className="msg err"; $("asMsg").textContent="Could not send. Please try again."; }
+};
 
 // ---- My Menu dropdown ----
 $("btnMyMenu").onclick=(e)=>{ e.stopPropagation(); $("myPop").classList.toggle("on"); };
