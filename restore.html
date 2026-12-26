@@ -147,18 +147,23 @@ function jsonp(url){ return new Promise((res)=>{ const cb="cb"+Math.random().toS
   const s=document.createElement("script"); s.id=cb; s.src=url+"&callback="+cb; s.onerror=()=>res(null);
   document.body.appendChild(s); setTimeout(()=>res(null),8000); }); }
 
+function longDate(v){ if(!v) return ""; const d=new Date(v); if(isNaN(d.getTime())) return "";
+  const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+        mon=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  return days[d.getDay()]+", "+d.getDate()+" "+mon[d.getMonth()]+" "+d.getFullYear(); }
 async function loadRecord(){
   if(!TOKEN) return;
   const m=await jsonp(SHEET_ENDPOINT+"?action=member&t="+encodeURIComponent(TOKEN));
   if(!m||!m.email) return;
   const first=m.preferred||(m.name||"").split(/\s+/)[0]||"";
   if(first) $("wTitle").textContent="Welcome back, "+first;
-  const bits=[];
-  if(m.programme) bits.push("the "+m.programme);
-  if(m.centre) bits.push("at "+m.centre);
-  if(m.intake) bits.push("during the "+m.intake+" intake");
-  if(bits.length){ $("recall").style.display="block";
-    $("recall").textContent="According to our records, you were with us for "+bits.join(" ")+". Whether you finished, paused, or moved into work afterwards, your record remains part of our history."; }
+  let line="According to our records, you were with us for a training programme";
+  if(m.programme) line+=", "+m.programme+",";
+  const when=longDate(m.registered);
+  if(when) line+=" that was registered on "+when;
+  if(m.centre) line+=(when?", ":" ")+"at "+m.centre;
+  line+=". Whether you finished, paused, or moved into work afterwards, your record remains part of our history.";
+  $("recall").style.display="block"; $("recall").textContent=line;
   if(m.preferred) $("fPref").value=m.preferred;
   if(m.name) $("fName").value=m.name;
   setProgramme(m.programme||"");
