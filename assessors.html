@@ -37,6 +37,23 @@
   .lookup input{flex:1}
   #loginCard{max-width:380px;margin:50px auto}
   .hide{display:none}
+  .profcard{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+  .profpic{position:relative;width:56px;height:70px;flex-shrink:0;border-radius:7px;overflow:hidden;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;font-size:19px}
+  .profpic img{width:100%;height:100%;object-fit:cover;display:block}
+  .profpic .pedit{position:absolute;left:0;right:0;bottom:0;background:rgba(14,59,46,.86);color:#fff;font-size:9px;line-height:1.5;text-align:center}
+  .pmeta{flex:1;min-width:0}
+  .pmeta .pn{font-weight:800;font-size:16px;color:var(--deep)}
+  .pmeta .pr{font-size:12px;font-weight:700;color:var(--gold);margin-top:1px}
+  .pmeta .pid{font-size:12px;color:var(--muted);margin-top:2px}
+  .tgbtn2{background:#2AABEE;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px;white-space:nowrap}
+  .tgov{position:fixed;inset:0;background:rgba(8,20,15,.72);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+  .tgov.on{display:flex}
+  .tgbox{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .tgbox h3{margin:0 0 6px;color:var(--deep)} .tgbox p{font-size:13.5px;margin:0 0 10px} .tgbox ul{margin:0 0 12px;padding-left:18px;font-size:13px} .tgbox li{margin:0 0 5px}
+  .tgx{position:absolute;top:8px;right:12px;border:none;background:none;font-size:24px;line-height:1;color:#7a8a81;cursor:pointer}
+  .tgbtn{background:#2AABEE;color:#fff;font-weight:800;border:none;border-radius:10px;padding:12px 18px;cursor:pointer;font-size:15px;width:100%}
+  .tgid{font-size:12px;color:var(--muted);margin-top:10px} .tgok{color:var(--green);font-weight:700}
+  .tgbox label{display:block;font-size:12.5px;font-weight:700;color:var(--deep);margin:4px 0 3px} .tgbox input{width:100%;padding:9px 11px;border:1px solid #cdd8d2;border-radius:8px;font-size:14px;margin-bottom:9px;box-sizing:border-box}
   .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
 </style>
 </head>
@@ -60,6 +77,18 @@
   </div>
 
   <div id="console" class="hide">
+    <div class="profcard" id="profCard">
+      <div class="profpic" id="profPic" title="Change photo">
+        <img id="profImg" alt="" style="display:none"><span id="profInit"></span><span class="pedit">Edit</span>
+      </div>
+      <input type="file" id="profFile" accept="image/*" style="display:none">
+      <div class="pmeta">
+        <div class="pn" id="pName"></div>
+        <div class="pr" id="pRole"></div>
+        <div class="pid" id="pId"></div>
+      </div>
+      <button class="tgbtn2" id="btnTg" type="button">Link Telegram</button>
+    </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div><b id="qTitle">Students awaiting you</b> <span class="pill" id="qCount">0</span></div>
@@ -76,6 +105,23 @@
 
   <div class="foot">Leivotest Trainiversity &middot; trainiversity.leivotest.com</div>
 </div>
+
+<div class="tgov" id="tgOverlay"><div class="tgbox">
+  <button class="tgx" id="tgClose" type="button">&times;</button>
+  <h3>Link your Telegram</h3>
+  <p>Connect Telegram so we can reach you the moment there is something waiting for you, right on your phone:</p>
+  <ul>
+    <li>a student is due for your assessment,</li>
+    <li>a verification is waiting on you,</li>
+    <li>general notices for the assessment team.</li>
+  </ul>
+  <label for="tgPref">Preferred name</label>
+  <input id="tgPref" type="text" placeholder="What should we call you?">
+  <label for="tgUser">Telegram username</label>
+  <input id="tgUser" type="text" placeholder="@yourusername">
+  <button class="tgbtn" id="tgConnect" type="button">Connect Telegram</button>
+  <div class="tgid" id="tgStatus"></div>
+</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -106,19 +152,74 @@ $("btnOut").onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
 
 async function startConsole(user){
   ME_EMAIL=user.email||"";
-  let role=null; try{ const r=await sb.rpc("my_assessor_role"); role=r&&r.data; }catch(e){}
-  if(!role){
+  let prof=null; try{ const r=await sb.rpc("my_assessor_profile"); prof=r&&r.data; }catch(e){}
+  if(!prof||!prof.role){
     $("loginCard").classList.remove("hide");
     $("loginCard").innerHTML='<h2 style="color:var(--deep);margin:0 0 6px">Not an assessor account</h2><p style="font-size:14px">This sign in is only for registered assessors. If you should have access, ask the Super Admin to add you.</p><button class="btn sec" id="o2" style="margin-top:10px">Sign out</button>';
     $("o2").onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
     return;
   }
-  ROLE=role;
+  ROLE=prof.role;
   $("loginCard").classList.add("hide"); $("console").classList.remove("hide"); $("who").classList.remove("hide");
-  $("whoName").textContent=user.email; $("whoRole").textContent=ROLE_NAME[role]||role;
-  $("qTitle").textContent = role==="qaa"?"Students awaiting your assessment": role==="iqam"?"Students awaiting internal verification":"Students awaiting external verification";
+  $("whoName").textContent=user.email; $("whoRole").textContent=ROLE_NAME[ROLE]||ROLE;
+  $("qTitle").textContent = ROLE==="qaa"?"Students awaiting your assessment": ROLE==="iqam"?"Students awaiting internal verification":"Students awaiting external verification";
+  renderProfile(prof);
+  tgCheckAndPrompt();
   loadQueue();
 }
+
+function pInitials(s){ s=String(s||"").trim(); if(!s) return "?"; if(s.indexOf("@")>=0) return s[0].toUpperCase();
+  const p=s.split(/\s+/); return ((p[0]||"")[0]||"").toUpperCase()+((p[1]||"")[0]||"").toUpperCase(); }
+function renderProfile(prof){
+  const nm=prof.preferred_name||prof.name||ME_EMAIL;
+  $("pName").textContent=nm;
+  $("pRole").textContent=ROLE_NAME[prof.role]||prof.role;
+  $("pId").textContent=prof.code?("ID: "+prof.code):ME_EMAIL;
+  setPhoto(prof.photo_url, nm);
+}
+function setPhoto(url, nm){
+  if(url){ $("profImg").src=url; $("profImg").style.display="block"; $("profInit").style.display="none"; }
+  else { $("profImg").style.display="none"; $("profInit").style.display=""; $("profInit").textContent=pInitials(nm||ME_EMAIL); }
+}
+// Photo upload
+$("profPic").onclick=()=>$("profFile").click();
+function fileToB64(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]||""); r.onerror=rej; r.readAsDataURL(f); }); }
+$("profFile").onchange=async function(){
+  const f=this.files&&this.files[0]; if(!f) return;
+  const data=await fileToB64(f);
+  setPhoto("data:"+(f.type||"image/jpeg")+";base64,"+data, "");   // optimistic preview
+  try{ await fetch(SHEET_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"update_photo",role:"assessor",email:ME_EMAIL,_file:{name:f.name,mime:f.type,data}})}); }catch(e){}
+  setTimeout(async()=>{ try{ const r=await sb.rpc("my_photo"); if(r&&r.data) setPhoto(r.data,""); }catch(e){} }, 4500);
+};
+
+// ---- Telegram linking ----
+function openTg(){ $("tgOverlay").classList.add("on"); }
+function closeTg(){ $("tgOverlay").classList.remove("on"); }
+$("btnTg").onclick=openTg;
+$("tgClose").onclick=closeTg;
+$("tgOverlay").onclick=e=>{ if(e.target===$("tgOverlay")) closeTg(); };
+async function tgCheckAndPrompt(){
+  try{
+    const r=await sb.rpc("my_telegram"); const t=r&&r.data;
+    if(t&&t.preferred_name) $("tgPref").value=t.preferred_name;
+    if(t&&t.username) $("tgUser").value=t.username;
+    if(t&&t.linked){ $("btnTg").textContent="Telegram linked"; $("btnTg").style.background="#1f8f4e"; }
+    else { openTg(); }   // keep prompting until linked
+  }catch(e){}
+}
+$("tgConnect").onclick=async function(){
+  const pref=$("tgPref").value.trim(), user=$("tgUser").value.trim();
+  if(!pref){ $("tgStatus").className="tgid"; $("tgStatus").textContent="Please tell us your preferred name first."; return; }
+  this.disabled=true; $("tgStatus").className="tgid"; $("tgStatus").textContent="Preparing your secure link…";
+  let code=null;
+  try{ const r=await sb.rpc("my_link_code",{p_preferred_name:pref,p_tg_username:user}); code=r&&r.data; }catch(e){}
+  this.disabled=false;
+  if(!code){ $("tgStatus").textContent="Could not prepare the link. Please try again."; return; }
+  const url="https://t.me/leivotesttrainiversity_bot?start="+encodeURIComponent(code);
+  $("tgStatus").innerHTML='Opening Telegram… if it does not open, <a href="'+url+'" target="_blank" rel="noopener">tap here</a>. After you press Start in the bot, come back and refresh.';
+  window.open(url,"_blank","noopener");
+};
 
 function card(it){
   const prior = (ROLE!=="qaa" && (it.qaa_score!=null||it.qaa_outcome)) ?
