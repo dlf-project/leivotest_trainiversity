@@ -175,6 +175,13 @@ section{padding:26px 0}
 .searchbar{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;flex-wrap:wrap;transition:padding .18s ease,box-shadow .18s ease}
 #searchSec.shrunk .searchbar{padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 #searchSec.shrunk .searchbar input[type=search]{padding:8px 11px;font-size:13.5px}
+/* On phones the sticky header already uses space, so let the search box and the
+   fee panel scroll away instead of pinning and covering half the screen. */
+@media (max-width:720px){
+  #searchSec{position:static;top:auto;z-index:auto}
+  #searchSec.shrunk .searchbar{box-shadow:none}
+  .fees{position:static;top:auto}
+}
 .collapsebtn{margin-left:auto;background:transparent;color:var(--gold2);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
 .collapsebtn:hover{border-color:var(--gold)}
 .filterhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--fg2)}
