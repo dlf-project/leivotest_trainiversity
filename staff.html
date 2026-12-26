@@ -12,6 +12,14 @@
   .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 60px;}
   .layout{display:flex;gap:14px;align-items:flex-start;margin-top:14px;}
   .side{width:180px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;}
+  .profcard{display:flex;gap:9px;align-items:center;width:100%;padding:9px;border:1px solid var(--line);background:#fff;margin-bottom:8px;box-sizing:border-box;}
+  .profpic{position:relative;width:54px;height:68px;flex-shrink:0;border-radius:6px;overflow:hidden;background:#0E3B2E;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;font-size:19px;}
+  .profpic img{width:100%;height:100%;object-fit:cover;display:block;}
+  .profpic .pedit{position:absolute;left:0;right:0;bottom:0;background:rgba(14,59,46,.86);color:#fff;font-size:9px;line-height:1.5;text-align:center;}
+  .profmeta{min-width:0;}
+  .profmeta .pn{font-weight:800;font-size:12.5px;color:#13241d;line-height:1.18;word-break:break-word;}
+  .profmeta .pi{font-size:11px;font-weight:700;color:#138a4e;margin-top:3px;}
+  .profmeta .px{font-size:11px;color:var(--muted);margin-top:2px;word-break:break-word;}
   .sidebtn{text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:0;background:#fff;
            color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;letter-spacing:.2px;}
   .sidebtn:hover{background:var(--light);}
@@ -172,6 +180,19 @@
 
     <div class="layout">
       <div class="side" id="tabs">
+        <div class="profcard" id="sprofCard">
+          <div class="profpic" id="sprofPic" title="Change photo or logo">
+            <img id="sprofImg" alt="" style="display:none">
+            <span id="sprofInit"></span>
+            <span class="pedit">Edit</span>
+            <input type="file" id="sprofFile" accept="image/*" style="display:none">
+          </div>
+          <div class="profmeta">
+            <div class="pn" id="sprofName"></div>
+            <div class="pi" id="sprofId"></div>
+            <div class="px" id="sprofExtra"></div>
+          </div>
+        </div>
         <button class="sidebtn on" data-t="att">Attendance</button>
         <button class="sidebtn" data-t="sch">Scheduler</button>
         <button class="sidebtn" data-t="exam">Group assessments</button>
@@ -359,6 +380,8 @@ async function startConsole(){
   showOnly("console");
   $("hello").textContent = "Hello, "+(me.full_name||"")+".";
   $("role").textContent = (me.party_type||"staff")+(me.centre_name?(" · "+me.centre_name):"");
+  renderStaffProfile(me);
+  if(!me.photo_url){ try{ const r=await sb.rpc("my_photo"); if(r&&r.data){ me.photo_url=r.data; renderStaffProfile(me); } }catch(_){} }
   const { data } = await sb.rpc("staff_programmes");
   $("prog").innerHTML = (data||[]).map(p=>`<option value="${p.programme_id}">${p.programme_id}${p.title?(" — "+p.title):""} (${p.students})</option>`).join("")
      || '<option value="">No programmes with enrolments yet</option>';
@@ -366,6 +389,41 @@ async function startConsole(){
   if(data&&data.length) loadProgramme();
 }
 
+// ---- profile header (passport / logo, name, unique ID) + photo upload ----
+const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec";
+function pInitials(s){ s=(s||"").trim(); if(!s) return "?"; const p=s.split(/\s+/); return (((p[0]||"")[0]||"")+((p[1]||"")[0]||"")).toUpperCase(); }
+function pcap(s){ return s?(s.charAt(0).toUpperCase()+s.slice(1)):s; }
+function renderStaffProfile(m){
+  if(!m||!$("sprofName")) return;
+  $("sprofName").textContent=m.full_name||m.email||"";
+  const code=m.staff_code||m.code||m.party_code||"";
+  $("sprofId").textContent=code?("ID: "+code):"";
+  $("sprofExtra").textContent=(m.party_type?pcap(m.party_type):"Facilitator")+(m.centre_name?(" · "+m.centre_name):"");
+  const u=m.photo_url||"";
+  if(u){ $("sprofImg").src=u; $("sprofImg").style.display="block"; $("sprofInit").style.display="none"; }
+  else { $("sprofImg").style.display="none"; $("sprofInit").style.display=""; $("sprofInit").textContent=pInitials(m.full_name||m.email); }
+}
+function fileToB64(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]||""); r.onerror=rej; r.readAsDataURL(f); }); }
+if($("sprofPic")){
+  $("sprofPic").onclick=()=>$("sprofFile").click();
+  $("sprofFile").onchange=async function(){
+    const f=this.files&&this.files[0]; this.value="";
+    if(!f) return;
+    if(!/^image\//.test(f.type)){ alert("Please choose an image file."); return; }
+    if(f.size>5*1024*1024){ alert("Please choose an image under 5 MB."); return; }
+    const oldUrl=(me&&me.photo_url)||"", prevInit=$("sprofInit").textContent;
+    $("sprofImg").style.display="none"; $("sprofInit").style.display=""; $("sprofInit").textContent="…";
+    let data; try{ data=await fileToB64(f); }catch(e){ $("sprofInit").textContent=prevInit; return; }
+    try{ await fetch(SHEET_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({action:"update_photo",role:"staff",email:(me&&me.email)||"",_file:{name:f.name,mime:f.type,data}})}); }catch(e){}
+    let got="";
+    for(let i=0;i<5 && !got;i++){ await new Promise(r=>setTimeout(r,1500));
+      try{ const r=await sb.rpc("my_photo"); if(r&&r.data && r.data!==oldUrl) got=r.data; }catch(_){}
+    }
+    if(got && me){ me.photo_url=got; renderStaffProfile(me); }
+    else { renderStaffProfile(me||{}); alert("Your image was uploaded. It may take a moment to appear, so refresh if you do not see it yet."); }
+  };
+}
 $("tabs").addEventListener("click", e=>{
   if(!e.target.dataset.t) return;
   document.querySelectorAll(".sidebtn").forEach(t=>t.classList.toggle("on", t===e.target));
