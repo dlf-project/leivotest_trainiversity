@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assessor Workspace — Leivotest Trainiversity</title>
+<style>
+  :root{--deep:#0E3B2E;--green:#138a4e;--gold:#C9962B;--ink:#18211d;--muted:#5c6b64;--line:#d6e3db;--bg:#f4f8f6;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:var(--deep);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  header .t{font-size:12px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;font-weight:700}
+  header .h{font-size:20px;font-weight:800}
+  .who{font-size:13px;text-align:right}
+  .who b{display:block;font-size:14px}
+  .badge{display:inline-block;background:var(--gold);color:#201a06;font-weight:800;font-size:11px;padding:2px 9px;border-radius:20px;margin-top:3px}
+  .wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 5px 16px rgba(14,59,46,.05)}
+  label{display:block;font-size:13px;font-weight:700;color:var(--deep);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cdd8d2;border-radius:9px;font-size:15px;font-family:inherit;background:#fff}
+  textarea{min-height:64px;resize:vertical}
+  .btn{background:var(--deep);color:#fff;border:none;border-radius:9px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn.sec{background:#eef3f0;color:var(--deep);border:1px solid var(--line)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .qitem{border-left:4px solid var(--green)}
+  .qh{font-size:16px;font-weight:800;color:var(--deep)}
+  .qmeta{font-size:13px;color:var(--muted);margin:3px 0 2px}
+  .pill{display:inline-block;background:#eff4f1;color:var(--deep);font-size:12px;font-weight:700;padding:2px 9px;border-radius:14px;margin-right:6px}
+  .ctx{background:#f7faf8;border:1px dashed var(--line);border-radius:8px;padding:9px 11px;font-size:13px;margin:9px 0}
+  .fac{font-size:13px;color:var(--ink);margin:6px 0}
+  .fac a{color:var(--green);font-weight:700;text-decoration:none}
+  .msg{font-size:13.5px;margin-top:8px}
+  .msg.err{color:#a12626}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px}
+  .lookup{display:flex;gap:8px;margin:4px 0 2px}
+  .lookup input{flex:1}
+  #loginCard{max-width:380px;margin:50px auto}
+  .hide{display:none}
+  .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="t">Leivotest Trainiversity</div><div class="h">Assessor Workspace</div></div>
+  <div class="who hide" id="who"><b id="whoName"></b><span id="whoEmail" style="font-size:12px;color:#bcd"></span><br><span class="badge" id="whoRole"></span>
+    <button class="btn sec" id="btnOut" style="margin-top:6px;padding:5px 11px;font-size:12px">Sign out</button></div>
+</header>
+<div class="wrap">
+
+  <div class="card" id="loginCard">
+    <h2 style="margin:0 0 4px;color:var(--deep)">Assessor sign in</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 6px">For certified Assessors (QAA), Internal Verifiers (IQAM) and External Verifiers (EQAM).</p>
+    <label for="liEmail">Email</label>
+    <input id="liEmail" type="email" autocomplete="username">
+    <label for="liPass">Password</label>
+    <input id="liPass" type="password" autocomplete="current-password">
+    <button class="btn" id="btnLogin" style="width:100%;margin-top:14px">Sign in</button>
+    <div class="msg" id="liMsg"></div>
+  </div>
+
+  <div id="console" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><b id="qTitle">Students awaiting you</b> <span class="pill" id="qCount">0</span></div>
+        <button class="btn sec" id="btnRefresh" style="padding:7px 13px;font-size:13px">Refresh</button>
+      </div>
+      <div class="lookup">
+        <input id="lk" type="text" placeholder="Find a student or programme…">
+        <button class="btn sec" id="lkBtn">Search</button>
+        <button class="btn sec" id="lkClear">Clear</button>
+      </div>
+    </div>
+    <div id="queue"></div>
+  </div>
+
+  <div class="foot">Leivotest Trainiversity &middot; trainiversity.leivotest.com</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL="https://rhvoqrtrvtalnfovmlge.supabase.co";
+const SUPABASE_ANON="sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
+const SHEET_ENDPOINT="https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sb=null; try{ if(window.supabase) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){}
+let ROLE="", ME_EMAIL="";
+const ROLE_NAME={qaa:"Assessor (QAA)",iqam:"Internal Verifier (IQAM)",eqam:"External Verifier (EQAM)"};
+
+async function boot(){
+  if(!sb){ $("liMsg").textContent="Could not load. Please refresh."; return; }
+  const {data}=await sb.auth.getUser();
+  if(data&&data.user){ await startConsole(data.user); } else { $("loginCard").classList.remove("hide"); }
+}
+$("btnLogin").onclick=async function(){
+  const email=$("liEmail").value.trim(), pass=$("liPass").value;
+  if(!email||!pass){ $("liMsg").className="msg err"; $("liMsg").textContent="Enter your email and password."; return; }
+  this.disabled=true; $("liMsg").className="msg"; $("liMsg").textContent="Signing in…";
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  this.disabled=false;
+  if(error){ $("liMsg").className="msg err"; $("liMsg").textContent=error.message||"Sign in failed."; return; }
+  await startConsole(data.user);
+};
+$("btnOut").onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+
+async function startConsole(user){
+  ME_EMAIL=user.email||"";
+  let role=null; try{ const r=await sb.rpc("my_assessor_role"); role=r&&r.data; }catch(e){}
+  if(!role){
+    $("loginCard").classList.remove("hide");
+    $("loginCard").innerHTML='<h2 style="color:var(--deep);margin:0 0 6px">Not an assessor account</h2><p style="font-size:14px">This sign in is only for registered assessors. If you should have access, ask the Super Admin to add you.</p><button class="btn sec" id="o2" style="margin-top:10px">Sign out</button>';
+    $("o2").onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+    return;
+  }
+  ROLE=role;
+  $("loginCard").classList.add("hide"); $("console").classList.remove("hide"); $("who").classList.remove("hide");
+  $("whoName").textContent=user.email; $("whoRole").textContent=ROLE_NAME[role]||role;
+  $("qTitle").textContent = role==="qaa"?"Students awaiting your assessment": role==="iqam"?"Students awaiting internal verification":"Students awaiting external verification";
+  loadQueue();
+}
+
+function card(it){
+  const prior = (ROLE!=="qaa" && (it.qaa_score!=null||it.qaa_outcome)) ?
+    '<div class="ctx"><b>Assessor result:</b> '+(it.qaa_score!=null?("score "+esc(it.qaa_score)+" · "):"")+esc(it.qaa_outcome||"")+(it.qaa_comment?(' · '+esc(it.qaa_comment)):"")+
+    (ROLE==="eqam"&&it.iqam_comment?('<br><b>Internal verifier:</b> '+esc(it.iqam_comment)):"")+'</div>' : '';
+  let fields="";
+  if(ROLE==="qaa"){
+    fields='<label>Score (out of '+esc(it.max_score||100)+')</label><input type="number" min="0" data-f="score">'
+      +'<label>Outcome</label><select data-f="outcome"><option value="">Select…</option><option>Competent</option><option>Not yet competent</option><option>Pass</option><option>Fail</option></select>'
+      +'<label>Comment</label><textarea data-f="comment" placeholder="Your assessment note"></textarea>'
+      +'<label>Evidence link (optional)</label><input type="text" data-f="evidence" placeholder="Drive or photo link">';
+  } else {
+    fields='<label>Verification comment</label><textarea data-f="comment" placeholder="Your verification note"></textarea>';
+  }
+  const act = ROLE==="qaa"?"Record assessment": ROLE==="iqam"?"Verify (internal)":"Verify (external)";
+  return '<div class="card qitem" data-id="'+esc(it.id)+'">'
+    +'<div class="qh">'+esc(it.student_name||it.student_email||"Student")+'</div>'
+    +'<div class="qmeta"><span class="pill">'+esc(it.programme||"Programme")+'</span><span class="pill">'+esc(it.unit||"Unit")+'</span>'+esc(it.assess_type||"")+'</div>'
+    +'<div class="fac">Facilitator: '+esc(it.facilitator_email||"—")+(it.facilitator_phone?(' · <a href="tel:'+esc(it.facilitator_phone)+'">'+esc(it.facilitator_phone)+'</a>'):"")+'</div>'
+    +prior+fields
+    +'<div class="row" style="margin-top:12px"><button class="btn doit">'+act+'</button><span class="msg"></span></div></div>';
+}
+
+function render(list){
+  $("qCount").textContent=list.length;
+  const q=$("queue");
+  if(!list.length){ q.innerHTML='<div class="card empty">Nothing awaiting you right now. Good work.</div>'; return; }
+  q.innerHTML=list.map(card).join("");
+  q.querySelectorAll(".qitem").forEach(el=>{
+    el.querySelector(".doit").onclick=()=>submitItem(el);
+  });
+}
+async function loadQueue(){
+  try{ const r=await sb.rpc("assessor_queue"); render(r&&r.data?r.data:[]); }catch(e){ $("queue").innerHTML='<div class="card empty">Could not load. Try Refresh.</div>'; }
+}
+$("btnRefresh").onclick=loadQueue;
+$("lkBtn").onclick=async()=>{ const q=$("lk").value.trim(); if(!q){ loadQueue(); return; }
+  try{ const r=await sb.rpc("assessor_lookup",{p_q:q}); render(r&&r.data?r.data:[]); }catch(e){} };
+$("lkClear").onclick=()=>{ $("lk").value=""; loadQueue(); };
+
+async function submitItem(el){
+  const id=el.dataset.id, msg=el.querySelector(".msg"), btn=el.querySelector(".doit");
+  const get=f=>{ const n=el.querySelector('[data-f="'+f+'"]'); return n?n.value.trim():""; };
+  if(ROLE==="qaa"){
+    if(!get("outcome")){ msg.className="msg err"; msg.textContent="Please choose an outcome."; return; }
+  } else if(!get("comment")){ msg.className="msg err"; msg.textContent="Please add a verification note."; return; }
+  btn.disabled=true; msg.className="msg"; msg.textContent="Saving…";
+  let res=null;
+  try{ const r=await sb.rpc("assessor_submit",{p_id:id, p_score:get("score")?Number(get("score")):null, p_outcome:get("outcome")||null, p_comment:get("comment")||null, p_evidence:get("evidence")||null}); res=r&&r.data; }catch(e){}
+  if(!res||!res.ok){ btn.disabled=false; msg.className="msg err"; msg.textContent=(res&&res.error)?("Could not save: "+res.error):"Could not save. Try again."; return; }
+  // tell the facilitator (opaque post; fine)
+  try{ await fetch(SHEET_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"assessor_notify", facilitator_email:res.facilitator_email||"", student_name:res.student_name||"", role:res.role||ROLE})}); }catch(e){}
+  el.style.opacity=".5"; msg.className="msg"; msg.textContent="Saved and locked. Thank you.";
+  setTimeout(loadQueue, 900);
+}
+
+boot();
+</script>
+</body>
+</html>
