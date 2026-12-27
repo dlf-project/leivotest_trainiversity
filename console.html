@@ -58,7 +58,7 @@
 .lr .foot{ position:absolute; left:64px; right:64px; bottom:40px; text-align:center; font-family:Arial,sans-serif; font-size:10.5px; color:#5B6B63; border-top:1.5px solid #C9962B; padding-top:8px }
 
 </style></head><body>
-<div class="bar"><b>Service Review Console</b><span class="r" id="who"></span></div>
+<div class="bar"><b>Service Review Console</b><span class="r"><span id="who"></span><button id="btnOut" class="hide" style="margin-left:14px;background:#fff;color:#0E3B2E;border:none;border-radius:7px;padding:6px 14px;font-weight:700;cursor:pointer">Sign out</button></span></div>
 
 <div id="login">
   <h2>Sign in</h2>
@@ -224,8 +224,14 @@ $('btnLogin').onclick=async function(){
 };
 function showApp(user){
   $('login').classList.add('hide'); $('app').classList.remove('hide'); $('who').textContent=user.email;
+  $('btnOut').classList.remove('hide');
   adminToken(); loadQueue();
 }
+$('btnOut').onclick=async function(){
+  if(!confirm('Sign out of the console?')) return;
+  try{ await sb.auth.signOut(); }catch(e){}
+  location.reload();
+};
 $('btnRefresh').onclick=loadQueue;
 async function loadQueue(){
   $('qlist').innerHTML='<p class="msg">Loading…</p>';
