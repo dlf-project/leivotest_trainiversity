@@ -271,19 +271,24 @@
         <h2>Request a service</h2>
         <p class="lead">Ask for an introduction letter for your apprenticeship, a reference, a transcript, a result slip or your certificate. We review each request and get back to you.</p>
         <label>What do you need</label>
-        <select id="svcKind">
-          <option value="intro_letter">Apprenticeship introduction letter</option>
-          <option value="reference">Reference letter</option>
-          <option value="transcript">Transcript</option>
-          <option value="result_slip">Result slip</option>
-          <option value="certificate">Certificate (reprint / collection)</option>
-          <option value="other">Something else</option>
-        </select>
-        <label>Establishment or recipient (if any)</label>
-        <input id="svcTarget" type="text" placeholder="e.g. the workshop, company or office it should address">
-        <label>Details</label>
-        <textarea id="svcDetails" rows="3" placeholder="Anything we should know to get it right"></textarea>
-        <button class="btn" id="btnSvc">Send request</button>
+        <select id="svcKind"></select>
+        <div id="svcInfo" style="margin:10px 0;padding:12px;border:1px solid #d7e0db;border-radius:10px;display:none"></div>
+        <div id="svcRecip" class="hide">
+          <label>Recipient name (person or office)</label>
+          <input id="svcRName" type="text" placeholder="e.g. The Human Resources Manager">
+          <label>Organisation</label>
+          <input id="svcROrg" type="text" placeholder="e.g. Bright Future Ltd">
+          <label>Recipient official email (where we send it)</label>
+          <input id="svcREmail" type="email" placeholder="e.g. hr@brightfuture.com">
+        </div>
+        <label>Details (optional)</label>
+        <textarea id="svcDetails" rows="2" placeholder="Anything we should know to get it right"></textarea>
+        <div style="margin:12px 0;padding:12px;border:1px solid #d7e0db;border-radius:10px;background:#f6f9f7">
+          <label>Your email for this request</label>
+          <div id="svcEmailShow" style="font-weight:700;color:#0E3B2E;margin:4px 0 8px"></div>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" id="svcEmailOk" style="margin-top:3px"> I confirm this email is correct. It will be locked for this request.</label>
+        </div>
+        <button class="btn" id="btnSvcPay">Proceed to payment</button>
         <div class="msg" id="svcMsg"></div>
         <h3 style="margin-top:18px">Your requests</h3>
         <div id="svcList"><p class="lead">No requests yet.</p></div>
@@ -579,7 +584,7 @@ async function renderDash(me){
   renderProfile(me);
   if(!me.photo_url){ try{ const r=await sb.rpc("my_photo"); if(r&&r.data){ me.photo_url=r.data; renderProfile(me); } }catch(_){} }
   tgCheckAndPrompt();
-  const { data:enr } = await sb.rpc("my_enrolments");
+  const { data:enr } = await sb.rpc("my_enrolments"); MY_ENROLS = enr||[];
   $("enrolList").innerHTML = (enr&&enr.length)? enr.map((e,i)=>
     `<div class="enrol"><div class="t">${e.programme_title||e.programme_id}</div>
      <div class="m">${e.programme_id} &middot; ${e.delivery_mode||""} &middot; Account: ${e.account_status||"Active"}</div>
@@ -621,25 +626,93 @@ $("btnLogout").onclick = async () => { await sb.auth.signOut(); ME=null; show("v
 // ---- apprenticeship: shared helpers ----
 function escH(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function dShort(v){ if(!v) return ""; const d=new Date(v); return isNaN(d)?escH(v):d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}); }
-const SVC_LABEL={intro_letter:"Apprenticeship introduction letter",reference:"Reference letter",transcript:"Transcript",result_slip:"Result slip",certificate:"Certificate",other:"Other request"};
 const STATUS_LABEL={requested:"Requested",in_review:"In review",ready:"Ready",declined:"Declined"};
+var MY_ENROLS=[];
 
-// ---- Request service ----
+// ---- Request service (paid letters pipeline) ----
+const SVC_CAT=[
+  {kind:'training_status',label:'Training Status Letter',fee:2500,icon:'doc',who:'Active students',recip:true,desc:'Confirms you are in training, completed, or on record. Can go to an employer, school or sponsor.'},
+  {kind:'enrollment',label:'Programme Enrolment Confirmation',fee:2000,icon:'doc',who:'Active students',recip:true,desc:'Confirms you are enrolled on a specific programme and cohort.'},
+  {kind:'completion',label:'Completion Confirmation Letter',fee:2500,icon:'check',who:'Completed students',recip:true,desc:'Confirms you completed your programme or a stage of it.'},
+  {kind:'cert_verification',label:'Certificate Verification',fee:3500,icon:'shield',who:'Certified or alumni',recip:true,desc:'We confirm to an organisation that your certificate is genuine.'},
+  {kind:'transcript',label:'Transcript',fee:5000,icon:'list',who:'Completed or certified',recip:true,desc:'Your official training transcript where available.'},
+  {kind:'apprenticeship_intro',label:'Apprenticeship Introduction Letter',fee:2500,icon:'hand',who:'Eligible after Wave 1',recip:true,desc:'Introduces you to a workshop, master or company for placement.'},
+  {kind:'exam_readiness',label:'External Exam Readiness Letter',fee:2500,icon:'badge',who:'Completed internal stage',recip:true,desc:'Confirms you are ready to be registered for external examination.'},
+  {kind:'recommendation',label:'Recommendation Letter',fee:3000,icon:'star',who:'Students or alumni',recip:true,desc:'A formal recommendation tied to your record.'},
+  {kind:'reference',label:'Reference Letter',fee:3000,icon:'star',who:'Students or alumni',recip:true,desc:'Confirms your performance, conduct and readiness.'},
+  {kind:'job_readiness',label:'Job Readiness / Work Profile',fee:2500,icon:'doc',who:'Completed or certified',recip:true,desc:'A concise, verified profile for employers or agencies.'},
+  {kind:'sponsorship',label:'Sponsorship / Support Request',fee:3000,icon:'heart',who:'Active students',recip:true,desc:'A formal request package for a sponsor or supporter.'},
+  {kind:'alumni_reactivation',label:'Alumni Reactivation',fee:2000,icon:'refresh',who:'Former students',recip:false,desc:'Reconnect and reactivate your record and alumni access.'},
+  {kind:'add_cert',label:'Additional Certificate Eligibility',fee:3000,icon:'badge',who:'Certified members',recip:false,desc:'A review of whether you can pursue an extra qualification.'},
+  {kind:'trade_test',label:'Trade Test Processing',fee:10000,icon:'tool',who:'Certified and eligible',recip:false,desc:'Begin trade test processing. Our handling fee only; external body fees are separate.'}
+];
+const SVC_LABEL={}; SVC_CAT.forEach(s=>SVC_LABEL[s.kind]=s.label);
+const SVC_ICON={
+  doc:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6M9 16h6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  list:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+  hand:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M3 12l5-5 4 4 4-4 5 5-6 6H9z"/></svg>',
+  badge:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/></svg>',
+  star:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 019-2 4.5 4.5 0 019 2c-2 4.5-9 9-9 9z"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M4 12a8 8 0 0114-5l2 2M20 12a8 8 0 01-14 5l-2-2"/><path d="M18 4v5h-5M6 20v-5h5"/></svg>',
+  tool:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M14 7a4 4 0 00-5 5l-6 6 2 2 6-6a4 4 0 005-5l-3 3-2-2z"/></svg>'
+};
+function nairaFmt(n){ return '\u20A6'+Number(n).toLocaleString(); }
+function svcFill(){
+  const sel=$("svcKind"); if(!sel) return;
+  sel.innerHTML=SVC_CAT.map(s=>`<option value="${s.kind}">${escH(s.label)}</option>`).join("");
+  if($("svcEmailShow")) $("svcEmailShow").textContent=(ME&&ME.email)||"";
+  svcInfo();
+}
+function svcInfo(){
+  const s=SVC_CAT.find(x=>x.kind===$("svcKind").value)||SVC_CAT[0]; const box=$("svcInfo"); if(!box) return;
+  box.style.display="block";
+  box.innerHTML=`<div style="display:flex;gap:12px;align-items:flex-start">
+    <div style="flex:0 0 auto">${SVC_ICON[s.icon]||SVC_ICON.doc}</div>
+    <div><div style="font-weight:700;color:#0E3B2E">${escH(s.label)} &middot; ${nairaFmt(s.fee)}</div>
+    <div class="lead" style="margin:3px 0">${escH(s.desc)}</div>
+    <div class="lead" style="font-size:12px">Who can request: ${escH(s.who)}${s.recip?" &middot; needs the recipient's official email":""}</div></div></div>`;
+  $("svcRecip").classList.toggle("hide", !s.recip);
+}
 async function loadServiceRequests(){
   const wrap=$("svcList"); if(!sb){ wrap.innerHTML='<p class="lead">Offline.</p>'; return; }
-  const { data, error }=await sb.rpc("my_service_requests");
-  if(error||!data||!data.length){ wrap.innerHTML='<p class="lead">No requests yet.</p>'; return; }
-  wrap.innerHTML=data.map(r=>`<div class="rowitem"><div><strong>${escH(SVC_LABEL[r.kind]||r.kind)}</strong>${r.target?' &middot; '+escH(r.target):''}<br><span class="lead">${dShort(r.created_at)}</span></div><span class="pill pill-${escH(r.status)}">${escH(STATUS_LABEL[r.status]||r.status)}</span></div>`).join("");
+  let data=[]; try{ const r=await sb.rpc("my_letter_requests"); data=(r&&r.data)||[]; }catch(e){}
+  if(!data.length){ wrap.innerHTML='<p class="lead">No requests yet.</p>'; return; }
+  const SL={draft:"Started",awaiting_payment:"Awaiting payment",pending_review:"In review",approved:"Approved",sent:"Delivered",rejected:"Declined",failed:"Needs attention"};
+  wrap.innerHTML=data.map(r=>`<div class="rowitem"><div><strong>${escH(r.title||SVC_LABEL[r.kind]||r.kind)}</strong>${r.recipient?' &middot; '+escH(r.recipient):''}<br><span class="lead">${dShort(r.created_at)}</span></div><span class="pill pill-${escH(r.status)}">${escH(SL[r.status]||r.status)}</span></div>`).join("");
 }
-async function submitService(){
+async function svcProceed(){
   const m=$("svcMsg"); if(!sb) return;
-  $("btnSvc").disabled=true;
-  const { error }=await sb.rpc("request_service",{ p_kind:$("svcKind").value, p_target:$("svcTarget").value.trim(), p_details:$("svcDetails").value.trim() });
-  $("btnSvc").disabled=false;
-  if(error){ msg(m,error.message||"Could not send. Try again."); return; }
-  msg(m,"Request sent. We will get back to you.",true);
-  $("svcTarget").value=""; $("svcDetails").value="";
-  loadServiceRequests();
+  const s=SVC_CAT.find(x=>x.kind===$("svcKind").value); if(!s) return;
+  if(!$("svcEmailOk").checked){ msg(m,"Please confirm your email first."); return; }
+  if(s.recip && !$("svcREmail").value.trim()){ msg(m,"Enter the recipient's official email so we can send it."); return; }
+  if(!window.PaystackPop || /REPLACE_WITH/.test(PAYSTACK_PUBLIC)){ alert("Online payment is not set up yet. Please contact the office."); return; }
+  const prog=MY_ENROLS[0]||{};
+  $("btnSvcPay").disabled=true; msg(m,"Creating your request…");
+  const p={ candidate_email:(ME&&ME.email)||"", candidate_name:(ME&&ME.full_name)||"", student_code:(ME&&ME.student_code)||"",
+    programme:prog.programme_title||"", centre:(ME&&ME.centre)||"",
+    kind:s.kind, title:s.label, details:$("svcDetails").value.trim(),
+    recipient_name:$("svcRName").value.trim(), recipient_org:$("svcROrg").value.trim(), recipient_email:$("svcREmail").value.trim() };
+  let id=null; try{ const r=await sb.rpc("svc_create",{p}); id=r&&r.data; }catch(e){}
+  if(!id){ msg(m,"Could not start the request. Try again."); $("btnSvcPay").disabled=false; return; }
+  try{ await sb.rpc("svc_confirm_email",{p_id:id}); }catch(e){}
+  msg(m,"Opening payment…");
+  const handler=PaystackPop.setup({ key:PAYSTACK_PUBLIC, email:(ME&&ME.email)||"", amount:Math.round(s.fee*100), currency:"NGN",
+    metadata:{ custom_fields:[{display_name:"Service",variable_name:"service",value:s.label}] },
+    callback:function(resp){ svcAfterPay(id, s, resp.reference); },
+    onClose:function(){ $("btnSvcPay").disabled=false; msg(m,"Payment was not completed."); } });
+  handler.openIframe();
+}
+async function svcAfterPay(id, s, ref){
+  const m=$("svcMsg"); msg(m,"Finalising your request…");
+  try{ await fetch(SHEET_ENDPOINT,{ method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({ action:"svc_submit", request_id:id, pay_ref:ref, amount:s.fee }) }); }catch(e){}
+  msg(m,"Done. Your request is in. You will get a payment note now, and a delivery note once it is sent.",true);
+  $("svcEmailOk").checked=false; $("svcDetails").value=""; $("svcRName").value=""; $("svcROrg").value=""; $("svcREmail").value="";
+  $("btnSvcPay").disabled=false;
+  setTimeout(loadServiceRequests, 1500);
 }
 
 // ---- Practicum board ----
@@ -673,7 +746,8 @@ async function submitReport(){
   ["arSkills","arTasks","arConduct","arHours"].forEach(id=>$(id).value="");
   loadReports();
 }
-$("btnSvc") && ($("btnSvc").onclick=submitService);
+$("svcKind") && ($("svcKind").onchange=svcInfo);
+$("btnSvcPay") && ($("btnSvcPay").onclick=svcProceed);
 $("btnAr") && ($("btnAr").onclick=submitReport);
 
 // ---- dashboard sidebar ----
@@ -970,7 +1044,7 @@ $("dtabs").addEventListener("click", e=>{
   const d=e.target.dataset.d;
   document.querySelectorAll(".sidebtn").forEach(t=>t.classList.toggle("on", t===e.target));
   ["overview","sched","record","service","board","appreport","assess"].forEach(p=> $("dpane-"+p).classList.toggle("hide", p!==d));
-  if(d==="service") loadServiceRequests();
+  if(d==="service"){ svcFill(); loadServiceRequests(); }
   if(d==="board") loadPlacement();
   if(d==="appreport") loadReports();
   if(d==="assess") loadAssessments();
