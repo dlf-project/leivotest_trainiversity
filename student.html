@@ -585,6 +585,7 @@ async function renderDash(me){
   if(!me.photo_url){ try{ const r=await sb.rpc("my_photo"); if(r&&r.data){ me.photo_url=r.data; renderProfile(me); } }catch(_){} }
   tgCheckAndPrompt();
   const { data:enr } = await sb.rpc("my_enrolments"); MY_ENROLS = enr||[];
+  loadSvcFees();
   // Apprenticeship and practicum menus appear only for programmes that include practicum.
   try{
     const cat = await loadCatalogue(); const byId={}; (cat||[]).forEach(p=>{ byId[p.i]=p; });
@@ -669,6 +670,21 @@ const SVC_ICON={
   tool:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M14 7a4 4 0 00-5 5l-6 6 2 2 6-6a4 4 0 005-5l-3 3-2-2z"/></svg>'
 };
 function nairaFmt(n){ return '\u20A6'+Number(n).toLocaleString(); }
+let SVC_FEES_LOADED=false;
+function loadSvcFees(){
+  if(SVC_FEES_LOADED) return; SVC_FEES_LOADED=true;
+  try{
+    const cb="svcFees_"+Math.random().toString(36).slice(2,8);
+    window[cb]=function(o){ try{ applySvcFees(o||{}); }catch(e){} try{ delete window[cb]; }catch(_){} };
+    const s=document.createElement("script"); s.src=SHEET_ENDPOINT+"?action=settings&callback="+cb;
+    s.onerror=function(){ try{ delete window[cb]; }catch(_){} }; document.body.appendChild(s);
+  }catch(e){}
+}
+function applySvcFees(o){
+  try{ SVC_CAT.forEach(s=>{ const k="svc_fee_"+s.kind; if(o[k]!=null && !isNaN(o[k])) s.fee=Number(o[k]); }); }catch(e){}
+  if(o.svc_fee_handbook!=null && !isNaN(o.svc_fee_handbook)) HANDBOOK_FEE=Number(o.svc_fee_handbook);
+  try{ if($("svcInfo") && $("svcInfo").style.display!=="none") svcInfo(); }catch(e){}
+}
 function svcFill(){
   const sel=$("svcKind"); if(!sel) return;
   sel.innerHTML=SVC_CAT.map(s=>`<option value="${s.kind}">${escH(s.label)}</option>`).join("");
