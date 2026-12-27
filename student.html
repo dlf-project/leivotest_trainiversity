@@ -591,11 +591,14 @@ async function renderDash(me){
     const hasPrac = MY_ENROLS.some(e=> byId[e.programme_id] && Number(byId[e.programme_id].p)>0 );
     ["board","appreport"].forEach(d=>{ const b=document.querySelector('[data-d="'+d+'"]'); if(b) b.style.display = hasPrac?"":"none"; });
   }catch(e){}
+  let HB={};
+  try{ const hr=await sb.rpc("my_handbooks"); ((hr&&hr.data)||[]).forEach(h=>{ if(h.programme_id) HB[h.programme_id]=h.status; }); }catch(e){}
   $("enrolList").innerHTML = (enr&&enr.length)? enr.map((e,i)=>
-    `<div class="enrol"><div class="t">${e.programme_title||e.programme_id}</div>
-     <div class="m">${e.programme_id} &middot; ${e.delivery_mode||""} &middot; Account: ${e.account_status||"Active"}</div>
-     <div id="elig_${i}"></div></div>`).join("")
+    `<div class="enrol"><div class="t">${escH(e.programme_title||e.programme_id)}</div>
+     <div class="m">${escH(e.programme_id)} &middot; ${escH(e.delivery_mode||"")} &middot; Account: ${escH(e.account_status||"Active")}</div>
+     <div id="elig_${i}"></div>${hbButton(e, HB)}</div>`).join("")
     : `<p class="lead">No programmes linked yet.</p>`;
+  document.querySelectorAll(".hbopen").forEach(b=> b.onclick=()=> openHandbook(b.dataset.prog, b.dataset.title, b.dataset.state));
   // attendance / eligibility per programme + scheduler for the first programme
   if(enr&&enr.length){
     for(let i=0;i<enr.length;i++){
@@ -755,6 +758,59 @@ async function submitReport(){
 }
 $("svcKind") && ($("svcKind").onchange=svcInfo);
 $("btnSvcPay") && ($("btnSvcPay").onclick=svcProceed);
+
+// ---- Handbook order (per programme, in My programmes) ----
+var HANDBOOK_FEE=3500, hbCur=null;
+function hbState(e, HB){
+  const st=HB[e.programme_id];
+  if(st && ["sent","paid","pending_review","approved"].indexOf(st)>=0) return "done";
+  const days = e.enrolled_at ? Math.floor((Date.now()-new Date(e.enrolled_at).getTime())/86400000) : 0;
+  if(days>30) return "hidden";
+  if(days>=10) return "warn";
+  return "go";
+}
+function hbButton(e, HB){
+  const s=hbState(e, HB);
+  if(s==="done") return '<button class="hbbtn" disabled style="background:#1f8f4e;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:700;margin-top:10px">\u2713 Handbook ordered</button>';
+  if(s==="hidden") return "";
+  const style = s==="warn"
+    ? "background:#b5361f;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:700;margin-top:10px"
+    : "background:#C9962B;color:#15201b;border:none;border-radius:8px;padding:9px 14px;font-weight:700;margin-top:10px";
+  return '<button class="hbbtn hbopen" data-prog="'+escH(e.programme_id)+'" data-title="'+escH(e.programme_title||e.programme_id)+'" data-state="'+s+'" style="'+style+'">Order your Handbook</button>';
+}
+function openHandbook(prog, title, state){
+  hbCur={prog,title};
+  if($("hbProg")) $("hbProg").textContent=title;
+  if($("hbFee")) $("hbFee").textContent=nairaFmt(HANDBOOK_FEE);
+  const w=$("hbWarn");
+  if(w){ if(state==="warn"){ w.style.display="block"; w.textContent="This handbook has been available to you for over 10 days. Please do not leave it much longer: the order closes 30 days after your enrolment. Learners who study with the handbook do far better."; } else { w.style.display="none"; } }
+  if($("hbMsg")) $("hbMsg").textContent="";
+  if($("hbModal")) $("hbModal").style.display="flex";
+}
+$("hbClose") && ($("hbClose").onclick=()=>$("hbModal").style.display="none");
+$("hbModal") && ($("hbModal").onclick=function(e){ if(e.target===$("hbModal")) $("hbModal").style.display="none"; });
+$("hbPay") && ($("hbPay").onclick=async function(){
+  if(!hbCur) return; const m=$("hbMsg");
+  if(!window.PaystackPop || /REPLACE_WITH/.test(PAYSTACK_PUBLIC)){ alert("Online payment is not set up yet. Please contact the office."); return; }
+  $("hbPay").disabled=true; msg(m,"Creating your order…");
+  const p={ candidate_email:(ME&&ME.email)||"", candidate_name:(ME&&ME.full_name)||"", student_code:(ME&&ME.student_code)||"",
+    programme:hbCur.title, programme_id:hbCur.prog, kind:"handbook", title:"Programme Handbook" };
+  let id=null; try{ const r=await sb.rpc("svc_create",{p}); id=r&&r.data; }catch(e){}
+  if(!id){ msg(m,"Could not start the order. Try again."); $("hbPay").disabled=false; return; }
+  try{ await sb.rpc("svc_confirm_email",{p_id:id}); }catch(e){}
+  const handler=PaystackPop.setup({ key:PAYSTACK_PUBLIC, email:(ME&&ME.email)||"", amount:Math.round(HANDBOOK_FEE*100), currency:"NGN",
+    metadata:{ custom_fields:[{display_name:"Service",variable_name:"service",value:"Programme Handbook"}] },
+    callback:function(resp){ hbAfterPay(id, resp.reference); },
+    onClose:function(){ $("hbPay").disabled=false; msg(m,"Payment was not completed."); } });
+  handler.openIframe();
+});
+async function hbAfterPay(id, ref){
+  const m=$("hbMsg"); msg(m,"Finalising your order…");
+  try{ await fetch(SHEET_ENDPOINT,{ method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({ action:"svc_submit", request_id:id, pay_ref:ref, amount:HANDBOOK_FEE }) }); }catch(e){}
+  msg(m,"Done. Your handbook is on its way, and your referral code has been emailed to you.",true);
+  setTimeout(()=>{ if($("hbModal")) $("hbModal").style.display="none"; location.reload(); }, 1900);
+}
 $("btnAr") && ($("btnAr").onclick=submitReport);
 
 // ---- dashboard sidebar ----
@@ -1089,5 +1145,17 @@ if(sb) sb.auth.onAuthStateChange((event)=>{
 });
 if(!recovering) route();
 </script>
+<div id="hbModal" style="display:none;position:fixed;inset:0;background:rgba(8,20,15,.72);align-items:center;justify-content:center;z-index:300;padding:16px">
+  <div style="background:#fff;border-radius:14px;max-width:470px;width:100%;padding:22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+    <button id="hbClose" style="position:absolute;top:8px;right:12px;border:none;background:none;font-size:24px;cursor:pointer;color:#7a8a81">&times;</button>
+    <h3 style="color:#0E3B2E;margin:0 0 8px">Order your Programme Handbook</h3>
+    <div id="hbWarn" style="display:none;background:#fde8e4;border:1px solid #f2b8ab;color:#8a2a16;border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px"></div>
+    <p style="font-size:14px;line-height:1.55">Your handbook is a personalised learning companion for <b id="hbProg"></b>. It carries your name and programme, personalised reference marks, notes tied to your pathway, and your own referral code. For learners who want to study properly, it is one of the most useful tools you can have.</p>
+    <p style="font-size:13px;color:#5B6B63"><b>What you need:</b> nothing extra. It is prepared from your record. It is a choice, not a requirement, but a wise one.</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span style="font-weight:700;color:#0E3B2E">Fee</span><span id="hbFee" style="font-weight:700">&#8358;3,500</span></div>
+    <button id="hbPay" class="btn" style="width:100%">Pay to order</button>
+    <div class="msg" id="hbMsg" style="margin-top:8px"></div>
+  </div>
+</div>
 </body>
 </html>
