@@ -252,12 +252,12 @@
       </div>
       <div class="card hide" id="dpane-sched">
         <h2>Scheduler</h2>
-        <p class="lead">Your course codes and when they run. Green is coming up, grey is already delivered.</p>
-        <div id="schedWrap"><p class="lead">Nothing scheduled yet.</p></div>
+        <p class="lead">Your course codes and when they run. Green is coming up, grey is already delivered. Keep an eye on Telegram: we notify you there the moment a class, workshop, exam or practicum date is set or changed.</p>
+        <div id="schedWrap"><p class="lead">Nothing scheduled yet. As soon as your centre sets a date, it appears here and you are notified on Telegram.</p></div>
       </div>
       <div class="card hide" id="dpane-record">
         <h2>Recent training record</h2>
-        <p class="lead">Entries logged by your facilitators, trainers and centre.</p>
+        <p class="lead">Entries logged by your facilitators, trainers and centre. We notify you on Telegram when a new entry is added, and if your standing starts to slip, so you can act early and keep your record strong.</p>
         <div id="recordWrap"><p class="lead">No entries yet.</p></div>
       </div>
 
@@ -585,6 +585,12 @@ async function renderDash(me){
   if(!me.photo_url){ try{ const r=await sb.rpc("my_photo"); if(r&&r.data){ me.photo_url=r.data; renderProfile(me); } }catch(_){} }
   tgCheckAndPrompt();
   const { data:enr } = await sb.rpc("my_enrolments"); MY_ENROLS = enr||[];
+  // Apprenticeship and practicum menus appear only for programmes that include practicum.
+  try{
+    const cat = await loadCatalogue(); const byId={}; (cat||[]).forEach(p=>{ byId[p.i]=p; });
+    const hasPrac = MY_ENROLS.some(e=> byId[e.programme_id] && Number(byId[e.programme_id].p)>0 );
+    ["board","appreport"].forEach(d=>{ const b=document.querySelector('[data-d="'+d+'"]'); if(b) b.style.display = hasPrac?"":"none"; });
+  }catch(e){}
   $("enrolList").innerHTML = (enr&&enr.length)? enr.map((e,i)=>
     `<div class="enrol"><div class="t">${e.programme_title||e.programme_id}</div>
      <div class="m">${e.programme_id} &middot; ${e.delivery_mode||""} &middot; Account: ${e.account_status||"Active"}</div>
@@ -721,6 +727,7 @@ async function loadPlacement(){
   const { data, error }=await sb.rpc("my_placement");
   if(error||!data||!data.length){ wrap.innerHTML='<p class="lead">No placement on record yet. When your centre sets your placement, it shows here.</p>'; return; }
   const p=data[0];
+  if(!p || !p.start_date){ wrap.innerHTML='<p class="lead">Your practicum has not been scheduled yet. When your centre sets your start date, it shows here with your hours and days per week, which you can accept or discuss with them.</p>'; return; }
   const rows=[["Trade",p.trade],["Host / centre",p.host_name],["Master",p.master_name],["Address",p.host_address],["Starts",dShort(p.start_date)],["Ends",dShort(p.end_date)],["Duration",p.months?p.months+" months":""]].filter(r=>r[1]);
   wrap.innerHTML=`<div class="pill pill-${escH(p.status)}" style="margin-bottom:10px">${escH((p.status||'').replace(/^\w/,c=>c.toUpperCase()))}</div>`+
     '<table class="ptable">'+rows.map(r=>`<tr><td class="pk">${escH(r[0])}</td><td>${escH(r[1])}</td></tr>`).join("")+'</table>'+
