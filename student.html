@@ -263,7 +263,7 @@
 
       <div class="card hide" id="dpane-assess">
         <h2>Assessments &amp; examinations</h2>
-        <p class="lead">Your due and overdue assessments. Each course assessment opens five days after the class you attended. Sit it on time: an overdue assessment carries a penalty fee before it will open, and you have two attempts before a re-take must be approved.</p>
+        <p class="lead">Your due and overdue assessments. Each course assessment opens five days after the class you attended. Sit it on time: an overdue assessment carries a penalty fee before it will open, and you have two attempts before a re-take must be approved. We do not encourage carryovers, so clear each assessment at the earliest opening and keep your record clean.</p>
         <div id="assessList"><p class="lead">Loading…</p></div>
       </div>
 
@@ -934,13 +934,14 @@ if($("tgOverlay")) $("tgOverlay").addEventListener("click",e=>{ if(e.target===$(
 
 // ---- profile header (passport box, name, unique ID) + photo upload ----
 function pInitials(s){ s=(s||"").trim(); if(!s) return "?"; const p=s.split(/\s+/); return (((p[0]||"")[0]||"")+((p[1]||"")[0]||"")).toUpperCase(); }
+function drivePhoto(u){ if(!u) return u; var m=String(u).match(/[-\w]{25,}/); return m?("https://drive.google.com/thumbnail?id="+m[0]+"&sz=w600"):u; }
 function renderProfile(me){
   if(!me||!$("profName")) return;
   $("profName").textContent=me.full_name||me.email||"";
   $("profId").textContent=me.student_code?("ID: "+me.student_code):"";
   $("profExtra").textContent=me.status?(me.status.charAt(0).toUpperCase()+me.status.slice(1)):"Student";
   const u=me.photo_url||"";
-  if(u){ $("profImg").src=u; $("profImg").style.display="block"; $("profInit").style.display="none"; }
+  if(u){ $("profImg").src=drivePhoto(u); $("profImg").referrerPolicy="no-referrer"; $("profImg").style.display="block"; $("profInit").style.display="none"; }
   else { $("profImg").style.display="none"; $("profInit").style.display=""; $("profInit").textContent=pInitials(me.full_name||me.email); }
 }
 function fileToB64(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]||""); r.onerror=rej; r.readAsDataURL(f); }); }
