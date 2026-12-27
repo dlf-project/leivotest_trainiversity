@@ -683,6 +683,9 @@ footer b{color:var(--fg);display:block;margin-bottom:5px;font-size:12.5px}
 
     <fieldset><legend>Payment</legend><div class="radios" id="payOpts"></div></fieldset>
 
+    <fieldset><legend>Referral (optional)</legend>
+     <div class="fg"><label class="fl" for="refCode">Referral code</label><input id="refCode" type="text" placeholder="If someone referred you, enter their code (their ID)"></div></fieldset>
+
     <fieldset><legend>Consent</legend>
      <label class="chk"><input type="checkbox" id="cData"><span>I agree that my personal data may be processed to assess my application, deliver my programme and issue my certificate, as set out in the <a href="policies.html#privacy" target="_blank" rel="noopener">privacy notice</a>. <span class="req">*</span></span></label>
      <label class="chk"><input type="checkbox" id="cTerms"><span>I have read and accept the <a href="policies.html#terms" target="_blank" rel="noopener">programme terms</a>, including the <a href="policies.html#refund" target="_blank" rel="noopener">fee and refund policy</a>. <span class="req">*</span></span></label>
@@ -1731,7 +1734,8 @@ function payload(r){
   "Date of payment":new Date().toISOString().slice(0,10),
   "PAYMENT RECEIPT LINK":"","(Optional) Upload the Payment receipt":"",
   "Facilitation Site":"To be assigned","Program Start date":"To be advised",
-  "Work Placement start Date":"","Project work release date":"","Program End date":"","VAT":0
+  "Work Placement start Date":"","Project work release date":"","Program End date":"","VAT":0,
+  "Referral Code":(($("refCode")&&$("refCode").value)||"").trim().toUpperCase()
  };
  return r.items.map((x,i)=>{
   const e=x.e, lead=(i===0);
