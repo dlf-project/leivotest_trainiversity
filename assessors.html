@@ -177,8 +177,9 @@ function renderProfile(prof){
   $("pId").textContent=prof.code?("ID: "+prof.code):ME_EMAIL;
   setPhoto(prof.photo_url, nm);
 }
+function drivePhoto(u){ if(!u) return u; var m=String(u).match(/[-\w]{25,}/); return m?("https://drive.google.com/thumbnail?id="+m[0]+"&sz=w600"):u; }
 function setPhoto(url, nm){
-  if(url){ $("profImg").src=url; $("profImg").style.display="block"; $("profInit").style.display="none"; }
+  if(url){ $("profImg").src=drivePhoto(url); $("profImg").referrerPolicy="no-referrer"; $("profImg").style.display="block"; $("profInit").style.display="none"; }
   else { $("profImg").style.display="none"; $("profInit").style.display=""; $("profInit").textContent=pInitials(nm||ME_EMAIL); }
 }
 // Photo upload
