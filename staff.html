@@ -213,6 +213,7 @@
         <button class="sidebtn" data-t="asmt">Submit for assessment</button>
       </div>
       <div class="main">
+    <div id="srefWrap" style="margin-bottom:14px"></div>
 
     <!-- Attendance -->
     <div class="card hide" id="pane-att">
@@ -433,6 +434,7 @@ async function startConsole(){
   $("hello").textContent = "Hello, "+(me.full_name||"")+".";
   $("role").textContent = (me.party_type||"staff")+(me.centre_name?(" · "+me.centre_name):"");
   renderStaffProfile(me);
+  try{ const rr=await sb.rpc("my_referral_summary"); renderStaffReferral(rr&&rr.data); }catch(e){}
   if(!me.photo_url){ try{ const r=await sb.rpc("my_photo"); if(r&&r.data){ me.photo_url=r.data; renderStaffProfile(me); } }catch(_){} }
   tgCheckAndPrompt();
   const { data } = await sb.rpc("staff_programmes");
@@ -447,6 +449,17 @@ const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOt
 function pInitials(s){ s=(s||"").trim(); if(!s) return "?"; const p=s.split(/\s+/); return (((p[0]||"")[0]||"")+((p[1]||"")[0]||"")).toUpperCase(); }
 function pcap(s){ return s?(s.charAt(0).toUpperCase()+s.slice(1)):s; }
 function drivePhoto(u){ if(!u) return u; var m=String(u).match(/[-\w]{25,}/); return m?("https://drive.google.com/thumbnail?id="+m[0]+"&sz=w600"):u; }
+function renderStaffReferral(s){
+  var w=document.getElementById("srefWrap"); if(!w) return;
+  if(!s||!s.has){ w.innerHTML=""; return; }
+  var esc=function(x){ return String(x==null?"":x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); };
+  var naira=function(n){ return '\u20A6'+Number(n||0).toLocaleString(); };
+  var list=(s.list||[]).slice(0,6).map(function(r){ return '<div style="display:flex;justify-content:space-between;border-top:1px solid #eef2f0;padding:6px 0;font-size:14px"><span>'+esc(r.name||"A referral")+(r.programme?(" &middot; "+esc(r.programme)):"")+'</span><span>'+naira(r.credit)+'</span></div>'; }).join("");
+  w.innerHTML='<div class="card"><h2>Your referrals</h2>'
+    +'<p class="lead">Your referral code is <b>'+esc(s.code)+'</b>. Share it; you earn a share of the tuition of everyone you bring in, and the more at once, the higher your rate.</p>'
+    +'<div style="display:flex;gap:18px;margin:6px 0;font-size:14px;flex-wrap:wrap"><span>Brought in: <b>'+(s.count||0)+'</b></span><span>Earned: <b>'+naira(s.earned)+'</b></span><span>Pending: <b>'+naira(s.pending)+'</b></span><span>Paid: <b>'+naira(s.paid)+'</b></span></div>'
+    +(list||'<p class="lead">No referrals yet.</p>')+'</div>';
+}
 function renderStaffProfile(m){
   if(!m||!$("sprofName")) return;
   $("sprofName").textContent=m.full_name||m.email||"";
