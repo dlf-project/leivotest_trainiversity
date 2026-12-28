@@ -192,6 +192,7 @@
           <option>NCE / OND</option><option>HND / Bachelor's degree</option><option>Master's degree or higher</option></select></div>
       <div><label>Address</label><input id="p_addr" type="text"></div>
     </div>
+    <div id="p_progWrap" style="margin:16px 0 4px"></div>
     <label class="chk" style="display:flex;align-items:flex-start;gap:8px;margin:14px 0 4px;font-size:13.5px">
       <input type="checkbox" id="p_terms" style="width:auto;margin-top:3px">
       <span>I have read and understood the <a href="https://trainiversity.leivotest.com/policies#lms-terms" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://trainiversity.leivotest.com/policies" target="_blank" rel="noopener">Policies</a> of the Leivotest Trainiversity LMS, and I agree to them.</span>
@@ -529,6 +530,12 @@ async function route(){
   if(!me){ show("viewLogin"); msg($("loginMsg"),"You are signed in, but no student profile is linked to this email yet. Please contact the Admin to be enrolled."); return; }
   if(!me.first_login_done && !pwJustSet){ show("viewPw"); return; }
   if(!me.details_updated){ prefillProfile(me); show("viewProfile"); return; }
+  // Future sign-ins: if a programme still needs confirming (a new or skipped one),
+  // start at the setup page so it is confirmed and locked before the dashboard.
+  try{
+    const r=await sb.rpc("my_enrolments"); const list=r.data||[]; MY_ENROLS=list;
+    if(list.some(e=>!e.confirmed)){ prefillProfile(me); show("viewProfile"); return; }
+  }catch(e){}
   renderDash(me); show("viewDash");
 }
 
@@ -574,8 +581,28 @@ function prefillProfile(me){
   if(window.fillNationality) fillNationality($("p_nat"), me.nationality||"");
   if(window.bindCountryState) bindCountryState($("p_country"), $("p_state"), me.country||"", me.state_region||"");
   $("p_qual").value=me.highest_qual||""; $("p_addr").value=me.address||"";
-  // the terms checkbox gates the Save button; re-check its state on (re)open
+  // Returning members (details already saved) are here only to confirm a programme,
+  // so the terms are already accepted — pre-tick so they aren't asked twice.
+  if(me.details_updated) $("p_terms").checked=true;
   $("btnProfile").style.display = $("p_terms").checked ? "" : "none";
+  renderProfileProgrammes();
+}
+// On the setup page: confirm the programme(s) you enrolled for. Ticking locks it;
+// a programme already confirmed shows locked. Skipped ones return here next sign-in.
+async function renderProfileProgrammes(){
+  const wrap=$("p_progWrap"); if(!wrap) return;
+  wrap.innerHTML="";
+  let list=[];
+  try{ const r=await sb.rpc("my_enrolments"); list=r.data||[]; MY_ENROLS=list; }catch(e){}
+  if(!list.length) return;
+  const unconfirmed=list.filter(e=>!e.confirmed), confirmed=list.filter(e=>e.confirmed);
+  let html='<div style="border:0.5px solid #d4af37;background:#fff8e6;border-radius:10px;padding:12px 14px">'
+    +'<div style="font-weight:700;color:#0E3B2E;margin-bottom:4px">Confirm your programme</div>'
+    +'<div class="lead" style="font-size:13px;margin-bottom:8px">Tick the programme you enrolled for. This confirms and locks it to your profile.</div>';
+  confirmed.forEach(e=>{ html+='<div style="display:flex;gap:8px;align-items:center;color:#6b7a72;margin:6px 0;font-size:13.5px"><span>\u2713</span><span><b>'+escH(e.programme_title||e.programme_id)+'</b> \u00b7 confirmed</span></div>'; });
+  unconfirmed.forEach(e=>{ html+='<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer"><input type="checkbox" class="pConfirm" data-reg="'+escH(e.registration_id||'')+'" style="width:auto;margin-top:3px"><span><b>'+escH(e.programme_title||e.programme_id)+'</b><br><span class="lead" style="font-size:12.5px">'+escH(e.programme_id)+'</span></span></label>'; });
+  html+='</div>';
+  wrap.innerHTML=html;
 }
 // show the Save button only once the candidate accepts the terms
 $("p_terms").addEventListener("change", ()=>{ $("btnProfile").style.display = $("p_terms").checked ? "" : "none"; });
@@ -590,8 +617,11 @@ $("btnProfile").onclick = async () => {
     highest_qual:$("p_qual").value.trim(), address:$("p_addr").value.trim(),
     details_updated:true, status:"active" };
   const { error } = await sb.rpc("student_save_profile",{ p: upd });
+  if(error){ $("btnProfile").disabled=false; msg($("profMsg"), error.message); return; }
+  // Lock in whichever programme(s) they ticked to confirm.
+  const ticks=Array.from(document.querySelectorAll(".pConfirm")).filter(c=>c.checked);
+  for(const c of ticks){ try{ await sb.rpc("confirm_my_enrolment",{p_registration_id:c.dataset.reg}); }catch(_){} }
   $("btnProfile").disabled=false;
-  if(error){ msg($("profMsg"), error.message); return; }
   Object.assign(ME,upd); ME.details_updated=true; msg($("profMsg"),"Saved.",true); setTimeout(route,500);
 };
 
