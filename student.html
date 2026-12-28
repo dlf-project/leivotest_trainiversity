@@ -468,7 +468,7 @@ window.NATIONALITIES=["Afghan","Ålandish","Albanian","Algerian","American","Ame
 const SUPABASE_URL = "https://rhvoqrtrvtalnfovmlge.supabase.co";
 const SUPABASE_ANON = "sb_publishable_76DLCVHur1c4isJRCkGSXg_qLm3kEoT";
 // Paystack public (test or live) key for overdue-assessment penalty payments.
-const PAYSTACK_PUBLIC = "pk_test_REPLACE_WITH_YOUR_PUBLIC_KEY";
+let PAYSTACK_PUBLIC = "pk_live_157aad7152a515664df444b0f67f21587ae2629d";
 // Enroll New Program: the enrolment backend (same Apps Script the catalogue uses)
 // and the catalogue data (served alongside the LMS, same origin).
 const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxd1hy11bXhrOSOtpZa8_3lFXakwNZyYi1W1M753M_cPuKo4ScHJZD6pWDrIHxJQoCF/exec";
@@ -498,6 +498,10 @@ let pwJustSet = false;  // once the password is set this session, never bounce b
 async function loadMe(){
   const { data:{ user } } = await sb.auth.getUser();
   if(!user) return null;
+  // Self-heal: bind this signed-in email to its own student row if the internal
+  // link was never set (account created separately, or admission marked it returning).
+  // Safe — it only ever links a row whose email equals the signed-in email.
+  try{ await sb.rpc("ensure_my_link"); }catch(_){}
   // Load via a SECURITY DEFINER function so it works regardless of table grants/RLS.
   let data=null;
   try{ const r = await sb.rpc("my_student"); data = r.data || null; }catch(e){}
@@ -659,6 +663,38 @@ const SVC_CAT=[
   {kind:'trade_test',label:'Trade Test Processing',fee:10000,icon:'tool',who:'Certified and eligible',recip:false,desc:'Begin trade test processing. Our handling fee only; external body fees are separate.'}
 ];
 const SVC_LABEL={}; SVC_CAT.forEach(s=>SVC_LABEL[s.kind]=s.label);
+// Which services make sense at which standing (adjustable):
+// 0 = new (just enrolled)  1 = active (in training)  2 = completed  3 = certified  'former' = alumni only
+const SVC_STAGE={
+  enrollment:0, training_status:0, sponsorship:0,
+  recommendation:1, reference:1, apprenticeship_intro:1,
+  completion:2, exam_readiness:2, transcript:2, job_readiness:2,
+  cert_verification:3, add_cert:3, trade_test:3,
+  alumni_reactivation:'former'
+};
+function studentStage(){
+  const me=ME||{}, en=MY_ENROLS||[];
+  const s=String(me.status||'').toLowerCase();
+  const has=v=>v!=null&&v!==''&&v!==false&&String(v).toLowerCase()!=='no';
+  if(/alumni|former|inactive|dormant|lapsed/.test(s)) return 'former';
+  const certified = has(me.certificate_serial)||has(me.certified)||String(me.transcript_eligible||'').toLowerCase()==='yes'||en.some(e=>/certif/i.test(String(e.status||e.stage||'')));
+  if(certified) return 3;
+  const completed = /complete|graduat/.test(s)||en.some(e=>/complete|graduat/i.test(String(e.status||e.stage||'')));
+  if(completed) return 2;
+  const active = /active|training|ongoing/.test(s)||en.some(e=>/paid|confirmed|active/i.test(String(e.payment_status||''))||has(e.start_date)||has(e.program_start));
+  if(active) return 1;
+  return 0;
+}
+// New students see only what makes sense to them; letters that presuppose progress are hidden until they reach that stage.
+function svcVisible(){
+  const stg=studentStage();
+  return SVC_CAT.filter(s=>{
+    const need=SVC_STAGE[s.kind];
+    if(need==='former') return stg==='former';
+    if(stg==='former') return true;        // alumni have a full record, so everything applies
+    return Number(need||0)<=Number(stg);
+  });
+}
 const SVC_ICON={
   doc:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6M9 16h6"/></svg>',
   check:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#0E3B2E" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',
@@ -698,11 +734,13 @@ function loadSvcFees(){
 function applySvcFees(o){
   try{ SVC_CAT.forEach(s=>{ const k="svc_fee_"+s.kind; if(o[k]!=null && !isNaN(o[k])) s.fee=Number(o[k]); }); }catch(e){}
   if(o.svc_fee_handbook!=null && !isNaN(o.svc_fee_handbook)) HANDBOOK_FEE=Number(o.svc_fee_handbook);
+  if(o.paystack_public && /^pk_/.test(String(o.paystack_public))) PAYSTACK_PUBLIC=String(o.paystack_public);
   try{ if($("svcInfo") && $("svcInfo").style.display!=="none") svcInfo(); }catch(e){}
 }
 function svcFill(){
   const sel=$("svcKind"); if(!sel) return;
-  sel.innerHTML=SVC_CAT.map(s=>`<option value="${s.kind}">${escH(s.label)}</option>`).join("");
+  const vis=svcVisible();
+  sel.innerHTML=(vis.length?vis:SVC_CAT.filter(s=>SVC_STAGE[s.kind]===0)).map(s=>`<option value="${s.kind}">${escH(s.label)}</option>`).join("");
   if($("svcEmailShow")) $("svcEmailShow").textContent=(ME&&ME.email)||"";
   svcInfo();
 }
