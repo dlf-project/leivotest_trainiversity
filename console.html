@@ -181,10 +181,15 @@ function buildLetterData(r){
   var def = { title:r.title||'Official Letter', stamps:r.stamps||['general'] };
   var bodyFn = BODIES[r.kind];
   var recipientLines = null;
-  if (r.recipient_name || r.recipient_org){
+  if (r.recipient_name || r.recipient_org || r.recipient_address || r.recipient_city || r.recipient_state || r.recipient_country){
     recipientLines = [];
     if (r.recipient_name) recipientLines.push(r.recipient_name);
     if (r.recipient_org) recipientLines.push(r.recipient_org);
+    // street address may span lines
+    if (r.recipient_address) String(r.recipient_address).split(/\r?\n/).forEach(function(l){ if(l.trim()) recipientLines.push(l.trim()); });
+    var cityState = [r.recipient_city, r.recipient_state].filter(function(x){return x && String(x).trim();}).join(', ');
+    if (cityState) recipientLines.push(cityState);
+    if (r.recipient_country) recipientLines.push(r.recipient_country);
     if (r.recipient_email) recipientLines.push(r.recipient_email);
   }
   var cdet = ['IRO: '+(r.candidate_name||'')+(r.student_code?('  ·  Student ID: '+r.student_code):'')];
