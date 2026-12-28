@@ -303,8 +303,8 @@
 
       <div class="card hide" id="dpane-board">
         <h2>Practicum board</h2>
-        <p class="lead">Your apprenticeship placement: where you serve, who your master is, and how long it runs.</p>
-        <div id="boardWrap"><p class="lead">No placement on record yet. When your centre sets your placement, it shows here.</p></div>
+        <p class="lead">Your practicum placement: the facility where you do your supervised practical training, your supervisor there, and the hours and dates it runs.</p>
+        <div id="boardWrap"><p class="lead">No practicum placement on record yet. When your centre arranges your placement, it shows here.</p></div>
       </div>
 
       <div class="card hide" id="dpane-appreport">
@@ -890,10 +890,10 @@ async function svcAfterPay(id, s, ref){
 async function loadPlacement(){
   const wrap=$("boardWrap"); if(!sb){ wrap.innerHTML='<p class="lead">Offline.</p>'; return; }
   const { data, error }=await sb.rpc("my_placement");
-  if(error||!data||!data.length){ wrap.innerHTML='<p class="lead">No placement on record yet. When your centre sets your placement, it shows here.</p>'; return; }
+  if(error||!data||!data.length){ wrap.innerHTML='<p class="lead">No practicum placement on record yet. When your centre arranges your placement, it shows here.</p>'; return; }
   const p=data[0];
   if(!p || !p.start_date){ wrap.innerHTML='<p class="lead">Your practicum has not been scheduled yet. When your centre sets your start date, it shows here with your hours and days per week, which you can accept or discuss with them.</p>'; return; }
-  const rows=[["Trade",p.trade],["Host / centre",p.host_name],["Master",p.master_name],["Address",p.host_address],["Starts",dShort(p.start_date)],["Ends",dShort(p.end_date)],["Duration",p.months?p.months+" months":""]].filter(r=>r[1]);
+  const rows=[["Area of practice",p.trade],["Placement facility",p.host_name],["Supervisor",p.master_name],["Address",p.host_address],["Starts",dShort(p.start_date)],["Ends",dShort(p.end_date)],["Duration",p.months?p.months+" months":""]].filter(r=>r[1]);
   wrap.innerHTML=`<div class="pill pill-${escH(p.status)}" style="margin-bottom:10px">${escH((p.status||'').replace(/^\w/,c=>c.toUpperCase()))}</div>`+
     '<table class="ptable">'+rows.map(r=>`<tr><td class="pk">${escH(r[0])}</td><td>${escH(r[1])}</td></tr>`).join("")+'</table>'+
     (data.length>1?`<p class="lead" style="margin-top:10px">${data.length-1} earlier placement(s) on record.</p>`:"");
