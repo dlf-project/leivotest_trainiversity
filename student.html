@@ -977,11 +977,14 @@ function openHandbook(prog, title, state){
   const w=$("hbWarn");
   if(w){ if(state==="warn"){ w.style.display="block"; w.textContent="This handbook has been available to you for over 10 days. Please do not leave it much longer: the order closes 30 days after your enrolment. Learners who study with the handbook do far better."; } else { w.style.display="none"; } }
   if($("hbMsg")) $("hbMsg").textContent="";
+  // Bind the modal controls here: the modal markup is parsed after the main script,
+  // so binding at load time would find nothing. Binding on open is reliable.
+  const cl=$("hbClose"); if(cl) cl.onclick=()=>{ $("hbModal").style.display="none"; };
+  const md=$("hbModal"); if(md) md.onclick=function(e){ if(e.target===md) md.style.display="none"; };
+  const pb=$("hbPay"); if(pb) pb.onclick=hbDoPay;
   if($("hbModal")) $("hbModal").style.display="flex";
 }
-$("hbClose") && ($("hbClose").onclick=()=>$("hbModal").style.display="none");
-$("hbModal") && ($("hbModal").onclick=function(e){ if(e.target===$("hbModal")) $("hbModal").style.display="none"; });
-$("hbPay") && ($("hbPay").onclick=async function(){
+async function hbDoPay(){
   if(!hbCur) return; const m=$("hbMsg");
   if(!window.PaystackPop || /REPLACE_WITH/.test(PAYSTACK_PUBLIC)){ alert("Online payment is not set up yet. Please contact the office."); return; }
   $("hbPay").disabled=true; msg(m,"Creating your order…");
@@ -995,7 +998,7 @@ $("hbPay") && ($("hbPay").onclick=async function(){
     callback:function(resp){ hbAfterPay(id, resp.reference); },
     onClose:function(){ $("hbPay").disabled=false; msg(m,"Payment was not completed."); } });
   handler.openIframe();
-});
+}
 async function hbAfterPay(id, ref){
   const m=$("hbMsg"); msg(m,"Finalising your order…");
   try{ await fetch(SHEET_ENDPOINT,{ method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"},
@@ -1345,7 +1348,7 @@ if(!recovering) route();
     <p style="font-size:14px;line-height:1.55">Your handbook is a personalised learning companion for <b id="hbProg"></b>. It carries your name and programme, personalised reference marks, notes tied to your pathway, and your own referral code. For learners who want to study properly, it is one of the most useful tools you can have.</p>
     <p style="font-size:13px;color:#5B6B63"><b>What you need:</b> nothing extra. It is prepared from your record. It is a choice, not a requirement, but a wise one.</p>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span style="font-weight:700;color:#0E3B2E">Fee</span><span id="hbFee" style="font-weight:700">&#8358;3,500</span></div>
-    <button id="hbPay" class="btn" style="width:100%">Pay to order</button>
+    <button id="hbPay" class="btn" style="width:100%">&#128722;&nbsp; Pay to order</button>
     <div class="msg" id="hbMsg" style="margin-top:8px"></div>
   </div>
 </div>
