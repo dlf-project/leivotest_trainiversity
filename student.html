@@ -602,40 +602,89 @@ async function renderDash(me){
   tgCheckAndPrompt();
   const { data:enr } = await sb.rpc("my_enrolments"); MY_ENROLS = enr||[];
   loadSvcFees();
-  // Apprenticeship and practicum menus appear only for programmes that include practicum.
-  try{
-    const cat = await loadCatalogue(); const byId={}; (cat||[]).forEach(p=>{ byId[p.i]=p; });
-    const hasPrac = MY_ENROLS.some(e=> byId[e.programme_id] && Number(byId[e.programme_id].p)>0 );
-    HAS_PRAC = hasPrac;   // also gates the Apprenticeship letter in Request Service
-    ["board","appreport"].forEach(d=>{ const b=document.querySelector('[data-d="'+d+'"]'); if(b) b.style.display = hasPrac?"":"none"; });
-  }catch(e){}
-  let HB={};
-  try{ const hr=await sb.rpc("my_handbooks"); ((hr&&hr.data)||[]).forEach(h=>{ if(h.programme_id) HB[h.programme_id]=h.status; }); }catch(e){}
-  $("enrolList").innerHTML = (enr&&enr.length)? enr.map((e,i)=>
-    `<div class="enrol"><div class="t">${escH(e.programme_title||e.programme_id)}</div>
-     <div class="m">${escH(e.programme_id)} &middot; ${escH(e.delivery_mode||"")} &middot; Account: ${escH(e.account_status||"Active")}</div>
-     <div id="elig_${i}"></div>${hbButton(e, HB)}</div>`).join("")
-    : `<p class="lead">No programmes linked to <b>${escH((ME&&ME.email)||"this account")}</b> yet. Programmes are tied to the email on your enrolment, so please make sure you are signed in with that email.</p>`;
-  document.querySelectorAll(".hbopen").forEach(b=> b.onclick=()=> openHandbook(b.dataset.prog, b.dataset.title, b.dataset.state));
+  CAT_BYID={};
+  try{ const cat = await loadCatalogue(); (cat||[]).forEach(p=>{ CAT_BYID[p.i]=p; }); }catch(e){}
+  HB_STATUS={};
+  try{ const hr=await sb.rpc("my_handbooks"); ((hr&&hr.data)||[]).forEach(h=>{ if(h.programme_id) HB_STATUS[h.programme_id]=h.status; }); }catch(e){}
+  renderProgrammes();
+  // Active programme: first one they have confirmed, else the first on record.
+  const confirmedList = MY_ENROLS.filter(e=>e.confirmed);
+  const pick = confirmedList[0] || MY_ENROLS[0];
+  if(pick){ selectProgramme(pick.programme_id); }
+  else { CURRENT_PROGRAMME=null; if($("schedWrap")) $("schedWrap").innerHTML=""; if($("recordWrap")) $("recordWrap").innerHTML=""; }
   try{ const rr=await sb.rpc("my_referral_summary"); renderReferral(rr&&rr.data); }catch(e){}
-  // attendance / eligibility per programme + scheduler for the first programme
-  if(enr&&enr.length){
-    for(let i=0;i<enr.length;i++){
-      try{
-        const { data:el } = await sb.rpc("am_i_eligible",{p_programme:enr[i].programme_id});
-        if(el){
-          const box=$("elig_"+i); const ok=el.eligible;
-          box.innerHTML = `<div class="elig ${ok?'ok':'no'}"><span class="mk">${ok?'✓':'✕'}</span> ${el.label}</div>`;
-        }
-      }catch(e){}
-    }
-    await renderScheduler(enr[0].programme_id);
+}
+
+// ---- My programmes: first-login confirmation + per-programme selector ----
+function enrolByProg(pid){ return (MY_ENROLS||[]).find(e=>e.programme_id===pid); }
+function renderProgrammes(){
+  const wrap=$("enrolList"); if(!wrap) return;
+  if(!MY_ENROLS.length){
+    wrap.innerHTML = `<p class="lead">No programmes linked to <b>${escH((ME&&ME.email)||"this account")}</b> yet. Programmes are tied to the email on your enrolment, so please make sure you are signed in with that email.</p>`;
+    return;
   }
-  const { data:rec } = await sb.rpc("my_records",{ p_limit: 25 });
-  if(rec&&rec.length){
-    $("recordWrap").innerHTML = `<table><tr><th>Date</th><th>Day</th><th>Type</th><th>By</th><th>Details</th></tr>`+
-      rec.map(r=>`<tr><td>${r.record_date||""}</td><td>${(r.day_of_week||"").trim()}</td><td>${r.record_type||""}</td><td>${r.party_name||r.party_type||""}</td><td>${r.title||r.details||""}</td></tr>`).join("")+`</table>`;
+  const unconfirmed = MY_ENROLS.filter(e=>!e.confirmed);
+  const confirmed   = MY_ENROLS.filter(e=>e.confirmed);
+  let html="";
+  if(unconfirmed.length){
+    html += `<div class="enrol" style="background:#fff8e6;border:1px solid #e6c200"><div class="t">Confirm your programme</div>
+      <div class="m">Please tick the programme you enrolled for. This is a one-time confirmation.</div>`;
+    unconfirmed.forEach(e=>{
+      html += `<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer">
+        <input type="checkbox" class="confirmEnrol" data-reg="${escH(e.registration_id||'')}" style="margin-top:3px">
+        <span><b>${escH(e.programme_title||e.programme_id)}</b><br><span class="lead" style="font-size:12.5px">${escH(e.programme_id)}</span></span></label>`;
+    });
+    html += `</div>`;
   }
+  if(confirmed.length){
+    html += `<div class="enrol"><div class="t">My programmes</div>
+      <div class="m">Select a programme. Everything in the menu on the left then refers to the one you pick.</div>`;
+    confirmed.forEach(e=>{
+      const sel=(e.programme_id===CURRENT_PROGRAMME);
+      html += `<label style="display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer">
+        <input type="radio" name="progsel" class="progPick" value="${escH(e.programme_id)}" ${sel?'checked':''}>
+        <span><b>${escH(e.programme_title||e.programme_id)}</b> <span class="lead" style="font-size:12px">&middot; ${escH(e.programme_id)}</span></span></label>`;
+    });
+    html += `<div id="progScoped" style="margin-top:10px"></div></div>`;
+  }
+  wrap.innerHTML = html;
+  wrap.querySelectorAll(".confirmEnrol").forEach(c=> c.onchange=async ()=>{
+    if(!c.checked) return; c.disabled=true;
+    try{ await sb.rpc("confirm_my_enrolment",{p_registration_id:c.dataset.reg}); }catch(_){}
+    await renderDash(ME);
+  });
+  wrap.querySelectorAll(".progPick").forEach(r=> r.onchange=()=>{ if(r.checked) selectProgramme(r.value); });
+}
+function selectProgramme(pid){
+  CURRENT_PROGRAMME=pid;
+  const cat=CAT_BYID[pid];
+  HAS_PRAC = !!(cat && Number(cat.p)>0);                 // scopes apprenticeship/practicum to this programme
+  ["board","appreport"].forEach(d=>{ const b=document.querySelector('[data-d="'+d+'"]'); if(b) b.style.display = HAS_PRAC?"":"none"; });
+  const r=document.querySelector('.progPick[value="'+((window.CSS&&CSS.escape)?CSS.escape(pid):pid)+'"]'); if(r) r.checked=true;
+  renderScoped();
+}
+async function renderScoped(){
+  const pid=CURRENT_PROGRAMME; if(!pid) return;
+  const e=enrolByProg(pid)||{};
+  const box=$("progScoped");
+  if(box){
+    box.innerHTML = `<div class="m">${escH(e.programme_id||"")} &middot; ${escH(e.delivery_mode||"")} &middot; Account: ${escH(e.account_status||"Active")}</div>
+      <div id="eligBox"></div>${hbButton(e, HB_STATUS)}`;
+    box.querySelectorAll(".hbopen").forEach(b=> b.onclick=()=> openHandbook(b.dataset.prog, b.dataset.title, b.dataset.state));
+    try{ const { data:el } = await sb.rpc("am_i_eligible",{p_programme:pid});
+      if(el){ const ok=el.eligible; const eb=$("eligBox"); if(eb) eb.innerHTML=`<div class="elig ${ok?'ok':'no'}"><span class="mk">${ok?'✓':'✕'}</span> ${escH(el.label)}</div>`; }
+    }catch(_){}
+  }
+  await renderScheduler(pid);
+  try{
+    const { data:rec } = await sb.rpc("my_records",{ p_limit: 50 });
+    let rows = rec||[];
+    if(rows.length && rows.some(r=>r.programme_id!=null)) rows = rows.filter(r=> !r.programme_id || r.programme_id===pid);
+    if($("recordWrap")) $("recordWrap").innerHTML = rows.length
+      ? (`<table><tr><th>Date</th><th>Day</th><th>Type</th><th>By</th><th>Details</th></tr>`+
+         rows.map(r=>`<tr><td>${escH(r.record_date||"")}</td><td>${escH((r.day_of_week||"").trim())}</td><td>${escH(r.record_type||"")}</td><td>${escH(r.party_name||r.party_type||"")}</td><td>${escH(r.title||r.details||"")}</td></tr>`).join("")+`</table>`)
+      : `<p class="lead">No records yet for this programme.</p>`;
+  }catch(_){}
 }
 async function renderScheduler(programme){
   try{
@@ -656,6 +705,7 @@ function escH(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;'
 function dShort(v){ if(!v) return ""; const d=new Date(v); return isNaN(d)?escH(v):d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}); }
 const STATUS_LABEL={requested:"Requested",in_review:"In review",ready:"Ready",declined:"Declined"};
 var MY_ENROLS=[];
+var CURRENT_PROGRAMME=null, CAT_BYID={}, HB_STATUS={};
 
 // ---- Request service (paid letters pipeline) ----
 const SVC_CAT=[
