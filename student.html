@@ -603,7 +603,7 @@ async function renderDash(me){
     `<div class="enrol"><div class="t">${escH(e.programme_title||e.programme_id)}</div>
      <div class="m">${escH(e.programme_id)} &middot; ${escH(e.delivery_mode||"")} &middot; Account: ${escH(e.account_status||"Active")}</div>
      <div id="elig_${i}"></div>${hbButton(e, HB)}</div>`).join("")
-    : `<p class="lead">No programmes linked yet.</p>`;
+    : `<p class="lead">No programmes linked to <b>${escH((ME&&ME.email)||"this account")}</b> yet. Programmes are tied to the email on your enrolment, so please make sure you are signed in with that email.</p>`;
   document.querySelectorAll(".hbopen").forEach(b=> b.onclick=()=> openHandbook(b.dataset.prog, b.dataset.title, b.dataset.state));
   try{ const rr=await sb.rpc("my_referral_summary"); renderReferral(rr&&rr.data); }catch(e){}
   // attendance / eligibility per programme + scheduler for the first programme
@@ -712,7 +712,7 @@ function renderReferral(s){
   const w=$("refWrap"); if(!w) return;
   if(!s||!s.has){ w.innerHTML=""; return; }
   if(!s.active){
-    w.innerHTML='<div class="enrol"><div class="t">Referrals</div><div class="m">Your referral code activates when you order your Programme Handbook. Once active, you earn a share of the tuition of everyone you bring in, and the more you bring in at once, the higher your rate.</div></div>';
+    w.innerHTML='<div class="enrol"><div class="t">Your Programme Handbook</div><div class="m">Order your handbook to guide your study through the programme. It lays out your units, what to prepare for each stage, and how to get the most from your training. Ordering it also switches on your referral code.</div></div>';
     return;
   }
   const list=(s.list||[]).slice(0,6).map(r=>`<div class="rowitem"><div><strong>${escH(r.name||"A referral")}</strong>${r.programme?' &middot; '+escH(r.programme):''}<br><span class="lead">${dShort(r.at)}</span></div><span class="lead">${nairaFmt(r.credit||0)}</span></div>`).join("");
