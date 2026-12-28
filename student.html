@@ -249,6 +249,7 @@
       <div class="card" id="dpane-overview">
         <h2>Welcome back</h2>
         <p class="lead">Your programmes, attendance and eligibility.</p>
+        <div id="prepWrap"></div>
         <div id="enrolList"></div>
         <div id="refWrap" style="margin-top:14px"></div>
       </div>
@@ -694,10 +695,40 @@ function renderProgrammes(){
 function selectProgramme(pid){
   CURRENT_PROGRAMME=pid;
   const cat=CAT_BYID[pid];
-  HAS_PRAC = !!(cat && Number(cat.p)>0);                 // scopes apprenticeship/practicum to this programme
-  ["board","appreport"].forEach(d=>{ const b=document.querySelector('[data-d="'+d+'"]'); if(b) b.style.display = HAS_PRAC?"":"none"; });
+  HAS_PRAC = !!(cat && Number(cat.p)>0);                 // practicum hours → Practicum board
+  HAS_APP  = !!(cat && (cat.ap===true||cat.ap==='Yes')); // explicit apprenticeship flag → Apprenticeship report
+  const pb=document.querySelector('[data-d="board"]'); if(pb) pb.style.display = HAS_PRAC?"":"none";
+  const ab=document.querySelector('[data-d="appreport"]'); if(ab) ab.style.display = HAS_APP?"":"none";
   const r=document.querySelector('.progPick[value="'+((window.CSS&&CSS.escape)?CSS.escape(pid):pid)+'"]'); if(r) r.checked=true;
   renderScoped();
+}
+function fmtLongDate(v){ if(!v) return ""; const d=new Date(v); return isNaN(d)?"":d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+// Personalised get-ready reminder: greets by name, states the resumption date when known,
+// lists what to prepare, and pushes the handbook so they study it before classes begin.
+function renderPrepReminder(){
+  const wrap=$("prepWrap"); if(!wrap) return;
+  const pid=CURRENT_PROGRAMME; if(!pid){ wrap.innerHTML=""; return; }
+  const e=enrolByProg(pid)||{}, cat=CAT_BYID[pid]||{};
+  const name=((ME&&ME.full_name)||"there").trim();
+  const raw=e.start_date||e.program_start||cat.start||cat.start_date||"";
+  const nice=(/advis|tba|to be|pending/i.test(String(raw))?"":fmtLongDate(raw));
+  const dateLine = nice
+    ? `Your classes for <b>${escH(e.programme_title||pid)}</b> resume on <b>${escH(nice)}</b>.`
+    : `Your start date for <b>${escH(e.programme_title||pid)}</b> will be confirmed shortly, so keep an eye on your scheduler and Telegram.`;
+  const done = (HB_STATUS[pid]==='awarded'||HB_STATUS[pid]==='done'||HB_STATUS[pid]==='paid');
+  wrap.innerHTML=`<div style="background:#eef6f1;border:1px solid #cfe5d8;border-radius:12px;padding:14px 16px;margin-bottom:14px">
+    <div style="font-weight:700;color:#0E3B2E;margin-bottom:4px">Hi ${escH(name)}, let's get you ready</div>
+    <div class="lead" style="font-size:13.5px;margin-bottom:8px">${dateLine} A little preparation now makes your first weeks far smoother.</div>
+    <ul style="margin:0 0 10px 18px;padding:0;font-size:13.5px;color:#2b3b33;line-height:1.75">
+      <li>Keep your ID and credentials handy for verification.</li>
+      <li>Connect Telegram so you never miss a class, workshop or exam date.</li>
+      <li>Check your scheduler and keep your days free around your start.</li>
+      <li><b>Order your Programme Handbook and read it before classes begin</b>, so you walk in already familiar with your units and what each stage needs.</li>
+    </ul>
+    ${done?'<div class="lead" style="font-size:13px;color:#2b6b45">Your handbook order is in. Well done getting ahead.</div>'
+      :'<button class="btn" id="prepHbBtn" style="background:linear-gradient(135deg,#f6e27a,#e6c200);border:1px solid #d4af37;color:#3d3100">&#128722;&nbsp; Order my Programme Handbook now</button>'}
+  </div>`;
+  const b=$("prepHbBtn"); if(b) b.onclick=()=> openHandbook(pid, e.programme_title||pid, "");
 }
 async function renderScoped(){
   const pid=CURRENT_PROGRAMME; if(!pid) return;
@@ -711,6 +742,7 @@ async function renderScoped(){
       if(el){ const ok=el.eligible; const eb=$("eligBox"); if(eb) eb.innerHTML=`<div class="elig ${ok?'ok':'no'}"><span class="mk">${ok?'✓':'✕'}</span> ${escH(el.label)}</div>`; }
     }catch(_){}
   }
+  renderPrepReminder();
   await renderScheduler(pid);
   try{
     const { data:rec } = await sb.rpc("my_records",{ p_limit: 50 });
@@ -784,12 +816,12 @@ function studentStage(){
   return 0;
 }
 // New students see only what makes sense to them; letters that presuppose progress are hidden until they reach that stage.
-let HAS_PRAC=false;
+let HAS_PRAC=false, HAS_APP=false;
 function svcVisible(){
   const stg=studentStage();
   return SVC_CAT.filter(s=>{
-    // Apprenticeship letter only for programmes that actually include an apprenticeship/practicum.
-    if(s.kind==='apprenticeship_intro' && !HAS_PRAC) return false;
+    // Apprenticeship letter only for programmes that actually include an apprenticeship.
+    if(s.kind==='apprenticeship_intro' && !HAS_APP) return false;
     const need=SVC_STAGE[s.kind];
     if(need==='former') return stg==='former';
     if(stg==='former') return true;        // alumni have a full record, so everything applies
@@ -878,7 +910,12 @@ async function loadServiceRequests(){
   let data=[]; try{ const r=await sb.rpc("my_letter_requests"); data=(r&&r.data)||[]; }catch(e){}
   if(!data.length){ wrap.innerHTML='<p class="lead">No requests yet.</p>'; return; }
   const SL={draft:"Started",awaiting_payment:"Awaiting payment",pending_review:"In review",approved:"Approved",sent:"Delivered",rejected:"Declined",failed:"Needs attention"};
-  wrap.innerHTML=data.map(r=>`<div class="rowitem"><div><strong>${escH(r.title||SVC_LABEL[r.kind]||r.kind)}</strong>${r.recipient?' &middot; '+escH(r.recipient):''}<br><span class="lead">${dShort(r.created_at)}</span></div><span class="pill pill-${escH(r.status)}">${escH(SL[r.status]||r.status)}</span></div>`).join("");
+  wrap.innerHTML=data.map(r=>{
+    // A handbook is a personal order, not a letter to someone, so never show a recipient for it.
+    const showRecip = r.recipient && r.kind!=='handbook';
+    const label = (r.status==='draft' && r.kind==='handbook') ? 'Order started \u2014 pay to complete' : (SL[r.status]||r.status);
+    return `<div class="rowitem"><div><strong>${escH(r.title||SVC_LABEL[r.kind]||r.kind)}</strong>${showRecip?' &middot; '+escH(r.recipient):''}<br><span class="lead">${dShort(r.created_at)}</span></div><span class="pill pill-${escH(r.status)}">${escH(label)}</span></div>`;
+  }).join("");
 }
 async function svcProceed(){
   const m=$("svcMsg"); if(!sb) return;
