@@ -600,16 +600,21 @@ async function renderDash(me){
   renderProfile(me);
   if(!me.photo_url){ try{ const r=await sb.rpc("my_photo"); if(r&&r.data){ me.photo_url=r.data; renderProfile(me); } }catch(_){} }
   tgCheckAndPrompt();
-  const { data:enr } = await sb.rpc("my_enrolments"); MY_ENROLS = enr||[];
+  const enrRes = await sb.rpc("my_enrolments");
+  MY_ENROLS = enrRes.data || [];
+  ENROL_ERR = enrRes.error ? (enrRes.error.message || String(enrRes.error)) : "";
   loadSvcFees();
   CAT_BYID={};
   try{ const cat = await loadCatalogue(); (cat||[]).forEach(p=>{ CAT_BYID[p.i]=p; }); }catch(e){}
   HB_STATUS={};
   try{ const hr=await sb.rpc("my_handbooks"); ((hr&&hr.data)||[]).forEach(h=>{ if(h.programme_id) HB_STATUS[h.programme_id]=h.status; }); }catch(e){}
+  // Practicum-only menus start hidden; selectProgramme turns them on only for a programme that has practicum.
+  ["board","appreport"].forEach(d=>{ const b=document.querySelector('[data-d="'+d+'"]'); if(b) b.style.display="none"; });
   renderProgrammes();
-  // Active programme: first one they have confirmed, else the first on record.
-  const confirmedList = MY_ENROLS.filter(e=>e.confirmed);
-  const pick = confirmedList[0] || MY_ENROLS[0];
+  // The sidebar only "talks about" a programme once it has been confirmed, so we
+  // auto-select the first confirmed one. Until a student confirms, the sidebar is clear
+  // and they see the one-time confirmation card.
+  const pick = MY_ENROLS.filter(e=>e.confirmed)[0] || null;
   if(pick){ selectProgramme(pick.programme_id); }
   else { CURRENT_PROGRAMME=null; if($("schedWrap")) $("schedWrap").innerHTML=""; if($("recordWrap")) $("recordWrap").innerHTML=""; }
   try{ const rr=await sb.rpc("my_referral_summary"); renderReferral(rr&&rr.data); }catch(e){}
@@ -620,7 +625,8 @@ function enrolByProg(pid){ return (MY_ENROLS||[]).find(e=>e.programme_id===pid);
 function renderProgrammes(){
   const wrap=$("enrolList"); if(!wrap) return;
   if(!MY_ENROLS.length){
-    wrap.innerHTML = `<p class="lead">No programmes linked to <b>${escH((ME&&ME.email)||"this account")}</b> yet. Programmes are tied to the email on your enrolment, so please make sure you are signed in with that email.</p>`;
+    wrap.innerHTML = `<p class="lead">No programmes linked to <b>${escH((ME&&ME.email)||"this account")}</b> yet. Programmes are tied to the email on your enrolment, so please make sure you are signed in with that email.</p>`
+      + (ENROL_ERR ? `<p class="lead" style="color:#b00020;font-size:12.5px;margin-top:8px">Technical note: ${escH(ENROL_ERR)}</p>` : "");
     return;
   }
   const unconfirmed = MY_ENROLS.filter(e=>!e.confirmed);
@@ -705,7 +711,7 @@ function escH(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;'
 function dShort(v){ if(!v) return ""; const d=new Date(v); return isNaN(d)?escH(v):d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}); }
 const STATUS_LABEL={requested:"Requested",in_review:"In review",ready:"Ready",declined:"Declined"};
 var MY_ENROLS=[];
-var CURRENT_PROGRAMME=null, CAT_BYID={}, HB_STATUS={};
+var CURRENT_PROGRAMME=null, CAT_BYID={}, HB_STATUS={}, ENROL_ERR="";
 
 // ---- Request service (paid letters pipeline) ----
 const SVC_CAT=[
