@@ -606,6 +606,7 @@ async function renderDash(me){
   try{
     const cat = await loadCatalogue(); const byId={}; (cat||[]).forEach(p=>{ byId[p.i]=p; });
     const hasPrac = MY_ENROLS.some(e=> byId[e.programme_id] && Number(byId[e.programme_id].p)>0 );
+    HAS_PRAC = hasPrac;   // also gates the Apprenticeship letter in Request Service
     ["board","appreport"].forEach(d=>{ const b=document.querySelector('[data-d="'+d+'"]'); if(b) b.style.display = hasPrac?"":"none"; });
   }catch(e){}
   let HB={};
@@ -697,9 +698,12 @@ function studentStage(){
   return 0;
 }
 // New students see only what makes sense to them; letters that presuppose progress are hidden until they reach that stage.
+let HAS_PRAC=false;
 function svcVisible(){
   const stg=studentStage();
   return SVC_CAT.filter(s=>{
+    // Apprenticeship letter only for programmes that actually include an apprenticeship/practicum.
+    if(s.kind==='apprenticeship_intro' && !HAS_PRAC) return false;
     const need=SVC_STAGE[s.kind];
     if(need==='former') return stg==='former';
     if(stg==='former') return true;        // alumni have a full record, so everything applies
@@ -723,7 +727,7 @@ function renderReferral(s){
   const w=$("refWrap"); if(!w) return;
   if(!s||!s.has){ w.innerHTML=""; return; }
   if(!s.active){
-    w.innerHTML='<div class="enrol"><div class="t">Your Programme Handbook</div><div class="m">Order your handbook to guide your study through the programme. It lays out your units, what to prepare for each stage, and how to get the most from your training. Ordering it also switches on your referral code.</div></div>';
+    w.innerHTML='<div class="enrol" style="background:linear-gradient(135deg,#f6e27a,#e6c200);border:1px solid #d4af37;color:#3d3100"><div class="t" style="color:#3d3100">Get this Programme Handbook</div><div class="m" style="color:#5a4a00">Order your handbook to guide your study through the programme. It lays out your units, what to prepare for each stage, and how to get the most from your training. Ordering it also switches on your referral code.</div></div>';
     return;
   }
   const list=(s.list||[]).slice(0,6).map(r=>`<div class="rowitem"><div><strong>${escH(r.name||"A referral")}</strong>${r.programme?' &middot; '+escH(r.programme):''}<br><span class="lead">${dShort(r.at)}</span></div><span class="lead">${nairaFmt(r.credit||0)}</span></div>`).join("");
