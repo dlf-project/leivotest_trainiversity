@@ -1998,6 +1998,8 @@ function showFailure(){
 function refreshLive(haveLocal){
  if(!CONFIG.CATALOGUE_LIVE) { if(!haveLocal) showFailure(); return; }
  getJSON(CONFIG.CATALOGUE_LIVE).then(rows=>{
+  // Never let an empty or broken live response wipe the good local catalogue.
+  if(!Array.isArray(rows) || !rows.length){ if(!haveLocal) showFailure(); return; }
   if(haveLocal && !idle()){ DATA=rows; return; }   // swap quietly, leave the screen alone
   applyCatalogue(rows);
  }).catch(e=>{ console.warn("live catalogue unavailable",e); if(!haveLocal) showFailure(); });
