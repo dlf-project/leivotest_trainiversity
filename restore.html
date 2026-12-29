@@ -118,13 +118,6 @@
     <p>Thank you. We have your request to restore your record. Our team will review it and send your member invitation shortly. Check your email.</p>
   </div>
 
-  <div class="card" id="svcCard">
-    <h2>Your member self-service</h2>
-    <p>Once your record is restored, you can request any of these from your member portal, pay online, and receive them by email. Fees are shown live.</p>
-    <div id="svcGrid"></div>
-    <a class="btn" id="svcPortal" href="/student" style="display:inline-block;margin-top:12px;text-decoration:none">Go to my member portal</a>
-    <p style="font-size:12.5px;color:#5a6b63;margin-top:8px">Not restored yet? Complete the form above first. Your portal opens the moment your member invitation arrives.</p>
-  </div>
 
   <div class="foot">Leivotest Trainiversity &middot; trainiversity.leivotest.com</div>
 </div>
@@ -255,34 +248,9 @@ $("submitBtn").onclick=async function(){
   }catch(e){ this.disabled=false; $("msg").className="msg err"; $("msg").textContent="Something went wrong. Please try again."; }
 };
 
-// ---- Alumni self-service catalogue (live fees; requested from the member portal) ----
-const ALUMNI_SVC=[
-  {kind:'cert_verification',label:'Certificate Verification',fee:3500,desc:'We confirm to an organisation that your certificate is genuine.'},
-  {kind:'transcript',label:'Transcript',fee:5000,desc:'Your official training transcript, where available.'},
-  {kind:'recommendation',label:'Recommendation Letter',fee:3000,desc:'A formal recommendation tied to your record.'},
-  {kind:'reference',label:'Reference Letter',fee:3000,desc:'Confirms your performance, conduct and readiness.'},
-  {kind:'job_readiness',label:'Job Readiness / Work Profile',fee:2500,desc:'A concise, verified profile for employers or agencies.'},
-  {kind:'add_cert',label:'Additional Certificate Eligibility',fee:3000,desc:'A review of whether you can pursue an extra qualification.'},
-  {kind:'trade_test',label:'Trade Test Processing',fee:10000,desc:'Begin trade test processing. Our handling fee only; external body fees are separate.'},
-  {kind:'alumni_reactivation',label:'Alumni Reactivation',fee:2000,desc:'Reconnect and reactivate your record and alumni access.'}
-];
-function naira(n){ return '\u20A6'+Number(n).toLocaleString(); }
-function escH(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-async function loadAlumniSvc(){
-  const g=$("svcGrid"); if(!g) return;
-  let o=null; try{ o=await jsonp(SHEET_ENDPOINT+"?action=settings"); }catch(_){}
-  o=o||{};
-  ALUMNI_SVC.forEach(s=>{ const k="svc_fee_"+s.kind; if(o[k]!=null && !isNaN(o[k])) s.fee=Number(o[k]); });
-  g.innerHTML=ALUMNI_SVC.map(s=>`<div style="border:1px solid #d7e0db;border-radius:10px;padding:10px 12px;margin:8px 0">
-    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
-      <span style="font-weight:700;color:#0E3B2E">${escH(s.label)}</span>
-      <span style="font-weight:700;color:#0E3B2E;white-space:nowrap">${naira(s.fee)}</span></div>
-    <div style="font-size:13px;color:#5a6b63;margin-top:3px">${escH(s.desc)}</div></div>`).join("");
-}
-
 fillCountrySel();
 if(!TOKEN) setProgramme("");
-loadRecord(); score(); loadAlumniSvc();
+loadRecord(); score();
 </script>
 </body>
 </html>
