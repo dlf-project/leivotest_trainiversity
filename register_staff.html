@@ -85,12 +85,27 @@
         <div><label>Date of birth</label>
           <div class="dobrow"><input id="dob" type="date"><span id="ageBox" class="agebox">Age —</span></div></div>
       </div>
-      <label>Industry</label>
-      <select id="industry"><option value="">Select your industry…</option></select>
-      <div id="subWrap" class="hide">
-        <h3 id="subTitle">Areas of practice <span class="opt" style="font-weight:400">(tick all that apply)</span></h3>
-        <div class="chks" id="subs"></div>
+      <style>
+      .psuggest{position:absolute;left:0;right:0;top:calc(100% + 2px);background:#fff;border:1px solid var(--line);border-radius:9px;max-height:260px;overflow:auto;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+      .psuggest .ps{padding:9px 11px;cursor:pointer;border-bottom:1px solid #eef2f0}
+      .psuggest .ps:hover{background:#f3f7f5}
+      .psuggest .pst{font-size:13.5px;color:#13261f}
+      .psuggest .psi{font-size:11px;color:#6a776f;margin-top:1px}
+      .psuggest .none{padding:9px 11px;color:#6a776f;font-size:12.5px}
+      .pchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+      .pchip{display:flex;align-items:flex-start;gap:7px;background:#eef4f1;border:1px solid #d6e2dc;border-radius:9px;padding:7px 9px;max-width:100%}
+      .pchip .pct{font-size:12.5px;font-weight:600;color:#13261f;word-break:break-word}
+      .pchip .pci{font-size:10.5px;color:#6a776f;margin-top:1px}
+      .pchip .pcx{border:none;background:#cdd8d2;color:#13261f;border-radius:50%;width:18px;height:18px;line-height:16px;font-size:13px;cursor:pointer;flex:0 0 auto;padding:0}
+      .pcount{font-size:11.5px;color:#6a776f;margin-top:5px}
+      </style>
+      <label>Programmes you can facilitate or instruct <span class="opt" style="font-weight:400">(search and pick up to 10)</span></label>
+      <div id="progPickWrap" style="position:relative">
+        <input id="progSearch" type="text" placeholder="Type to search, e.g. care, welding, catering, nursing…" autocomplete="off">
+        <div id="progSuggest" class="psuggest hide"></div>
       </div>
+      <div id="progChips" class="pchips"></div>
+      <div class="note" id="progNote">Online, self-paced programmes are not shown here, as they do not need a facilitator. Each one you pick shows its industry.</div>
       <label id="addrLabel">Full address</label>
       <textarea id="address" placeholder="Street, area, city, landmark, postal code"></textarea>
     </div>
@@ -193,7 +208,6 @@ let step=0; const LAST=5;
 $("country").innerHTML = Object.keys(WORLD).sort().map(c=>`<option ${c==="Nigeria"?"selected":""}>${c}</option>`).join("");
 const NATIONALITIES=["Afghan","Ålandish","Albanian","Algerian","American","American Islander","American Samoan","Andorran","Angolan","Anguillian","Antarctican","Antiguan, Barbudan","Argentine","Armenian","Aruban","Australian","Austrian","Azerbaijani","Bahamian","Bahraini","Bangladeshi","Barbadian","Belarusian","Belgian","Belizean","Beninese","Bermudian","Bhutanese","Bolivian","Bosnian, Herzegovinian","Brazilian","British","Bruneian","Bulgarian","Burkinabe","Burmese","Burundian","Cambodian","Cameroonian","Canadian","Cape Verdian","Caymanian","Central African","Chadian","Channel Islander","Chilean","Chinese","Christmas Islander","Cocos Islander","Colombian","Comoran","Congolese","Cook Islander","Costa Rican","Croatian","Cuban","Curaçaoan","Cypriot","Czech","Danish","Djibouti","Dominican","Dutch","East Timorese","Ecuadorean","Egyptian","Emirati","Equatorial Guinean","Eritrean","Estonian","Ethiopian","Falkland Islander","Faroese","Fijian","Filipino","Finnish","French","French Polynesian","Gabonese","Gambian","Georgian","German","Ghanaian","Gibraltar","Greek","Greenlandic","Grenadian","Guadeloupian","Guamanian","Guatemalan","Guianan","Guinea-Bissauan","Guinean","Guyanese","Haitian","Heard and McDonald Islander","Honduran","Hong Konger","Hungarian","I-Kiribati","Icelander","Indian","Indonesian","Iranian","Iraqi","Irish","Israeli","Italian","Ivorian","Jamaican","Japanese","Jordanian","Kazakhstani","Kenyan","Kirghiz","Kittitian or Nevisian","Kosovar","Kuwaiti","Laotian","Latvian","Lebanese","Liberian","Libyan","Liechtensteiner","Lithuanian","Luxembourger","Macanese","Macedonian","Mahoran","Malagasy","Malawian","Malaysian","Maldivan","Malian","Maltese","Manx","Marshallese","Martinican","Mauritanian","Mauritian","Mexican","Micronesian","Moldovan","Monegasque","Mongolian","Montenegrin","Montserratian","Moroccan","Mosotho","Motswana","Mozambican","Namibian","Nauruan","Nepalese","New Caledonian","New Zealander","Ni-Vanuatu","Nicaraguan","Nigerian","Nigerien","Niuean","Norfolk Islander","North Korean","Norwegian","Omani","Pakistani","Palauan","Palestinian","Panamanian","Papua New Guinean","Paraguayan","Peruvian","Pitcairn Islander","Polish","Portuguese","Puerto Rican","Qatari","Réunionese","Romanian","Russian","Rwandan","Sahrawi","Saint Barthélemy Islander","Saint Helenian","Saint Lucian","Saint Martin Islander","Saint Vincentian","Saint-Pierrais, Miquelonnais","Salvadoran","Sammarinese","Samoan","Sao Tomean","Saudi Arabian","Senegalese","Serbian","Seychellois","Sierra Leonean","Singaporean","Slovak","Slovene","Solomon Islander","Somali","South African","South Georgian South Sandwich Islander","South Korean","South Sudanese","Spanish","Sri Lankan","St. Maartener","Sudanese","Surinamer","Swazi","Swedish","Swiss","Syrian","Tadzhik","Taiwanese","Tanzanian","Thai","Togolese","Tokelauan","Tongan","Trinidadian","Tunisian","Turkish","Turkmen","Turks and Caicos Islander","Tuvaluan","Ugandan","Ukrainian","Uruguayan","Uzbekistani","Vatican","Venezuelan","Vietnamese","Virgin Islander","Wallis and Futuna Islander","Yemeni","Zambian","Zimbabwean"];
 $("nationality").innerHTML = '<option value="">Select your nationality…</option>'+NATIONALITIES.map(n=>`<option ${n==="Nigerian"?"selected":""}>${n}</option>`).join("");
-$("industry").innerHTML += Object.keys(IND_SUBS).map(i=>`<option>${i}</option>`).join("");
 $("idType").innerHTML = ID_TYPES.map(t=>`<option>${t}</option>`).join("");
 $("rel").innerHTML = RELATIONSHIPS.map(r=>`<option>${r}</option>`).join("");
 
@@ -239,8 +253,6 @@ function prefillFromEoi(d){
   if(d.country){ $("country").value=d.country; renderState(); }
   if(d.state){ const st=$("state"); if(st) st.value=d.state; }
   if(d.organization && $("centre")) $("centre").value=d.organization;
-  if(d.industry){ const opt=[...$("industry").options].find(o=>o.value===d.industry||o.text===d.industry);
-    if(opt){ $("industry").value=opt.value; $("industry").dispatchEvent(new Event("change")); } }
   const addr=[d.city,d.community].filter(Boolean).join(", "); if(addr && !$("address").value) $("address").value=addr;
 }
 $("btnVerifyInv").onclick=async()=>{
@@ -278,11 +290,6 @@ function calcAge(){ const v=$("dob").value, box=$("ageBox");
   const m=now.getMonth()-d.getMonth(); if(m<0||(m===0&&now.getDate()<d.getDate())) a--;
   box.textContent=(a>=0&&a<120)?("Age "+a):"Age —"; }
 $("dob").addEventListener("input",calcAge); $("dob").addEventListener("change",calcAge);
-$("industry").onchange=()=>{ const ind=$("industry").value;
-  if(!ind){ $("subWrap").classList.add("hide"); return; }
-  const subs=IND_SUBS[ind]||[];
-  $("subs").innerHTML=subs.map(s=>`<label class="chk"><input type="checkbox" class="subchk" value="${esc(s)}"> ${esc(s)}</label>`).join("")||'<span class="note">None listed.</span>';
-  $("subWrap").classList.remove("hide"); };
 $("rel").onchange=()=>$("relOtherWrap").classList.toggle("hide", !/other/i.test($("rel").value));
 $("referrer").oninput=()=>{ // sensitive to referral codes (letters+digits, or LVT-..., 5+ chars with a digit)
   const v=$("referrer").value.trim();
@@ -309,7 +316,7 @@ function validate(n){
     if(centre() && !$("centre").value.trim()){ alertMsg("Enter your centre name."); return false; }
     if(!$("gender").value){ alertMsg("Select your gender."); return false; }
     if(!$("dob").value){ alertMsg("Enter your date of birth."); return false; }
-    if(!$("industry").value){ alertMsg("Select your industry."); return false; } }
+    if(!SELECTED.length){ alertMsg("Search and pick at least one programme you can facilitate or instruct."); return false; } }
   if(n===3){ if(!$("email").value.trim()){ alertMsg("Enter your email."); return false; } }
   return true;
 }
@@ -324,14 +331,13 @@ $("btnBack").onclick=()=>showStep(Math.max(step-1,0));
 $("btnBack2").onclick=()=>showStep(4);
 
 function buildReview(){
-  const subs=[...document.querySelectorAll(".subchk:checked")].map(c=>c.value);
   const rel = /other/i.test($("rel").value)? ($("relOther").value.trim()||"Other") : $("rel").value;
   const age=$("ageBox").textContent.replace(/^Age\s*/,"").trim();
   const rows=[["Role",$("role").value],["Full name",fullName()]];
   if($("prefname").value.trim()) rows.push(["Preferred name",$("prefname").value.trim()]);
   if(centre()) rows.push(["Centre",$("centre").value]);
   rows.push(["Gender",$("gender").value],["Date of birth",$("dob").value+(age&&age!=="—"?"  (age "+age+")":"")],
-    ["Industry",$("industry").value],["Areas of practice",subs.join(", ")||"—"],
+    ["Programmes to facilitate", SELECTED.map(p=>p.title).join(", ")||"—"],
     ["Country",$("country").value],["State/Province",$("state")?$("state").value:""],
     ["Nationality",$("nationality").value],
     [centre()?"Centre address":"Address",$("address").value],
@@ -362,7 +368,6 @@ $("btnSubmit").onclick=async()=>{
   if(!checkPdf(idF,"ID document")||!checkPdf(cvF,"CV")) return;
   $("btnSubmit").disabled=true; show($("msg"),"ok","Preparing your application…");
   try{
-    const subs=[...document.querySelectorAll(".subchk:checked")].map(c=>c.value);
     const rel=/other/i.test($("rel").value)?($("relOther").value.trim()||"Other"):$("rel").value;
     const ageTxt=$("ageBox").textContent.replace(/^Age\s*/,"").trim();
     const p={ action:"staff_register", role:$("role").value, full_name:fullName(),
@@ -370,8 +375,10 @@ $("btnSubmit").onclick=async()=>{
       first_name:$("firstname").value.trim(), surname:$("surname").value.trim(),
       other_name:$("othername").value.trim(), preferred_name:$("prefname").value.trim(),
       gender:$("gender").value, dob:$("dob").value, age:(ageTxt&&ageTxt!=="—")?ageTxt:"",
-      centre_name:centre()?$("centre").value.trim():"", industry:$("industry").value,
-      areas:subs.join(", "), subcategories:subs,
+      centre_name:centre()?$("centre").value.trim():"",
+      programmes: SELECTED.map(p=>({id:p.id,title:p.title,industry:p.ind})),
+      industry: [...new Set(SELECTED.map(p=>p.ind))].join(", "),
+      areas: SELECTED.map(p=>p.title).join(", "), subcategories: SELECTED.map(p=>p.id),
       country:$("country").value, state:$("state")?$("state").value.trim():"", nationality:$("nationality").value, address:$("address").value.trim(),
       bio:$("bio").value.trim(), why_join:$("why").value.trim(), expectations:$("expect").value.trim(),
       referrer:$("referrer").value.trim(), relationship:rel,
@@ -387,6 +394,48 @@ $("btnSubmit").onclick=async()=>{
     $("doneMsg").textContent="Thank you, "+($("prefname").value.trim()||$("firstname").value.trim())+". Your application and documents have been received.";
   }catch(e){ $("btnSubmit").disabled=false; show($("msg"),"err","Something went wrong preparing your files. Please try again."); }
 };
+
+/* ---- Programme picker (searchable, up to 10, excludes online programmes) ---- */
+const IND_NAMES={TRN:"Transport, Mobility & Logistics",FSH:"Fashion, Footwear, Leather & Textiles",BTY:"Beauty, Wellness & Personal Care",CON:"Construction & Built Environment",ENR:"Electrical, Energy & Power",FDB:"Food, Catering & Hospitality",AGR:"Agriculture & Agribusiness",AUT:"Automotive & Mechanical Services",CRE:"Creative, Media & Design",HOM:"Home & Facility Services",RET:"Retail, Trade & Commerce",BUS:"Professional & Business Services",ICT:"Information Technology & AI",CYB:"Cybersecurity & Digital Defence",FIN:"Financial Technology",MFG:"Manufacturing, Robotics & Precision Engineering",ADV:"Advanced Computing & Semiconductors",LAB:"Life Sciences & Laboratory",HSC:"Health & Social Care",LIC:"International Licensing & Mobility",LNG:"Languages & International Mobility"};
+const MAXPROG=10;
+let FAC_PROGS=[];      // programmes that need a facilitator (not online)
+let SELECTED=[];        // chosen programmes
+(async function loadFacProgs(){
+  try{
+    const r=await fetch("/catalogue.json",{cache:"no-store"});
+    const data=await r.json();
+    const arr=Array.isArray(data)?data:(data.programmes||data.items||[]);
+    FAC_PROGS=arr.filter(p=>p && p.m!=="ONL" && p.i && p.t).map(p=>({id:p.i,title:p.t,ind:(IND_NAMES[p.in]||p.in||"")}));
+    if($("progSearch")) $("progSearch").placeholder="Type to search "+FAC_PROGS.length+" programmes…";
+  }catch(e){ FAC_PROGS=[]; }
+})();
+function progSearch(){
+  const q=($("progSearch").value||"").trim().toLowerCase(), box=$("progSuggest");
+  if(!q){ box.classList.add("hide"); box.innerHTML=""; return; }
+  const chosen={}; SELECTED.forEach(s=>chosen[s.id]=1);
+  const hits=FAC_PROGS.filter(p=>!chosen[p.id] && (p.title.toLowerCase().includes(q)||p.ind.toLowerCase().includes(q))).slice(0,14);
+  box.innerHTML = hits.length
+    ? hits.map(p=>`<div class="ps" data-id="${esc(p.id)}"><div class="pst">${esc(p.title)}</div><div class="psi">${esc(p.ind)}</div></div>`).join("")
+    : '<div class="none">No matching programme found.</div>';
+  box.classList.remove("hide");
+}
+function renderChips(){
+  $("progChips").innerHTML=SELECTED.map(p=>`<div class="pchip"><div><div class="pct">${esc(p.title)}</div><div class="pci">${esc(p.ind)}</div></div><button type="button" class="pcx" data-id="${esc(p.id)}" aria-label="Remove">&times;</button></div>`).join("");
+  let c=$("progCount"); if(!c){ c=document.createElement("div"); c.id="progCount"; c.className="pcount"; $("progChips").after(c); }
+  c.textContent=SELECTED.length?(SELECTED.length+" of "+MAXPROG+" selected"):"";
+}
+function addProg(id){
+  if(SELECTED.length>=MAXPROG){ alertMsg("You can pick up to "+MAXPROG+" programmes."); return; }
+  const p=FAC_PROGS.find(x=>x.id===id); if(!p || SELECTED.some(s=>s.id===id)) return;
+  SELECTED.push(p); renderChips();
+  $("progSearch").value=""; $("progSuggest").classList.add("hide"); $("progSuggest").innerHTML=""; $("progSearch").focus();
+}
+function removeProg(id){ SELECTED=SELECTED.filter(s=>s.id!==id); renderChips(); }
+$("progSearch").addEventListener("input",progSearch);
+$("progSearch").addEventListener("focus",progSearch);
+$("progSuggest").addEventListener("click",e=>{ const el=e.target.closest(".ps"); if(el&&el.dataset.id) addProg(el.dataset.id); });
+$("progChips").addEventListener("click",e=>{ const b=e.target.closest(".pcx"); if(b&&b.dataset.id) removeProg(b.dataset.id); });
+document.addEventListener("click",e=>{ if($("progPickWrap") && !$("progPickWrap").contains(e.target)) $("progSuggest").classList.add("hide"); });
 
 showStep(0);
 </script>
