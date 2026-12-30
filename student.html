@@ -209,6 +209,7 @@
       <div class="who">Signed in as <b id="whoName"></b> <span class="pill" id="whoCode"></span></div>
       <div class="row2" style="display:flex;gap:8px">
         <button class="btn sec" id="btnTg" style="width:auto;margin:0;padding:8px 14px;">Link Telegram</button>
+        <button class="btn sec" id="btnTgOff" title="Disconnect Telegram" aria-label="Disconnect Telegram" style="display:none;width:auto;margin:0;padding:8px 11px;font-size:15px;line-height:1;">&#128683;</button>
         <div class="mymenu">
           <button class="btn sec" id="btnMyMenu" style="width:auto;margin:0;padding:8px 14px;">My Menu ▾</button>
           <div class="pop" id="myPop">
@@ -425,6 +426,7 @@
       <li>payment and fee notices,</li>
       <li>class, workshop and exam reminders.</li>
     </ul>
+    <p style="font-size:12.5px;color:#5a6b63;margin:-2px 0 10px">Telegram is our main channel for reaching you. If you do not link it, you may miss a class date, a result or an opportunity. It only takes a moment, and you can disconnect anytime.</p>
     <label style="display:block;font-size:12.5px;font-weight:700;color:#0E3B2E;margin:4px 0 3px">Preferred name (how we address you)</label>
     <input id="tgPref" type="text" placeholder="e.g. Jane" style="width:100%;padding:9px 11px;border:1px solid #cdd8d2;border-radius:8px;font-size:14px;margin-bottom:9px;box-sizing:border-box;">
     <label style="display:block;font-size:12.5px;font-weight:700;color:#0E3B2E;margin:0 0 3px">Telegram username</label>
@@ -509,7 +511,8 @@ let ME = null;  // students row
 let pwJustSet = false;  // once the password is set this session, never bounce back to the change-password screen
 
 async function loadMe(){
-  const { data:{ user } } = await sb.auth.getUser();
+  let user=null;
+  try{ const u=await sb.auth.getUser(); user = (u && u.data) ? u.data.user : null; }catch(e){ user=null; }
   if(!user) return null;
   // Self-heal: bind this signed-in email to its own student row if the internal
   // link was never set (account created separately, or admission marked it returning).
@@ -527,17 +530,22 @@ async function loadMe(){
 
 async function route(){
   if(!sb){ show("viewLogin"); msg($("loginMsg"),"Still loading. Please refresh the page in a moment."); return; }
-  const me = await loadMe();
-  if(!me){ show("viewLogin"); msg($("loginMsg"),"You are signed in, but no student profile is linked to this email yet. Please contact the Admin to be enrolled."); return; }
-  if(!me.first_login_done && !pwJustSet){ show("viewPw"); return; }
-  if(!me.details_updated){ prefillProfile(me); show("viewProfile"); return; }
-  // Future sign-ins: if a programme still needs confirming (a new or skipped one),
-  // start at the setup page so it is confirmed and locked before the dashboard.
   try{
-    const r=await sb.rpc("my_enrolments"); const list=r.data||[]; MY_ENROLS=list;
-    if(list.some(e=>!e.confirmed)){ prefillProfile(me); show("viewProfile"); return; }
-  }catch(e){}
-  renderDash(me); show("viewDash");
+    const me = await loadMe();
+    if(!me){ show("viewLogin"); msg($("loginMsg"),"You are signed in, but no student profile is linked to this email yet. Please contact the Admin to be enrolled."); return; }
+    if(!me.first_login_done && !pwJustSet){ show("viewPw"); return; }
+    if(!me.details_updated){ prefillProfile(me); show("viewProfile"); return; }
+    // Future sign-ins: if a programme still needs confirming (a new or skipped one),
+    // start at the setup page so it is confirmed and locked before the dashboard.
+    try{
+      const r=await sb.rpc("my_enrolments"); const list=r.data||[]; MY_ENROLS=list;
+      if(list.some(e=>!e.confirmed)){ prefillProfile(me); show("viewProfile"); return; }
+    }catch(e){}
+    show("viewDash"); renderDash(me);
+  }catch(e){
+    show("viewLogin");
+    msg($("loginMsg"), "Something went wrong loading your account: "+((e&&e.message)||e)+". Please refresh and try again.");
+  }
 }
 
 $("btnLogin").onclick = async () => {
@@ -1267,38 +1275,66 @@ async function enSubmit(ref){
 
 // ---- Link Telegram ----
 const TG_BOT="leivotesttrainiversity_bot";
-let _tgLinked=false, _tgPoll=null;
-let _tgPref="";
-function openTgModal(){ if($("tgOverlay")){
-    if($("tgPref") && !$("tgPref").value) $("tgPref").value = _tgPref || (ME&&ME.full_name? ME.full_name.split(/\s+/)[0] : "");
-    $("tgWho").textContent=(ME&&ME.student_code)?("Your ID: "+ME.student_code):""; $("tgStatus").textContent=""; $("tgOverlay").classList.add("on"); } }
+let _tgLinked=false, _tgPoll=null, _tgPref="", _tgCode="", _tgCodeFor="";
+// Reflect link state on the header buttons.
+function tgPaint(){
+  if($("btnTg")) $("btnTg").textContent=_tgLinked?"Telegram \u2713":"Link Telegram";
+  if($("btnTgOff")) $("btnTgOff").style.display=_tgLinked?"":"none";
+}
+// Fetch the one-time link code ahead of the tap, so Connect can open Telegram with no
+// await in between (mobile browsers block window.open that follows an await).
+async function tgPrepareCode(){
+  const pref=($("tgPref")&&$("tgPref").value.trim())||_tgPref||(ME&&ME.full_name?ME.full_name.split(/\s+/)[0]:"");
+  const user=($("tgUser")?($("tgUser").value||"").trim():"");
+  const key=pref+"|"+user;
+  if(_tgCode && _tgCodeFor===key) return _tgCode;
+  try{ const r=await sb.rpc("my_link_code",{p_preferred_name:pref,p_tg_username:user}); _tgCode=(r&&r.data)||""; _tgCodeFor=_tgCode?key:""; }
+  catch(_){ _tgCode=""; _tgCodeFor=""; }
+  return _tgCode;
+}
+function openTgModal(){ if(!$("tgOverlay")) return;
+  if($("tgPref") && !$("tgPref").value) $("tgPref").value = _tgPref || (ME&&ME.full_name? ME.full_name.split(/\s+/)[0] : "");
+  $("tgWho").textContent=(ME&&ME.student_code)?("Your ID: "+ME.student_code):""; $("tgStatus").textContent="";
+  $("tgOverlay").classList.add("on");
+  tgPrepareCode();   // warm up the code so the first Connect tap opens Telegram instantly
+}
 function closeTgModal(){ if($("tgOverlay")) $("tgOverlay").classList.remove("on"); if(_tgPoll){ clearInterval(_tgPoll); _tgPoll=null; } }
 async function tgCheckAndPrompt(){
   try{ const r=await sb.rpc("my_telegram"); _tgLinked=!!(r&&r.data&&r.data.linked);
     if(r&&r.data&&r.data.preferred_name) _tgPref=r.data.preferred_name;
-    if($("btnTg")) $("btnTg").textContent=_tgLinked?"Telegram \u2713":"Link Telegram";
-    if(!_tgLinked) openTgModal();
+    tgPaint();
+    if(!_tgLinked) openTgModal();   // keep prompting on every sign-in until they link
   }catch(_){}
 }
-async function tgConnect(){
-  const pref=($("tgPref").value||"").trim(), user=($("tgUser").value||"").trim();
-  if(!pref){ $("tgStatus").textContent="Please enter your preferred name first."; $("tgPref").focus(); return; }
-  let code=""; try{ const r=await sb.rpc("my_link_code",{p_preferred_name:pref,p_tg_username:user}); code=(r&&r.data)||""; }catch(_){}
-  if(!code){ $("tgStatus").textContent="Could not start linking right now. Please try again."; return; }
-  window.open("https://t.me/"+TG_BOT+"?start="+encodeURIComponent(code),"_blank");
-  $("tgStatus").textContent="Waiting for you to press Start in Telegram…";
-  if(_tgPoll) clearInterval(_tgPoll);
-  let tries=0;
+function tgStartPoll(){ if(_tgPoll) clearInterval(_tgPoll); let tries=0;
   _tgPoll=setInterval(async()=>{ tries++;
     try{ const r=await sb.rpc("my_telegram"); if(r&&r.data&&r.data.linked){ clearInterval(_tgPoll); _tgPoll=null;
-      _tgLinked=true; if($("btnTg")) $("btnTg").textContent="Telegram \u2713";
+      _tgLinked=true; tgPaint();
       $("tgStatus").innerHTML='<span class="tgok">Connected. You are all set.</span>'; setTimeout(closeTgModal,1600); } }catch(_){}
     if(tries>40){ clearInterval(_tgPoll); _tgPoll=null; }
   },3000);
 }
+// Regular (non-async) so window.open sits inside the tap's call stack and is not blocked.
+function tgConnect(){
+  const pref=($("tgPref").value||"").trim();
+  if(!pref){ $("tgStatus").textContent="Please enter your preferred name first."; $("tgPref").focus(); return; }
+  if(!_tgCode){ $("tgStatus").textContent="Preparing your link, tap Connect once more in a second."; tgPrepareCode(); return; }
+  window.open("https://t.me/"+TG_BOT+"?start="+encodeURIComponent(_tgCode),"_blank");
+  $("tgStatus").textContent="Waiting for you to press Start in Telegram\u2026";
+  tgStartPoll();
+}
+async function tgDisconnect(){
+  if(!confirm("Disconnect Telegram? You can reconnect anytime, but you will stop getting your alerts there.")) return;
+  try{ await sb.rpc("my_telegram_unlink"); }catch(_){}
+  _tgLinked=false; _tgCode=""; _tgCodeFor=""; tgPaint();
+  if($("tgStatus")) $("tgStatus").textContent="";
+}
 if($("btnTg")) $("btnTg").onclick=openTgModal;
+if($("btnTgOff")) $("btnTgOff").onclick=tgDisconnect;
 if($("tgClose")) $("tgClose").onclick=closeTgModal;
 if($("tgConnect")) $("tgConnect").onclick=tgConnect;
+if($("tgPref")) $("tgPref").addEventListener("blur",tgPrepareCode);
+if($("tgUser")) $("tgUser").addEventListener("blur",tgPrepareCode);
 if($("tgOverlay")) $("tgOverlay").addEventListener("click",e=>{ if(e.target===$("tgOverlay")) closeTgModal(); });
 
 // ---- profile header (passport box, name, unique ID) + photo upload ----
