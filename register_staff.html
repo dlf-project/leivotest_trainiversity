@@ -135,7 +135,7 @@
       <div id="relOtherWrap" class="hide"><label>Please specify</label><input id="relOther"></div>
       <div class="two">
         <div><label>Contact phone(s)</label><input id="phone" placeholder="e.g. 0803..., 0701..."></div>
-        <div><label>Your email <span class="opt">(where we reply to you)</span></label><input id="email" type="email"></div>
+        <div><label>Your email <span class="opt">(where we reply to you)</span></label><input id="email" type="email"><div id="emailLockNote" class="opt" style="display:none;margin-top:4px">Locked to the email from your invitation, so our reply and your sign-in reach you.</div></div>
       </div>
       <h3>Emergency contact</h3>
       <div class="two">
@@ -251,7 +251,8 @@ function renderInvOk(res){
 function prefillFromEoi(d){
   if(d.full_name){ const parts=String(d.full_name).trim().split(/\s+/); $("firstname").value=parts[0]||""; $("surname").value=parts.slice(1).join(" ")||""; }
   if(d.gender) $("gender").value=d.gender;
-  // Do NOT prefill email from the invitation — the applicant must enter their own, so our reply reaches them.
+  // Email is the one they used for their EOI: prefill it AND lock it, so it stays their own email and our reply/sign-in reach them.
+  if(d.email){ const e=$("email"); e.value=d.email; e.readOnly=true; e.style.background="#eef4f0"; e.title="This is the email from your invitation and cannot be changed."; const note=$("emailLockNote"); if(note) note.style.display="block"; }
   if(d.phone) $("phone").value=d.phone;
   if(d.country){ $("country").value=d.country; renderState(); }
   if(d.state){ const st=$("state"); if(st) st.value=d.state; }
