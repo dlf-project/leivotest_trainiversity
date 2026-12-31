@@ -81,7 +81,7 @@
       <div class="two">
         <div><label>Gender</label>
           <select id="gender"><option value="">Select…</option>
-            <option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
+            <option>Female</option><option>Male</option></select></div>
         <div><label>Date of birth</label>
           <div class="dobrow"><input id="dob" type="date"><span id="ageBox" class="agebox">Age —</span></div></div>
       </div>
@@ -126,6 +126,7 @@
       <label>Short background <span class="opt">(experience, qualifications)</span></label><textarea id="bio"></textarea>
       <label>Why do you want to join us?</label><textarea id="why"></textarea>
       <label>What are your expectations?</label><textarea id="expect"></textarea>
+      <label class="chk" style="margin-bottom:6px"><input type="checkbox" id="noRef"> No one referred me</label>
       <label>Who referred you? <span class="opt">(name, or a referral code)</span></label>
       <input id="referrer" placeholder="Name or referral code">
       <div class="flag" id="refFlag">Referral code detected.</div>
@@ -134,7 +135,7 @@
       <div id="relOtherWrap" class="hide"><label>Please specify</label><input id="relOther"></div>
       <div class="two">
         <div><label>Contact phone(s)</label><input id="phone" placeholder="e.g. 0803..., 0701..."></div>
-        <div><label>Email</label><input id="email" type="email"></div>
+        <div><label>Your email <span class="opt">(where we reply to you)</span></label><input id="email" type="email"></div>
       </div>
       <h3>Emergency contact</h3>
       <div class="two">
@@ -149,9 +150,11 @@
       <p class="lead">Keep each file small. Photos are compressed automatically. PDFs must be under 1 MB each
         (export or "save as reduced size" if needed).</p>
       <label>ID document type</label><select id="idType"></select>
-      <label>Upload ID document <span class="opt">(PDF)</span></label><input id="idDoc" type="file" accept="application/pdf,.pdf">
-      <label>Recent Resume / CV <span class="opt">(PDF)</span></label><input id="cv" type="file" accept="application/pdf,.pdf">
-      <label>Passport photograph <span class="opt">(JPG or PNG)</span></label><input id="photo" type="file" accept="image/*">
+      <label>Upload ID document <span class="opt">(required, PDF)</span></label><input id="idDoc" type="file" accept="application/pdf,.pdf">
+      <label>Recent Resume / CV <span class="opt">(required, PDF)</span></label><input id="cv" type="file" accept="application/pdf,.pdf">
+      <label>Passport photograph <span class="opt">(required, JPG or PNG)</span></label><input id="photo" type="file" accept="image/*">
+      <label>Upload all qualifications <span class="opt">(required, one clearly scanned PDF, under 2 MB)</span></label><input id="quals" type="file" accept="application/pdf,.pdf">
+      <p class="note">Combine all your certificates and qualifications into a single clear PDF. Scan at a lower resolution or save a reduced-size copy to keep it small.</p>
       <div class="note" id="sizeNote"></div>
     </div>
 
@@ -248,7 +251,7 @@ function renderInvOk(res){
 function prefillFromEoi(d){
   if(d.full_name){ const parts=String(d.full_name).trim().split(/\s+/); $("firstname").value=parts[0]||""; $("surname").value=parts.slice(1).join(" ")||""; }
   if(d.gender) $("gender").value=d.gender;
-  if(d.email) $("email").value=d.email;
+  // Do NOT prefill email from the invitation — the applicant must enter their own, so our reply reaches them.
   if(d.phone) $("phone").value=d.phone;
   if(d.country){ $("country").value=d.country; renderState(); }
   if(d.state){ const st=$("state"); if(st) st.value=d.state; }
@@ -291,6 +294,10 @@ function calcAge(){ const v=$("dob").value, box=$("ageBox");
   box.textContent=(a>=0&&a<120)?("Age "+a):"Age —"; }
 $("dob").addEventListener("input",calcAge); $("dob").addEventListener("change",calcAge);
 $("rel").onchange=()=>$("relOtherWrap").classList.toggle("hide", !/other/i.test($("rel").value));
+$("noRef").onchange=()=>{ const on=$("noRef").checked;
+  ["referrer","rel","relOther"].forEach(id=>{ if($(id)){ if(on) $(id).value=""; $(id).disabled=on; } });
+  if(on){ $("refFlag").classList.add("hide"); $("relOtherWrap").classList.add("hide"); }
+};
 $("referrer").oninput=()=>{ // sensitive to referral codes (letters+digits, or LVT-..., 5+ chars with a digit)
   const v=$("referrer").value.trim();
   const isCode=/^[A-Za-z]{2,}[-_ ]?\d{2,}$/.test(v) || /\b[A-Z]{3,}-\w{3,}\b/.test(v) || (/\d/.test(v)&&/[A-Za-z]/.test(v)&&v.length>=5&&!v.includes(" "));
@@ -348,6 +355,7 @@ function buildReview(){
     ["ID type",$("idType").value],
     ["ID file",$("idDoc").files[0]?$("idDoc").files[0].name:"— none —"],
     ["CV file",$("cv").files[0]?$("cv").files[0].name:"— none —"],
+    ["Qualifications",$("quals").files[0]?$("quals").files[0].name:"— none —"],
     ["Photo",$("photo").files[0]?"attached":"— none —"]);
   $("review").innerHTML=rows.map(r=>`<div class="rev"><b>${esc(r[0])}:</b> ${esc(r[1]||"—")}</div>`).join("");
 }
@@ -357,15 +365,19 @@ function compressImage(file,maxDim=640,q=0.82){return new Promise((res,rej)=>{co
     const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);res(cv.toDataURL("image/jpeg",q));};
   img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("image"));};img.src=u;});}
 function fileB64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
-function checkPdf(file,label){ if(!file) return true;
+function checkPdf(file,label,maxMB){ maxMB=maxMB||1; if(!file) return true;
   if(file.type!=="application/pdf" && !file.name.toLowerCase().endsWith(".pdf")){ show($("msg"),"err",label+" must be a PDF."); return false; }
-  if(file.size>1024*1024){ show($("msg"),"err",label+" is over 1 MB. Please upload a smaller PDF (export or save a reduced copy)."); return false; }
+  if(file.size>maxMB*1024*1024){ show($("msg"),"err",label+" is over "+maxMB+" MB. Please upload a smaller PDF (scan at lower resolution or save a reduced copy)."); return false; }
   return true; }
 
 $("btnSubmit").onclick=async()=>{
   if(!$("d1").checked||!$("d2").checked||!$("d3").checked){ show($("msg"),"err","Please tick all three confirmations to submit."); return; }
-  const idF=$("idDoc").files[0], cvF=$("cv").files[0], phF=$("photo").files[0];
-  if(!checkPdf(idF,"ID document")||!checkPdf(cvF,"CV")) return;
+  const idF=$("idDoc").files[0], cvF=$("cv").files[0], phF=$("photo").files[0], qF=$("quals").files[0];
+  if(!idF){ show($("msg"),"err","Please upload your ID document (PDF) before submitting."); return; }
+  if(!cvF){ show($("msg"),"err","Please upload your Resume / CV (PDF) before submitting."); return; }
+  if(!phF){ show($("msg"),"err","Please upload your passport photograph before submitting."); return; }
+  if(!qF){ show($("msg"),"err","Please upload all your qualifications as one PDF before submitting."); return; }
+  if(!checkPdf(idF,"ID document")||!checkPdf(cvF,"CV")||!checkPdf(qF,"Qualifications",2)) return;
   $("btnSubmit").disabled=true; show($("msg"),"ok","Preparing your application…");
   try{
     const rel=/other/i.test($("rel").value)?($("relOther").value.trim()||"Other"):$("rel").value;
@@ -388,6 +400,7 @@ $("btnSubmit").onclick=async()=>{
     if(idF){ show($("msg"),"ok","Attaching your ID…"); p.id_doc={name:idF.name,type:"application/pdf",data:await fileB64(idF)}; }
     if(cvF){ show($("msg"),"ok","Attaching your CV…"); p.cv={name:cvF.name,type:"application/pdf",data:await fileB64(cvF)}; }
     if(phF){ show($("msg"),"ok","Compressing your photo…"); p.passport={name:(fullName()+"-passport.jpg"),type:"image/jpeg",data:await compressImage(phF)}; }
+    if(qF){ show($("msg"),"ok","Attaching your qualifications…"); p.qualifications={name:qF.name,type:"application/pdf",data:await fileB64(qF)}; }
     show($("msg"),"ok","Sending…");
     await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});
     $("form").classList.add("hide"); $("done").classList.remove("hide");
