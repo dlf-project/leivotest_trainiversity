@@ -715,6 +715,7 @@ function fmtLongDate(v){ if(!v) return ""; const d=new Date(v); return isNaN(d)?
 // lists what to prepare, and pushes the handbook so they study it before classes begin.
 function renderPrepReminder(){
   const wrap=$("prepWrap"); if(!wrap) return;
+  wrap.innerHTML=""; return;   // the prep reminder is delivered via Telegram now, not shown on the dashboard
   const pid=CURRENT_PROGRAMME; if(!pid){ wrap.innerHTML=""; return; }
   const e=enrolByProg(pid)||{}, cat=CAT_BYID[pid]||{};
   const name=((ME&&ME.full_name)||"there").trim();
