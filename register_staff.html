@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
+<meta name="leivotest-build" content="2027-01-01 names-split">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leivotest Trainiversity — Work with us</title>
 <style>
@@ -249,7 +250,18 @@ function renderInvOk(res){
     <div style="font-size:12px;color:#55665e;margin-top:8px">We have filled these into the form below for you to confirm.</div></div>`;
 }
 function prefillFromEoi(d){
-  if(d.full_name){ const parts=String(d.full_name).trim().split(/\s+/); $("firstname").value=parts[0]||""; $("surname").value=parts.slice(1).join(" ")||""; }
+  // Split the EOI full name into the separate fields: first word = first name, last word = surname,
+  // anything in between = other (middle) name. Titles like Dr / Mr are dropped. The applicant can still adjust them.
+  if(d.first_name || d.surname){          // the EOI captured the name in parts: use them exactly
+    $("firstname").value=d.first_name||"";
+    $("surname").value=d.surname||"";
+    if($("othername")) $("othername").value=d.other_name||"";
+  } else if(d.full_name){                 // older EOI with one full name: split it
+    const parts=String(d.full_name).trim().split(/\s+/).filter(w=>!/^(dr|mr|mrs|ms|miss|prof|engr|rev|sir)\.?$/i.test(w));
+    $("firstname").value=parts[0]||"";
+    $("surname").value=parts.length>1?parts[parts.length-1]:"";
+    if($("othername")) $("othername").value=parts.length>2?parts.slice(1,-1).join(" "):"";
+  }
   if(d.gender) $("gender").value=d.gender;
   // Email is the one they used for their EOI: prefill it AND lock it, so it stays their own email and our reply/sign-in reach them.
   if(d.email){ const e=$("email"); e.value=d.email; e.readOnly=true; e.style.background="#eef4f0"; e.title="This is the email from your invitation and cannot be changed."; const note=$("emailLockNote"); if(note) note.style.display="block"; }
