@@ -1289,7 +1289,7 @@ async function tgPrepareCode(){
   const user=($("tgUser")?($("tgUser").value||"").trim():"");
   const key=pref+"|"+user;
   if(_tgCode && _tgCodeFor===key) return _tgCode;
-  try{ const r=await sb.rpc("my_link_code",{p_preferred_name:pref,p_tg_username:user}); _tgCode=(r&&r.data)||""; _tgCodeFor=_tgCode?key:""; }
+  try{ const r=await sb.rpc("my_link_code",{p_preferred_name:pref,p_tg_username:user,p_as:"student"}); _tgCode=(r&&r.data)||""; _tgCodeFor=_tgCode?key:""; }
   catch(_){ _tgCode=""; _tgCodeFor=""; }
   return _tgCode;
 }
