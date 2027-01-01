@@ -509,7 +509,7 @@ async function tgCheckAndPrompt(){
 async function tgConnect(){
   const pref=($("tgPref").value||"").trim(), user=($("tgUser").value||"").trim();
   if(!pref){ $("tgStatus").textContent="Please enter your preferred name first."; $("tgPref").focus(); return; }
-  let code=""; try{ const r=await sb.rpc("my_link_code",{p_preferred_name:pref,p_tg_username:user}); code=(r&&r.data)||""; }catch(_){}
+  let code=""; try{ const r=await sb.rpc("my_link_code",{p_preferred_name:pref,p_tg_username:user,p_as:"staff"}); code=(r&&r.data)||""; }catch(_){}
   if(!code){ $("tgStatus").textContent="Could not start linking right now. Please try again."; return; }
   window.open("https://t.me/"+TG_BOT+"?start="+encodeURIComponent(code),"_blank");
   $("tgStatus").textContent="Waiting for you to press Start in Telegram…";
